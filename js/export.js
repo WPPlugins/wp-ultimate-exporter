@@ -96,21 +96,6 @@ function wue_validate_dateIntervals(){
 }
 
 function WUE_DisplayNotices(alertType, msg) {
-    jQuery.ajax({
-        type: 'POST',
-        url: ajaxurl,
-        data: {
-            'action': 'wue_display_notices',
-            'type': alertType,
-            'message': msg,
-        },
-        success: function (response) {
-            //      alert(response);
-        },
-        error: function (errorThrown) {
-            console.log(errorThrown);
-        },
-    });
     document.getElementById('show_Msg').innerHTML = msg;
     document.getElementById('show_Msg').className += ' ' + alertType;
     document.getElementById('show_Msg').style.display = '';

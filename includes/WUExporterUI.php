@@ -37,8 +37,7 @@
 
 if ( ! defined( 'ABSPATH' ) )
         exit;
-
-$export_file = isset($_POST['post_withdelimiter'])?$_POST['post_withdelimiter'] :'' ;
+$export_file = isset($_POST['post_withdelimiter']) ? sanitize_text_field($_POST['post_withdelimiter']) :'' ;
 if($export_file){
         include_once(plugin_dir_path(__FILE__).'UltimateExportHelper.php');
         $expObj = new UltimateExportHelper();
@@ -84,9 +83,9 @@ class WUExporterUI {
 			</form>
 
 		<?php }
-		if ((isset($_REQUEST['step'])) && isset($_REQUEST['step'])== 'exportposttype' ) {
-			$export_post_type = isset($_REQUEST['export_name']) ? $_REQUEST['export_name'] : '' ;
-			$custom_post = isset($_REQUEST['export_post_type_name']) ? $_REQUEST['export_post_type_name'] : '' ;?>
+		if ((isset($_REQUEST['step'])) && sanitize_text_field($_REQUEST['step'])== 'exportposttype' ) {
+			$export_post_type = isset($_REQUEST['export_name']) ? sanitize_text_field($_REQUEST['export_name']) : '' ;
+			$custom_post = isset($_REQUEST['export_post_type_name']) ? sanitize_text_field($_REQUEST['export_post_type_name']) : '' ;?>
 			<form method='post' enctype='multipart/form-data' action= '#' style="padding-top:20px;">
 				<input type ="hidden" value = '<?php echo $export_post_type?>' name='export_type_name'>
 				<input type ="hidden" value = '<?php echo $custom_post?>' name='export_custompost_type'>
@@ -96,7 +95,7 @@ class WUExporterUI {
 					<label><h4 style ="padding-left:15px;">To export data based on the filters</h4></label>
 					<table>
 						<tr>
-							<td class="expfil"><label><input type='checkbox' name='get_data_with_delimiter' id='get_data_with_delimiter' value='get_data_with_delimiter' onclick='wue_enableExportFilter(this.id);' /><span> <?php echo __('Export data with auto delimiters');?></span></label>
+							<td class="expfil"><label><input type='checkbox' name='get_data_with_delimiter' id='get_data_with_delimiter' value='get_data_with_delimiter' onclick='wue_enableExportFilter(this.id);' /><span> <?php echo esc_html__('Export data with auto delimiters');?></span></label>
 								<div id='delimiterstatus' style='padding:15px;margin-left:24px;display:none;'>
 									<label id='delistatus'><b> Delimiters </b></label>
 									<select name='post_withdelimiter' id='post_withdelimiter' style = 'margin-left:5px;margin-top:-7px;' onchange='wue_validate_exportDelimeter();'>

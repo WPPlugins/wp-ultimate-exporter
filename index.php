@@ -3,7 +3,7 @@
  *
  * Plugin Name: WP Ultimate Exporter
  * Description: A plugin that helps to export the data's as a CSV file.
- * Version: 1.0
+ * Version: 1.1
  * Author: smackcoders.com
  * Plugin URI: http://www.smackcoders.com
  * Author URI: http://www.smackcoders.com
@@ -92,12 +92,5 @@ class SM_WP_Ultimate_Exporter{
 	}
 
 }
-
-function wue_display_notices(){
-	if(isset($_POST['alertmsg']))
-		echo ($_POST['alertmsg']);
-	die();
-}
-add_action('wp_ajax_wue_display_notices' , 'wue_display_notices');
 
 new SM_WP_Ultimate_Exporter();

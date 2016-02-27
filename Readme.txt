@@ -4,8 +4,8 @@ Donate link: http://www.smackcoders.com/donate.html
 Tags: export, csv, post, pages, custompost, admin, migrate, update, data, content, blog, featuredimage, taxonomy, tags, category, author, customfields, slug, seo 
 Requires at least: 4.3.1 
 Tested up to: 4.4
-Stable tag: 1.0	
-Version: 1.0
+Stable tag: 1.1	
+Version: 1.1
 Author: smackcoders
 Author URI: http://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later 

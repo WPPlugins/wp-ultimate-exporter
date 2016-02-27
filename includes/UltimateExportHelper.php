@@ -334,10 +334,10 @@ class UltimateExportHelper {
 		global $wpdb;
 		$PostMetaData = array();
 		$PostData = array();
-		$exportposttype = $_POST['export_type_name'];
+		$exportposttype = sanitize_text_field($_POST['export_type_name']);
 		$export_delimiter = $this->exportDelimiter();
 		if($_POST['export_filename'])
-			$csv_file_name =$_POST['export_filename'].'.csv';
+			$csv_file_name =sanitize_file_name($_POST['export_filename']).'.csv';
 		else
 			$csv_file_name='exportas_'.date("Y").'-'.date("m").'-'.date("d").'.csv';
 		$wptypesfields = get_option('wpcf-fields');
@@ -418,7 +418,10 @@ class UltimateExportHelper {
 								$attachment_file = '';
 								$get_attachement = "select guid from $wpdb->posts where ID = $postmeta->meta_value AND post_type = 'attachment'";
 								$attachment = $wpdb->get_results($get_attachement);
+								if(!empty($attachment)) 
 								$attachment_file = $attachment[0]->guid;
+								else
+								$attachment_file = '';
 								$PostMetaData[$postmeta->post_id][$postmeta->meta_key] = '';
 								$postmeta->meta_key = 'featured_image';
 								$PostMetaData[$postmeta->post_id][$postmeta->meta_key] = $attachment_file;
@@ -524,15 +527,15 @@ class UltimateExportHelper {
 	}
 
 	public function exportDelimiter(){
-		if(isset($_POST['get_data_with_delimiter']) && isset($_POST['post_withdelimiter']) && $_POST['post_withdelimiter'] != 'Select'){
-			if($_POST['post_withdelimiter'] == "{Space}")
+		if(isset($_POST['get_data_with_delimiter']) && isset($_POST['post_withdelimiter']) && sanitize_text_field($_POST['post_withdelimiter']) != 'Select'){
+			if(sanitize_text_field($_POST['post_withdelimiter']) == "{Space}")
 				$export_delimiter = " ";
-			elseif($_POST['post_withdelimiter'] == "{Tab}")
+			elseif(sanitize_text_field($_POST['post_withdelimiter']) == "{Tab}")
 				$export_delimiter = "\t";
 			else
-				$export_delimiter = $_POST['post_withdelimiter'];
+				$export_delimiter = sanitize_text_field($_POST['post_withdelimiter']);
 		}else if(isset($_POST['get_data_with_delimiter']) && !empty($_POST['othersdelimiter'])){
-			$export_delimiter = $_POST['othersdelimiter'];
+			$export_delimiter = sanitize_text_field($_POST['othersdelimiter']);
 		}else{
 			$export_delimiter = ',';
 		}
