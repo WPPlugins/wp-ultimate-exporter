@@ -8,6 +8,16 @@ print_r($ivfa_12->$data);
 if ( ! defined( 'ABSPATH' ) )
         exit; // Exit if accessed directly
 
+$nonce_key = '';
+$export_obj = new UltimateExportHelper();
+if(is_user_logged_in()) :
+	$nonce_key = $export_obj->wp_create_nonce_key();
+endif;
+if (!wp_verify_nonce($nonce_key, 'wp_ultimate_exporter')) {
+        // This nonce is not valid.
+        die('Security check: Your requested URL is wrong! Please, Contact your administrator.');
+}
+
 class ExportLibrary {
 	
 /*

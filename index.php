@@ -3,7 +3,7 @@
  *
  * Plugin Name: WP Ultimate Exporter
  * Description: A plugin that helps to export the data's as a CSV file.
- * Version: 1.1
+ * Version: 1.1.1
  * Author: smackcoders.com
  * Plugin URI: http://www.smackcoders.com
  * Author URI: http://www.smackcoders.com
@@ -42,7 +42,6 @@
  * Notices must display the words
  * "Copyright Smackcoders. 2015. All rights reserved".
  *******************************************************************************************/
-
 if ( ! defined( 'ABSPATH' ) ) {
         exit; // Exit if accessed directly
 }
@@ -51,28 +50,51 @@ class SM_WP_Ultimate_Exporter{
 
 	// @var plugin version
 
-	// public $version = '1.0';
+	public $version = '1.1.1';
 
-	public function __construct() {
-		$this->wue_define_constants();
-		$this->wue_includes();
-		$this->wue_plugin_actions();
+	/**
+	 * The single instance of the class.
+	 *
+	 * @var $_instance
+	 * @since 1.2
+	 */
+	protected static $_instance = null;
+
+	/**
+	 * Main SM_WP_Ultimate_Exporter Instance.
+	 *
+	 * Ensures only one instance of SM_WP_Ultimate_Exporter is loaded or can be loaded.
+	 *
+	 * @since 1.2
+	 * @static
+	 * @see SmackUExporter()
+	 * @return SM_WP_Ultimate_Exporter - Main instance.
+	 */
+	public static function instance() {
+		if ( is_null( self::$_instance ) ) {
+			self::$_instance = new self();
+		}
+		return self::$_instance;
 	}
 
 	private function wue_define_constants() {
 		define('WUE_SLUG', 'wp-ultimate-exporter');
 	}
 
-	public function wue_plugin_actions(){
-		add_action('admin_menu' , array($this, 'wue_admin_menu' )) ;
-		add_action( 'admin_enqueue_scripts', array( $this, 'wue_admin_styles' ) );
+	public static function wue_plugin_actions() {
+		if(is_user_logged_in() && is_admin()) {
+			self::wue_define_constants();
+			self::wue_includes();
+			add_action( 'admin_menu' , array( __CLASS__, 'wue_admin_menu' ) ) ;
+			add_action( 'admin_enqueue_scripts', array( __CLASS__, 'wue_admin_styles' ) );
+		}
 	}
 
 	public function wue_admin_menu(){
 		$role = get_role( 'administrator' );
 		$role->add_cap( 'manage_export');
 		$helperObj = new WUExporterUI();
-		add_menu_page( WUE_SLUG, 'WP Ultimate Exporter','manage_options','wp_ultimate_exporter',array( $helperObj, 'export_template' ),plugins_url( WUE_SLUG.'/images/wp_ultimate_exporter_icon.png'));
+		add_menu_page( WUE_SLUG, 'WP Ultimate Exporter','manage_export','wp_ultimate_exporter',array( $helperObj, 'export_template' ),plugins_url( WUE_SLUG.'/images/wp_ultimate_exporter_icon.png'));
 	}
 
 	public function wue_admin_styles() {
@@ -86,11 +108,38 @@ class SM_WP_Ultimate_Exporter{
 	}
 
 	public function wue_includes(){
-		include_once('includes/ExportLib.php');
-		include_once('includes/WUExporterUI.php');
-		include_once('includes/UltimateExportHelper.php');
+		if ( is_admin() ) {
+			include_once( 'includes/UltimateExportHelper.php' );
+			include_once( 'includes/ExportLib.php' );
+			include_once( 'includes/WUExporterUI.php' );
+		}
+	}
+
+	public function export_submit(){
+		$expObj = new UltimateExportHelper();
+		$export_file = isset($_POST['post_withdelimiter']) ? sanitize_text_field($_POST['post_withdelimiter']) : '' ;
+		if($export_file){
+			$expObj->WPExpData($_POST);
+		}
+		die;
 	}
 
 }
 
-new SM_WP_Ultimate_Exporter();
+//new SM_WP_Ultimate_Exporter();
+/**
+ * Main instance of SM_WP_Ultimate_Exporter.
+ *
+ * Returns the main instance of SmackUExporter to prevent the need to use globals.
+ *
+ * @since  1.2
+ * @return SM_WP_Ultimate_Exporter
+ */
+function SmackUExporter() {
+	return SM_WP_Ultimate_Exporter::instance();
+}
+// Global for backwards compatibility.
+$GLOBALS['wp_ultimate_exporter'] = SmackUExporter();
+
+add_action('plugins_loaded', array('SM_WP_Ultimate_Exporter', 'wue_plugin_actions'));
+add_action('wp_ajax_export_file', array('SM_WP_Ultimate_Exporter', 'export_submit'));

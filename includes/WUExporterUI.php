@@ -37,13 +37,6 @@
 
 if ( ! defined( 'ABSPATH' ) )
         exit;
-$export_file = isset($_POST['post_withdelimiter']) ? sanitize_text_field($_POST['post_withdelimiter']) :'' ;
-if($export_file){
-        include_once(plugin_dir_path(__FILE__).'UltimateExportHelper.php');
-        $expObj = new UltimateExportHelper();
-        $expObj->WPExpData($_POST);
-        die;
-}
 
 class WUExporterUI {
 
@@ -86,9 +79,11 @@ class WUExporterUI {
 		if ((isset($_REQUEST['step'])) && sanitize_text_field($_REQUEST['step'])== 'exportposttype' ) {
 			$export_post_type = isset($_REQUEST['export_name']) ? sanitize_text_field($_REQUEST['export_name']) : '' ;
 			$custom_post = isset($_REQUEST['export_post_type_name']) ? sanitize_text_field($_REQUEST['export_post_type_name']) : '' ;?>
-			<form method='post' enctype='multipart/form-data' action= '#' style="padding-top:20px;">
+			<form method='post' enctype='multipart/form-data' action= '<?php echo esc_url(admin_url('admin-ajax.php')); ?>#' style="padding-top:20px;">
 				<input type ="hidden" value = '<?php echo $export_post_type?>' name='export_type_name'>
 				<input type ="hidden" value = '<?php echo $custom_post?>' name='export_custompost_type'>
+				<?php wp_nonce_field('export_file', 'wp_ultimate_exporter'); ?>
+				<input name="action" value="export_file" type="hidden">
 				<div class='message' id='show_Msg' style='display:none;'></div> <br />
 				<div class="layout">
 					<h3> Export Data With Advanced Filters </h3>
@@ -174,4 +169,5 @@ class WUExporterUI {
 		<?php }
 	}
 }
-?>
+
+$ExportUI = new WUExporterUI();

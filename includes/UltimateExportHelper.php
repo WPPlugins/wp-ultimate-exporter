@@ -37,7 +37,6 @@
 
 if ( ! defined( 'ABSPATH' ) )
         exit;
-
 class UltimateExportHelper {
 
 	public function createCSVHeaders($exportposttype){
@@ -45,9 +44,11 @@ class UltimateExportHelper {
 		$Header = array();
 		$post_type = $exportposttype;
 
-		$header_query1 = "SELECT wp.* FROM  $wpdb->posts wp where post_type = '$post_type'";
+		$header_query1 = $wpdb->get_results($wpdb->prepare("SELECT * FROM  $wpdb->posts where post_type = %s",$post_type));
+	  //      $header_query1 = $wpdb->get_results($wpdb->prepare("select * from $wpdb->posts where post_type = %s",$post_type));
 		$header_query2 = "SELECT post_id, meta_key, meta_value FROM  $wpdb->posts wp JOIN $wpdb->postmeta wpm  ON wpm.post_id = wp.ID where wp.post_type = '$post_type' and meta_key NOT IN ('_edit_lock','_edit_last') and meta_key NOT LIKE 'field_%' and meta_key NOT LIKE '_wp_types%'";
-		$result_header_query1 = $wpdb->get_results($header_query1);
+		
+		$result_header_query1 = $header_query1;
 		$result_header_query2 = $wpdb->get_results($header_query2);
 		foreach ($result_header_query1 as $rhq1_key) {
 			foreach ($rhq1_key as $rhq1_headkey => $rhq1_headval) {
@@ -93,8 +94,10 @@ class UltimateExportHelper {
 	public function get_post_datas($postID) {
 		global $wpdb;
 		$PostData = array();
-		$query1 = "SELECT wp.* FROM $wpdb->posts wp where ID=$postID";
-		$result_query1 = $wpdb->get_results($query1);
+		//$query1 = "SELECT wp.* FROM $wpdb->posts wp where ID=$postID";
+		
+	//	$result_query1 = $wpdb->get_results($query1);
+		$result_query1 = $wpdb->get_results($wpdb->prepare("SELECT * FROM  $wpdb->posts where ID = %d",$postID));
 		if (!empty($result_query1)) {
 			foreach ($result_query1 as $posts) {
 				foreach ($posts as $post_key => $post_value) {
@@ -189,6 +192,10 @@ class UltimateExportHelper {
 		return $result;
 	}
 
+	public function wp_create_nonce_key() {
+		return wp_create_nonce('wp_ultimate_exporter');
+	}
+
 	public function get_postmeta_datas($postID) {
 		global $wpdb;
 		$query2 = "SELECT post_id, meta_key, meta_value FROM $wpdb->posts wp JOIN $wpdb->postmeta wpm  ON wpm.post_id = wp.ID where meta_key NOT IN ('_edit_lock','_edit_last') AND ID=$postID";
@@ -246,7 +253,6 @@ class UltimateExportHelper {
 		}
 		return $acfchckbx;
 	}
-
 	public function get_aiseo_fields() {
 		$aioseofields = array('_aioseop_keywords' => 'seo_keywords',
 				'_aioseop_description'  => 'seo_description',
@@ -418,10 +424,11 @@ class UltimateExportHelper {
 								$attachment_file = '';
 								$get_attachement = "select guid from $wpdb->posts where ID = $postmeta->meta_value AND post_type = 'attachment'";
 								$attachment = $wpdb->get_results($get_attachement);
-								if(!empty($attachment)) 
-								$attachment_file = $attachment[0]->guid;
-								else
-								$attachment_file = '';
+								if(!empty($attachment)) :
+									$attachment_file = $attachment[0]->guid;
+								else :
+									$attachment_file = '';
+								endif;
 								$PostMetaData[$postmeta->post_id][$postmeta->meta_key] = '';
 								$postmeta->meta_key = 'featured_image';
 								$PostMetaData[$postmeta->post_id][$postmeta->meta_key] = $attachment_file;
