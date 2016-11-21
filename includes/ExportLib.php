@@ -9,8 +9,8 @@ if ( ! defined( 'ABSPATH' ) )
         exit; // Exit if accessed directly
 
 $nonce_key = '';
-$export_obj = new UltimateExportHelper();
-if(is_user_logged_in()) :
+$export_obj = new SmackUltimateExportHelper();
+if ( current_user_can( 'administrator' ) ) :
 	$nonce_key = $export_obj->wp_create_nonce_key();
 endif;
 if (!wp_verify_nonce($nonce_key, 'wp_ultimate_exporter')) {
@@ -18,7 +18,7 @@ if (!wp_verify_nonce($nonce_key, 'wp_ultimate_exporter')) {
         die('Security check: Your requested URL is wrong! Please, Contact your administrator.');
 }
 
-class ExportLibrary {
+class SmackExportLibrary {
 	
 /*
 	Class: parseCSV v0.4.3 beta
@@ -193,7 +193,7 @@ class ExportLibrary {
 	 * @param   input   CSV file or string
 	 * @return  nothing
 	 */
-	function ExportLibrary ($input = null, $offset = null, $limit = null, $conditions = null) {
+	function SmackExportLibrary ($input = null, $offset = null, $limit = null, $conditions = null) {
 		if ( $offset !== null ) $this->offset = $offset;
 		if ( $limit !== null ) $this->limit = $limit;
 		if ( count($conditions) > 0 ) $this->conditions = $conditions;

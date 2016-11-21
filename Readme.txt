@@ -1,11 +1,11 @@
 === WP Ultimate Exporter ===
 Contributors: smackcoders
-Donate link: http://www.smackcoders.com/donate.html
+Donate link: https://www.paypal.me/smackcoders
 Tags: export woocommerce products, custom post export, yoast export, seo export, csv export, csv exporter, export pages, export posts, export users, export custom fields, wordpress export, export comments,
-Requires at least: 4.3.1
-Tested up to: 4.4
-Stable tag: 1.1.1
-Version: 1.1.1
+Requires at least: 4.4
+Tested up to: 4.6
+Stable tag: 1.2
+Version: 1.2
 Author: smackcoders
 Author URI: http://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -38,7 +38,7 @@ Step-2: Filtration <br />
 * Provide the filename and click 'Export', the exported file will be in CSV format.<br />
 
 = Ultimate CSV Importer PRO =
-[Ultimate CSV Importer PRO](https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html?utm_source=WpOrg&utm_medium=Readme&utm_campaign=ListingTraffic) has all the features of WP Ultimate Exporter and it is extended with a lot of features that enables to [export](https://www.youtube.com/watch?v=0YA0au4cXW0) a list of modules.
+[Ultimate CSV Importer PRO](https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html/?utm_source=WpOrg&utm_medium=Readme&utm_campaign=ListingTraffic) has all the features of WP Ultimate Exporter and it is extended with a lot of features that enables to [export](https://www.youtube.com/watch?v=0YA0au4cXW0) a list of modules.
 
 = Supported Modules To Export =
 * Core Module - Post, Page, Custom Post, Category, Tags, Users, Customer Reviews.
@@ -50,11 +50,11 @@ Step-2: Filtration <br />
 
 = Helpful links =
 
-Try the demo of [WP Ultimate Exporter](http://demo.smackcoders.com/wordpressdemoone/wp-admin/admin.php?page=wp_ultimate_exporter) and [WP Ultimate CSV Importer PRO plugin](http://demo.smackcoders.com/wordpressdemofour/wp-admin/admin.php?page=wp-ultimate-csv-importer-pro%2Findex.php&__module=dashboard).
+Try the demo [WP Ultimate CSV Importer PRO](http://demo.smackcoders.com/wp-ultimate-csv-importer/wp-admin) plugin to import all WooCommerce products along with WooCommerce add-ons. 
 
-To know more about the Pro product, visit our <a href="https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html?utm_source=WpOrg&utm_medium=Readme&utm_campaign=ListingTraffic">site</a>
+For technical support and feature request, visit <a href="https://www.smackcoders.com/support.html"> Smackcoders support </a> or <a href="mailto:support@smackcoders.com">mail us</a>.
 
-For technical support and feature request, visit Smackcoders <a href="https://www.smackcoders.com/support.html">support</a> or <a href="mailto:support@smackcoders.com">mail us</a>.
+Read the blog to know about our [latest WordPress add-on](https://www.smackcoders.com/blog/category/wordpress-products) updates.
 
 == Installation ==
 
@@ -72,8 +72,8 @@ Yes, you can export all Custom Post listed in the drop down.
 
 
 == Changelog ==
-= 1.1.1 =
-* Fixed: Vulnerability security issue.
+= 1.2 =
+* Added: WordPress 4.6 compatibility.
 
 = 1.1 =
 * Fixed: Comma separated vulnerabilities.
@@ -83,7 +83,7 @@ Yes, you can export all Custom Post listed in the drop down.
 
 == Upgrade Notice ==
 = 1.2 =
-* Upgrade now for security fix.
+* Upgrade now to get compatible with WordPress4.6.
 
 = 1.1 =
 * Upgrade now for security fix.

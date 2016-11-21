@@ -37,7 +37,7 @@
 
 if ( ! defined( 'ABSPATH' ) )
         exit;
-class UltimateExportHelper {
+class SmackUltimateExportHelper {
 
 	public function createCSVHeaders($exportposttype){
 		global $wpdb;
@@ -528,7 +528,7 @@ class UltimateExportHelper {
 				}
 			}
 		}
-		$csv = new ExportLibrary();
+		$csv = new SmackExportLibrary();
 		$csv->encoding(null, 'UTF-8');
 		$csv->output ($csv_file_name, $CSVContent, $Header, $export_delimiter);
 	}

@@ -38,7 +38,7 @@
 if ( ! defined( 'ABSPATH' ) )
         exit;
 
-class WUExporterUI {
+class SmackWUExporterUI {
 
 	public function export_template(){
 		if ( !(isset($_REQUEST['step']))) {?>
@@ -82,8 +82,8 @@ class WUExporterUI {
 			<form method='post' enctype='multipart/form-data' action= '<?php echo esc_url(admin_url('admin-ajax.php')); ?>#' style="padding-top:20px;">
 				<input type ="hidden" value = '<?php echo $export_post_type?>' name='export_type_name'>
 				<input type ="hidden" value = '<?php echo $custom_post?>' name='export_custompost_type'>
-				<?php wp_nonce_field('export_file', 'wp_ultimate_exporter'); ?>
-				<input name="action" value="export_file" type="hidden">
+				<?php wp_nonce_field('smue_export_file', 'wp_ultimate_exporter'); ?>
+				<input name="action" value="smue_export_file" type="hidden">
 				<div class='message' id='show_Msg' style='display:none;'></div> <br />
 				<div class="layout">
 					<h3> Export Data With Advanced Filters </h3>
@@ -170,4 +170,4 @@ class WUExporterUI {
 	}
 }
 
-$ExportUI = new WUExporterUI();
+$ExportUI = new SmackWUExporterUI();

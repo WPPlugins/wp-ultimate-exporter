@@ -2,8 +2,8 @@
 /******************************************************************************************
  *
  * Plugin Name: WP Ultimate Exporter
- * Description: A plugin that helps to export the data's as a CSV file.
- * Version: 1.1.1
+ * Description: Backup tool to export all your WordPress data as CSV file. eCommerce data of WooCommerce, MarketPress, eCommerce, eShop, Custom Post and Custom field informations along with default WordPress modules. 
+ * Version: 1.2
  * Author: smackcoders.com
  * Plugin URI: http://www.smackcoders.com
  * Author URI: http://www.smackcoders.com
@@ -50,7 +50,7 @@ class SM_WP_Ultimate_Exporter{
 
 	// @var plugin version
 
-	public $version = '1.1.1';
+	public $version = '1.2';
 
 	/**
 	 * The single instance of the class.
@@ -77,7 +77,7 @@ class SM_WP_Ultimate_Exporter{
 		return self::$_instance;
 	}
 
-	private function wue_define_constants() {
+	private static function wue_define_constants() {
 		define('WUE_SLUG', 'wp-ultimate-exporter');
 	}
 
@@ -90,14 +90,12 @@ class SM_WP_Ultimate_Exporter{
 		}
 	}
 
-	public function wue_admin_menu(){
-		$role = get_role( 'administrator' );
-		$role->add_cap( 'manage_export');
-		$helperObj = new WUExporterUI();
-		add_menu_page( WUE_SLUG, 'WP Ultimate Exporter','manage_export','wp_ultimate_exporter',array( $helperObj, 'export_template' ),plugins_url( WUE_SLUG.'/images/wp_ultimate_exporter_icon.png'));
+	public static function wue_admin_menu(){
+		$helperObj = new SmackWUExporterUI();
+		add_menu_page( WUE_SLUG, 'WP Ultimate Exporter', 'manage_options', 'wp_ultimate_exporter' ,array( $helperObj, 'export_template' ), plugins_url(WUE_SLUG.'/images/wp_ultimate_exporter_icon.png') );
 	}
 
-	public function wue_admin_styles() {
+	public static function wue_admin_styles() {
 		wp_register_style('wue-style-css',plugins_url('css/style.css', __FILE__));
 		wp_enqueue_style('wue-style-css');
 		wp_register_style('wue-jquery-ui-css',plugins_url('css/jquery-ui.css', __FILE__));
@@ -107,7 +105,7 @@ class SM_WP_Ultimate_Exporter{
 		wp_enqueue_script('jquery-ui-datepicker');
 	}
 
-	public function wue_includes(){
+	public static function wue_includes(){
 		if ( is_admin() ) {
 			include_once( 'includes/UltimateExportHelper.php' );
 			include_once( 'includes/ExportLib.php' );
@@ -115,15 +113,18 @@ class SM_WP_Ultimate_Exporter{
 		}
 	}
 
-	public function export_submit(){
-		$expObj = new UltimateExportHelper();
-		$export_file = isset($_POST['post_withdelimiter']) ? sanitize_text_field($_POST['post_withdelimiter']) : '' ;
-		if($export_file){
-			$expObj->WPExpData($_POST);
+	public static function smue_export_submit(){
+		if( current_user_can( 'administrator' ) && !wp_verify_nonce(sanitize_key($_POST['wp_ultimate_exporter']), 'wp_ultimate_exporter')) {
+			$expObj      = new SmackUltimateExportHelper();
+			$export_file = isset( $_POST['post_withdelimiter'] ) ? sanitize_text_field( $_POST['post_withdelimiter'] ) : '';
+			if ( $export_file ) {
+				$expObj->WPExpData( $_POST );
+			}
+		} else {
+			die('Security Check: You does not have the sufficient permission! Please contact your admin.');
 		}
 		die;
 	}
-
 }
 
 //new SM_WP_Ultimate_Exporter();
@@ -142,4 +143,4 @@ function SmackUExporter() {
 $GLOBALS['wp_ultimate_exporter'] = SmackUExporter();
 
 add_action('plugins_loaded', array('SM_WP_Ultimate_Exporter', 'wue_plugin_actions'));
-add_action('wp_ajax_export_file', array('SM_WP_Ultimate_Exporter', 'export_submit'));
+add_action('wp_ajax_smue_export_file', array('SM_WP_Ultimate_Exporter', 'smue_export_submit'));
