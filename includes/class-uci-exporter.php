@@ -667,6 +667,26 @@ class SmackUCIExporter {
 	public function getPostsMetaDataBasedOnRecordId ($id) {
 		global $wpdb;
 		$query = $wpdb->prepare("SELECT post_id,meta_key,meta_value FROM $wpdb->posts wp JOIN $wpdb->postmeta wpm ON wpm.post_id = wp.ID where meta_key NOT IN (%s,%s) AND ID=%d", '_edit_lock', '_edit_last', $id);
+
+		$get_acf_fields = $wpdb->get_results($wpdb->prepare("SELECT post_excerpt, post_content, post_name FROM $wpdb->posts where post_type = %s", 'acf-field'), ARRAY_A);
+		
+		if(!empty($get_acf_fields)){
+			foreach ($get_acf_fields as $key => $value) {
+				$allacf[$key] = $value['post_excerpt']; 
+				$content = unserialize($value['post_content']);
+				$alltype[$value['post_excerpt']] = $content['type'];
+			}
+		}
+
+		$wptypesfields = get_option('wpcf-fields');
+
+		if(!empty($wptypesfields)){
+			$i = 1;
+			foreach ($wptypesfields as $key => $value) {
+				$typesf[$i] = 'wpcf-'.$key;
+				$i++;
+			}
+		}
 		$result = $wpdb->get_results($query);
 
 		if(!empty($result)) :
@@ -679,8 +699,36 @@ class SmackUCIExporter {
 					$this->data[$id][$value->meta_key] = '';
 					$value->meta_key = 'featured_image';
 					$this->data[$id][$value->meta_key] = $attachment_file;
-				} else {
-					$this->data[$id][ $value->meta_key ] = $value->meta_value;
+				}
+				 else {
+				 	if(in_array($value->meta_key, $allacf) && is_serialized($value->meta_value)){
+						$acfva = unserialize($value->meta_value);
+						$getType = $alltype[$value->meta_key];
+						$acfdata = "";
+						foreach ($acfva as $key1 => $value1) {
+							if($getType == 'checkbox')
+								$acfdata .= $value1.',';
+							else
+								$acfdata .= $value1.'|';
+						}
+						$this->data[$id][ $value->meta_key ] = substr($acfdata, 0, -1);
+					}
+					elseif (in_array($value->meta_key, $typesf) && is_serialized($value->meta_value)) {
+						$typefileds = unserialize($value->meta_value);
+						$typedata = "";
+						foreach ($typefileds as $key2 => $value2) {
+							if(is_array($value2)){
+								foreach ($value2 as $key3 => $value3) {
+									$typedata .= $value3.',';
+								}
+							}
+							else
+							 $typedata .= $value2.',';
+						}
+						$this->data[$id][ $value->meta_key ] = substr($typedata, 0, -1);
+					}
+					else
+						$this->data[$id][ $value->meta_key ] = $value->meta_value;
 				}
 			endforeach;
 		endif;
@@ -898,8 +946,8 @@ class SmackUCIExporter {
 			$enclosure = preg_quote($this->enclosure, '/');
 			if($value[0]=='=') $value="'".$value; # Fix for the Comma separated vulnerabilities.
 			if ( preg_match("/".$delimiter."|".$enclosure."|\n|\r/i", $value) || ($value{0} == ' ' || substr($value, -1) == ' ') ) {
-				$value = str_replace($this->enclosure, $this->enclosure.$this->enclosure, $value);
-				$value = $this->enclosure.$value.$this->enclosure;
+				// $value = str_replace($this->enclosure, $this->enclosure.$this->enclosure, $value);
+				// $value = $this->enclosure.$value.$this->enclosure;
 			}
 			$value = $this->enclosure.$value.$this->enclosure;
 		}

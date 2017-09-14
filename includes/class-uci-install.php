@@ -121,39 +121,6 @@ class SmackUCIInstall {
 		}
 
 		$tables = array(
-			// "CREATE TABLE IF NOT EXISTS `wp_ultimate_csv_importer_manageshortcodes` (
-   //                      `id` int(11) NOT NULL AUTO_INCREMENT,
-   //                      `pID` int(20) DEFAULT NULL,
-   //                      `shortcode` varchar(110) DEFAULT NULL,
-   //                      `eventkey` varchar(60) DEFAULT NULL,
-   //                      `mode_of_code` varchar(20) DEFAULT NULL,
-   //                      `module` varchar(20) DEFAULT NULL,
-   //                      `populate_status` int(5) DEFAULT '1',
-   //                      PRIMARY KEY (`id`)
-	  //               ) $collate;",
-			// "CREATE TABLE IF NOT EXISTS `wp_ultimate_csv_importer_shortcodes_statusrel` (
-   //                      `id` int(11) NOT NULL AUTO_INCREMENT,
-   //                      `eventkey` varchar(60) DEFAULT NULL,
-   //                      `shortcodes_count` int(20) DEFAULT NULL,
-   //                      `shortcode_mode` varchar(20) DEFAULT NULL,
-   //                      `current_status` varchar(20) DEFAULT 'Pending',
-   //                      PRIMARY KEY (`id`)
-	  //               ) $collate;",
-			// "CREATE TABLE IF NOT EXISTS  `wp_ultimate_csv_importer_log_values` (
-   //                      `id` int(10) NOT NULL AUTO_INCREMENT,
-   //                      `eventKey` varchar(50) NOT NULL,
-   //                      `recordId` int(10) NOT NULL,
-   //                      `module` varchar(50) NOT NULL,
-   //                      `method_of_import` varchar(50) NOT NULL,
-   //                      `log_message` blob NOT NULL,
-   //                      `imported_time` varchar(100) NOT NULL,
-   //                      `mode_of_import` varchar(100) NOT NULL,
-   //                      `sequence` varchar(100) NOT NULL,
-   //                      `status` varchar(100) NOT NULL,
-   //                      `assigned_user_id` int(10) NOT NULL,
-   //                      `imported_by` int(100) NOT NULL,
-   //                      PRIMARY KEY (`id`)
-	  //               ) $collate;",
 			"CREATE TABLE IF NOT EXISTS `smackuci_events` (
 						`id` bigint(20) NOT NULL AUTO_INCREMENT,
 						`revision` bigint(20) NOT NULL default 0,

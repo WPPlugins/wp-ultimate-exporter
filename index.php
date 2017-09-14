@@ -2,7 +2,7 @@
 /******************************
  * Plugin Name: WP Ultimate Exporter
  * Description: Backup tool to export all your WordPress data as CSV file. eCommerce data of WooCommerce, MarketPress, eCommerce, eShop, Custom Post and Custom field informations along with default WordPress modules.
- * Version: 1.3
+ * Version: 1.3.1
  * Author: smackcoders
  * Plugin URI: https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html?utm_source=wordpress&utm_medium=plugin&utm_campaign=free_exporter
  * Author URI: https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html??utm_source=wordpress&utm_medium=plugin&utm_campaign=free_exporter

@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) )
 ?>
 
 
-<div class="wp_ultimate_csv_importer_pro panel col-md-12" style="font-size:14px; height: 650px;width:99%;margin-top:40px;">
+<div class="wp_ultimate_csv_importer_pro panel col-md-12" style="font-size:14px; height: 650px;width:99%;margin-top:40px;background-color: #fff !important;">
     <div class="col-md-10" style="text-align:center;width:99%;font-size:15px;margin-top:20px;"><?php echo esc_html__('Love WP Ultimate CSV Importer, Give a 5 star review on','wp-ultimate-exporter-pro');?> <a style="font-size:15px;" target="_blank"  href ="https://wordpress.org/support/plugin/wp-ultimate-exporter/reviews/?rate=5#new-post"><?php echo esc_html__('wordpress.org!','wp-ultimate-exporter-pro');?></a></div>
     <div class="col-md-12">
         <div class="col-md-6 col-sm-6 mt40 mb40" style="">

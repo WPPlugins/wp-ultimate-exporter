@@ -112,14 +112,74 @@ else{
 }
 ?>
 <div id='wp_warning' style = 'display:none;' class = 'error'></div>
+<style type="text/css">
+
+// Styles
+
+
+.card {
+  background: #fff;
+  border-radius: 3px;
+  cursor: pointer;
+  height: 17em;
+  padding: 1.5em;
+  position: relative;
+  -webkit-transition: height 0.4s, box-shadow 0.5s;
+  transition: height 0.4s, box-shadow 0.5s;
+  width: 96%;
+ 
+}
+.divider {
+  border-bottom: 1px solid #febbbb;
+}
+.title {
+  
+   color: #999;
+  text-align: center;
+  font-weight: 300;
+}
+.card .title {
+  color: #999;
+  text-align: center;
+  font-weight: 300;
+}
+.cus-button {background-color: #c635ea;border: none;color: white;padding: 7px 32px;text-align: center;text-decoration: none;display: inline-block;font-size: 16px;margin: 4px 2px;cursor: pointer;color: #fff!important;
+border-color: #c635ea!important;background: #c635ea!important;-webkit-box-shadow: 0 1px 0 #c635ea!important;box-shadow: 0 1px 0 #c635ea!important;vertical-align: top;width: 100%;}
+
+    </style>
+
 <?php if(!isset($_REQUEST['exportType'])) { ?>
+
 <div class="list-inline pull-right mb10 wp_ultimate_csv_importer_pro">
          </div>
 	<form class="form-horizontal" method="post" name="exportmodule" id="exportmodule" action='<?php echo esc_url(add_query_arg(array('page'=> 'sm-uci-export', 'exportType'=>'export-with-filters'), admin_url() . "admin.php"))?>' onsubmit="return export_module();" >
-		<div class="template_body whole_body wp_ultimate_csv_importer_pro" xmlns="http://www.w3.org/1999/html" style="margin-top: 40px;">
+	
+	<!-- Start of Promotions -->
+	<div style="float:right;">
+	<div class="card" style="margin-top: 0%!important;" >
+    <h2 class="title" style="font-size:2.0em;">Wp ultimate Exporter Pro</h2>
+    <hr class="divider"/>
+    <b style="font-size: small;font-style: italic;">+ Few minutes export</b>
+    <p style="padding-left: 11%;">Export Multiple Data from wordpress</p>
+    <b style="font-size: small;font-style: italic;">+ Export Fields</b>
+    <div style="padding-left: 11%;"><p>Posts,Pages,Users,All Custom Fields<br>Woocommerce Products,Orders<br>Refunds,Variations,Coupons,Marketpress<br>Wpecommerce,Comments,Reviews</p></div>
+    <b style="font-size: small;font-style: italic;">+ Export Formats</b> 
+    <div style="padding-left: 11%;"><p>Easy export as CSV,XML,XLS,JSON</p></div>
+    <b style="font-size: small;font-style: italic;">+ Split Export</b> 
+    <div style="padding-left: 11%;"><p>Export Bundle CSV as a splitted CSV </p></div>
+    <hr class="divider"/>
+    <a class="cus-button" href="https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html" target="blank" style="text-decoration: none;">Try it now!</a>
+  </div></div>
+  <!-- End of promotins -->
+
+		<div class="template_body whole_body wp_ultimate_csv_importer_pro" xmlns="http://www.w3.org/1999/html" style="margin-top: 40px;width: 70%!important;background-color: #fff !important;">
+
 			<div id="exportaspecificmodule">
 				<!--    <form class="form-horizontal" method="post" name="exportmodule" action="" onsubmit="return export_module();"> -->
-				<div  id="exporttable">
+				<div  id="exporttable" class="table-responsive" >
+				
+
+
 					<table class='table exportmodule'>
 						<th colspan='2'><label class='h-exportmodule csv-importer-heading'><h3 id="innertitle"><?php echo esc_html__('Select your module to export the data','wp-ultimate-exporter')?> </h3></label></th>
 						<tr>
@@ -147,9 +207,9 @@ else{
 						</tr>
 						
 					</table>
-					
+					<div class="clearfix"></div>
 					<div class='' style="padding: 15px;float: right;"><input disabled type="submit" name="proceedtoexclusion" id="proceedtoexclusion" value="<?php echo esc_html__('Proceed','wp-ultimate-exporter');?>" class='smack-btn smack-btn-primary btn-radius'></div>
-				<div class="clearfix"></div></div>
+				</div>
 			</div>
 			<!--<div class='col-sm-3'><input type="submit" name="exportbutton" value="Export" class='smack-btn smack-btn-primary btn-radius'></div> -->
 	</form>
@@ -159,7 +219,7 @@ else{
 <?php $exportType = isset($_REQUEST['exportType']) ? sanitize_text_field($_REQUEST['exportType']) : '' ;
 if($exportType) :
 	?>
-	<div style="width: 98%;" class="template_body whole_body wp_ultimate_csv_importer_pro">
+	<div style="width: 98%;background-color: #fff !important;" class="template_body whole_body wp_ultimate_csv_importer_pro">
 		<form name="export_filters" id="export_filters" method="post" action="<?php #echo admin_url('admin-ajax.php'); ?>" >
 			<?php wp_nonce_field('export_file','my-nonce'); ?>
 			<input name="action" value="export_file" type="hidden">

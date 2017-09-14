@@ -3,9 +3,9 @@ Contributors: smackcoders
 Donate link: https://www.paypal.me/smackcoders
 Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export
 Requires at least: 4.4
-Tested up to: 4.8
-Stable tag: 1.3
-Version: 1.3
+Tested up to: 4.8.1
+Stable tag: 1.3.1
+Version: 1.3.1
 Author: smackcoders
 Author URI: http://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -87,6 +87,11 @@ No, there is no limitation on the records exported.
 
 
 == Changelog ==
+= 1.4 =
+* Fixed: Force quotes issue.
+* Fixed: Serialized issue in ACF.
+* Fixed: Serialized issue in Types.
+
 = 1.3 =
 * Added: Selective field based export.
 * Modified: User Interface.
@@ -101,6 +106,9 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 1.4 =
+* Upgrade now to get Fix for some Issues and compatible with wordpress 4.8.1.
+
 = 1.3 =
 * Update now to get enhanced UI and extended selective field export option.
 
