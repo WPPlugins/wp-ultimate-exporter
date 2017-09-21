@@ -4,8 +4,8 @@ Donate link: https://www.paypal.me/smackcoders
 Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export
 Requires at least: 4.4
 Tested up to: 4.8.1
-Stable tag: 1.3.1
-Version: 1.3.1
+Stable tag: 1.4
+Version: 1.4
 Author: smackcoders
 Author URI: http://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -66,7 +66,8 @@ Read the blog to know about our [latest WordPress add-on](https://www.smackcoder
 
 == Installation ==
 
-1. Extract the wp-ultimate-exporter.zip in wordpress/wp-content/plugins using FTP or through plugin install in wp-admin.
+1. First, install [CSV Importer & Exporter](https://wordpress.org/plugins/wp-ultimate-csv-importer/)
+2. Extract the wp-ultimate-exporter.zip in wordpress/wp-content/plugins using FTP or through plugin install in wp-admin.
 2. Activate the plugin in the WordPress plugin list.
 
 == Screenshots ==
@@ -87,10 +88,10 @@ No, there is no limitation on the records exported.
 
 
 == Changelog ==
+
 = 1.4 =
-* Fixed: Force quotes issue.
-* Fixed: Serialized issue in ACF.
-* Fixed: Serialized issue in Types.
+* Added extra modules for export
+* Fixed: Quoted fields export
 
 = 1.3 =
 * Added: Selective field based export.
@@ -106,8 +107,9 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+
 = 1.4 =
-* Upgrade now to get Fix for some Issues and compatible with wordpress 4.8.1.
+* Update now to get enhanced UI and compatible for WordPress 4.8.1.
 
 = 1.3 =
 * Update now to get enhanced UI and extended selective field export option.

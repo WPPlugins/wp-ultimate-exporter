@@ -1,44 +1,9 @@
 <?php
-/*********************************************************************************
- * WP Ultimate CSV Importer is a Tool for importing CSV for the Wordpress
- * plugin developed by Smackcoders. Copyright (C) 2016 Smackcoders.
- *
- * WP Ultimate CSV Importer is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Affero General Public License version 3
- * as published by the Free Software Foundation with the addition of the
- * following permission added to Section 15 as permitted in Section 7(a): FOR
- * ANY PART OF THE COVERED WORK IN WHICH THE COPYRIGHT IS OWNED BY WP Ultimate
- * CSV Importer, WP Ultimate CSV Importer DISCLAIMS THE WARRANTY OF NON
- * INFRINGEMENT OF THIRD PARTY RIGHTS.
- *
- * WP Ultimate CSV Importer is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
- * or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
- * License for more details.
- *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program; if not, see http://www.gnu.org/licenses or write
- * to the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301 USA.
- *
- * You can contact Smackcoders at email address info@smackcoders.com.
- *
- * The interactive user interfaces in original and modified versions
- * of this program must display Appropriate Legal Notices, as required under
- * Section 5 of the GNU Affero General Public License version 3.
- *
- * In accordance with Section 7(b) of the GNU Affero General Public License
- * version 3, these Appropriate Legal Notices must retain the display of the
- * WP Ultimate CSV Importer copyright notice. If the display of the logo is
- * not reasonably feasible for technical reasons, the Appropriate Legal
- * Notices must display the words
- * "Copyright Smackcoders. 2016. All rights reserved".
- ********************************************************************************/
 
 if ( ! defined( 'ABSPATH' ) )
 	exit; // Exit if accessed directly
 
-class SmackUCIInstall {
+class SmUCIExpInstall {
 	/**
 	 * Install UCI Pro
 	 */
@@ -67,15 +32,6 @@ class SmackUCIInstall {
 	 */
 	private static function create_options() {
 
-		// We assign the default option data for the fresh instalization
-		$settings = array('debug_mode' => 'off',
-		                  'send_log_email' => 'on',
-		                  'drop_table' => 'off',
-		                  'author_editor_access' => 'off',
-		                  'woocomattr' => 'off'
-		);
-
-		add_option('sm_uci_pro_settings', $settings);
 
 	}
 
@@ -96,9 +52,6 @@ class SmackUCIInstall {
 
 		require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
 
-		foreach(self::get_schema() as $table) {
-			dbDelta($table);
-		}
 		/** Removed: Insert all custom field controls of ACF,PODS and TYPES */
 	}
 
@@ -106,70 +59,13 @@ class SmackUCIInstall {
 	 * Table schema for Dashboards, Import Events, Scheduling Events, Logs, File Manager, Short-code & Exclusions.
 	 * @return string
 	 */
-	private static function get_schema() {
-		global $wpdb;
-
-		$collate = '';
-
-		if ( $wpdb->has_cap( 'collation' ) ) {
-			if ( ! empty( $wpdb->charset ) ) {
-				$collate .= "DEFAULT CHARACTER SET $wpdb->charset";
-			}
-			if ( ! empty( $wpdb->collate ) ) {
-				$collate .= " COLLATE $wpdb->collate";
-			}
-		}
-
-		$tables = array(
-			"CREATE TABLE IF NOT EXISTS `smackuci_events` (
-						`id` bigint(20) NOT NULL AUTO_INCREMENT,
-						`revision` bigint(20) NOT NULL default 0,
-						`name` varchar(255),
-						`original_file_name` varchar(255),
-						`friendly_name` varchar(255),
-						`import_type` varchar(32),
-						`filetype` text,
-						`filepath` text,
-						`eventKey` varchar(32),
-						`registered_on` datetime NOT NULL default '0000-00-00 00:00:00',
-						`parent_node` varchar(255),
-						`processing` tinyint(1) NOT NULL default 0,
-						`executing` tinyint(1) NOT NULL default 0,
-						`triggered` tinyint(1) NOT NULL default 0,
-						`event_started_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-						`count` bigint(20) NOT NULL default 0,
-						`processed` bigint(20) NOT NULL default 0,
-						`created` bigint(20) NOT NULL default 0,
-						`updated` bigint(20) NOT NULL default 0,
-						`skipped` bigint(20) NOT NULL default 0,
-						`deleted` bigint(20) NOT NULL default 0,
-						`is_terminated` tinyint(1) NOT NULL default 0,
-						`terminated_on` datetime NOT NULL default '0000-00-00 00:00:00',
-						`last_activity` datetime NOT NULL default '0000-00-00 00:00:00',
-						`siteid` int(11) NOT NULL DEFAULT 1,
-						`month` varchar(60) DEFAULT NULL,
-                        `year` varchar(60) DEFAULT NULL,
-						PRIMARY KEY ( id )
-					) $collate;",
-			"CREATE TABLE IF NOT EXISTS `smackuci_history` (
-						`id` bigint(20) NOT NULL AUTO_INCREMENT,
-						`event_id` bigint(20) NOT NULL,
-						`time_taken` text,
-						`date` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-						`summary` text,
-						PRIMARY KEY (id)
-					) $collate;",
-		);
-
-		return $tables;
-	}
 
 	/**
 	 * Todo: add PHP docs
 	 */
 	public static function remove_options() {
-		delete_option('ULTIMATE_CSV_IMP_VERSION');
-		delete_option('ULTIMATE_CSV_IMPORTER_UPGRADE_VERSION');
+		//delete_option('ULTIMATE_CSV_IMP_VERSION');
+		//delete_option('ULTIMATE_CSV_IMPORTER_UPGRADE_VERSION');
 	}
 
 	/**
@@ -180,32 +76,32 @@ class SmackUCIInstall {
 
 		$files = array(
 			array(
-				'base'          => SM_UCI_FILE_MANAGING_DIR,
+				'base'          => SM_UCIEXP_FILE_MANAGING_DIR,
 				'file'          => '.htaccess',
 				'content'       => 'deny from all'
 			),
 			array(
-				'base'          => SM_UCI_FILE_MANAGING_DIR,
+				'base'          => SM_UCIEXP_FILE_MANAGING_DIR,
 				'file'          => 'index.html',
 				'content'       => ''
 			),
 			array(
-				'base'          => SM_UCI_LOG_DIR,
+				'base'          => SM_UCIEXP_LOG_DIR,
 				'file'          => '.htaccess',
 				'content'       => 'deny from all'
 			),
 			array(
-				'base'          => SM_UCI_LOG_DIR,
+				'base'          => SM_UCIEXP_LOG_DIR,
 				'file'          => 'index.html',
 				'content'       => ''
 			),
 			array(
-				'base'          => SM_UCI_EXPORT_DIR,
+				'base'          => SM_UCIEXP_EXPORT_DIR,
 				'file'          => '.htaccess',
 				'content'       => 'deny from all'
 			),
 			array(
-				'base'          => SM_UCI_EXPORT_DIR,
+				'base'          => SM_UCIEXP_EXPORT_DIR,
 				'file'          => 'index.html',
 				'content'       => ''
 			)
@@ -240,7 +136,7 @@ class SmackUCIInstall {
 	 * @return      array
 	 */
 	public static function plugin_row_meta( $links, $file ) {
-		if ( $file == SM_UCI_PLUGIN_BASENAME ) {
+		if ( $file == SM_UCIEXP_PLUGIN_BASENAME ) {
 			$row_meta = array(
 				
 				'support' => '<a href="' . esc_url( apply_filters( 'sm_uci_support_url', admin_url() . 'admin.php?page=sm-uci-support' ) ) . '" title="' . esc_attr( __( 'Contact Support', 'wp-ultimate-exporter' ) ) . '" target="_blank">' . __( 'Support', 'wp-ultimate-exporter' ) . '</a>',
@@ -262,44 +158,4 @@ class SmackUCIInstall {
 		}
 	}
 
-	public static function important_upgrade_notice() {
-		$get_notice = get_option('smack_uci_upgrade_notice');
-		if($get_notice != 'off') {
-			?>
-			<div class="notice notice-error is-dismissible" onclick="dismiss_notices('upgrade_notice');">
-				<p style="margin-top: 10px"><strong><?php echo esc_html__('Upgrade Notice:','wp-ultimate-exporter');?> </strong> <?php echo esc_html__('Download and replace the latest version of','wp-ultimate-exporter');?> <a href="https://wordpress.org/plugins/wp-ultimate-exporter/" target="_blank">WP Ultimate CSV Importer</a> <?php echo esc_html__('for 10x faster import performance with easy user interface.','wp-ultimate-exporter');?> </p>
-			</div>
-			<?php
-		}
-	}
-
-	 public static function important_cron_notice() {
-                $get_notice = get_option('smack_uci_enable_cron_notice');
-                if($get_notice != 'off' && isset($_REQUEST['page']) && $_REQUEST['page'] == 'sm-uci-import') {
-                        ?>
-                        <div class="notice notice-error wc-connect is-dismissible" onclick="dismiss_notices('enable_cron_notice');" >
-                        <p style="margin-top: 10px">
-                        <strong><?php echo esc_html__( 'Notice:', 'wp-ultimate-exporter' ); ?> </strong> <?php echo esc_html__( 'To populate Featured images, Please make sure that CRON is enabled in your server. ', 'wp-ultimate-exporter' ); ?></p>
-                        </div>
-                        <?php
-                        if(function_exists( 'curl_version' ) == null || function_exists( 'curl_version' ) == '' && isset($_REQUEST['page']) && $_REQUEST['page'] == 'sm-uci-import') { ?>
-                                <div class="notice notice-error">
-                                        <p style="margin-top: 10px;">
-                                                <strong><?php echo esc_html__( 'Notice:', 'wp-ultimate-exporter' ); ?> </strong> <?php echo esc_html__( 'Please install CURL & enable it in your server. ', 'wp-ultimate-exporter' ); ?>
-                                        </p>
-                                </div>
-                        <?php }
-                }
-        }
-	public static function wp_ultimate_csv_importer_notice() {
-                $get_notice = get_option('smack_uci_rating_notice');
-                $smack_uci_pages = array('sm-uci-import', 'sm-uci-dashboard', 'sm-uci-managers', 'sm-uci-export', 'sm-uci-settings', 'sm-uci-support');
-                if($get_notice != 'off' && isset($_REQUEST['page']) && in_array($_REQUEST['page'], $smack_uci_pages)) {
-                        ?>
-                        <div class='notice Updated uci-message wc-connect is-dismissible' onclick="dismiss_notices('rating_notice');">
-                        <p><?php echo esc_html__("If you love WP Ultimate CSV Importer show us you care with a 5-star review on","wp-ultimate-exporter")?> <a href='https://wordpress.org/support/plugin/wp-ultimate-exporter/reviews/?rate=5#new-post' target='_blank'><?php echo esc_html__('wordpress.org!','wp-ultimate-exporter') ?></a></p>
-                        </p></div>
-                        <?php
-                }
-        } 
 }
