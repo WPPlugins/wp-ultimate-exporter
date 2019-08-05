@@ -2,20 +2,20 @@
 Contributors: smackcoders
 Donate link: https://www.paypal.me/smackcoders
 Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export, csv export
-Requires at least: 4.4
-Tested up to: 5.0.3
-Requires PHP: 5.2.4 or above
-Stable tag: 1.4.3
-Version: 1.4.3
+Requires at least: 4.5
+Tested up to: 5.2.2
+Requires PHP: 5.2.4
+Stable tag: 1.4.4
+Version: 1.4.4
 Author: smackcoders
 Author URI: http://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
 
-WP Ultimate Exporter is a WordPress export tool to download Post, Page and Custom Posts data as CSV.
+WP Ultimate Exporter is an addon for ultimate csv importer plugin to download Post, Page and Custom Posts data as CSV.
 
 == Description ==
 
-WP Ultimate Exporter enables to export Post, Page and Custom Posts as CSV files. The various filter options are available to ease up the export process & to export only minimum precise data. The files are exported based on the filter settings opted by the user as per need. The filters enable to export the files imported by specific author, with specified delimiters and status in a specific period of time.
+WP Ultimate Exporter addon enables to export Post, Page and Custom Posts as CSV files. The various filter options are available to ease up the export process & to export only minimum precise data. The files are exported based on the filter settings opted by the user as per need. The filters enable to export the files imported by specific author, with specified delimiters and status in a specific period of time.
 
 The WP Ultimate Exporter is an add-on of [WP Ultimate CSV Importer](https://wordpress.org/plugins/wp-ultimate-csv-importer/)], so make sure you have it installed.
 
@@ -26,9 +26,9 @@ Please show your support for WP Ultimate Exporter by giving it a [rating](https:
 * Post, Page and Custom Post CSV export 
 * Can export any custom fields along with post types
 * WordPress Export with auto delimiters and forced quotes to avoid conflicts 
-* WordPress Export data for the specific period of time using date filter
-* WordPress Export data based on specific post status 
-* WordPress Export data by specific authors   
+* Export select set of data for a specific period of time using date filter
+* Export data based on different post status 
+* Export post data by authors name filter   
 
 If you need a WordPress import & export tool, you can check on our [WP Ultimate CSV Importer](https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html/?utm_source=WpOrg&utm_medium=Readme&utm_campaign=ListingTraffic)
 
@@ -39,13 +39,10 @@ Step-1: Module Selection <br />
 * Select the module to be exported. <br />
 * Click on 'Proceed' to export. <br />
 
-Step-2: Filtration <br />
+Step-2: Advanced Filters <br />
 
 * To export the data based on filters, select export filters and specify the values. <br />
 * Provide the filename and click 'Export', the exported file will be in CSV format.<br />
-
-= Ultimate CSV Importer PRO =
-[Ultimate CSV Importer PRO](https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html/?utm_source=WpOrg&utm_medium=Readme&utm_campaign=ListingTraffic) has all the features of WP Ultimate Exporter and it is extended with a lot of features that enables to export a list of modules.
 
 = Supported Modules To Export =
 * Core Module - Post, Page, Custom Post, Category, Tags, Users, Customer Reviews.
@@ -86,6 +83,12 @@ Yes, you can export all Custom Post listed in the drop down.
 No, there is no limitation on the records exported. 
 
 == Changelog ==
+=1.4.4 =
+* Added: Display total number of records to be exported 
+* Added: Progress bar and time indicator for export.
+* Fixed: WooCommerce attribute export
+* Fixed: Custom post export
+
 =1.4.3 =
 * Added: Compatibility for WordPress 5.0.3
 * Fixed: Permission issue with the file export.
@@ -115,6 +118,10 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+
+= 1.4.4 =
+* Upgrade now latest version changes
+
 = 1.4.3 =
 * Upgrade now for permission issue fix and compatibility for WordPress 5.0.3
 
