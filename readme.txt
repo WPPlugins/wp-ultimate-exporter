@@ -5,8 +5,8 @@ Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export, csv ex
 Requires at least: 4.5
 Tested up to: 5.2.2
 Requires PHP: 5.2.4
-Stable tag: 1.4.4
-Version: 1.4.4
+Stable tag: 1.4.5
+Version: 1.4.5
 Author: smackcoders
 Author URI: http://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -17,7 +17,7 @@ WP Ultimate Exporter is an addon for ultimate csv importer plugin to download Po
 
 WP Ultimate Exporter addon enables to export Post, Page and Custom Posts as CSV files. The various filter options are available to ease up the export process & to export only minimum precise data. The files are exported based on the filter settings opted by the user as per need. The filters enable to export the files imported by specific author, with specified delimiters and status in a specific period of time.
 
-The WP Ultimate Exporter is an add-on of [WP Ultimate CSV Importer](https://wordpress.org/plugins/wp-ultimate-csv-importer/)], so make sure you have it installed.
+The WP Ultimate Exporter is an add-on of [WP Ultimate CSV Importer](https://wordpress.org/plugins/wp-ultimate-csv-importer/), so make sure you have it installed.
 
 Please show your support for WP Ultimate Exporter by giving it a [rating](https://wordpress.org/support/view/plugin-reviews/wp-ultimate-exporter?rate=5#postform) :)
 
@@ -30,7 +30,7 @@ Please show your support for WP Ultimate Exporter by giving it a [rating](https:
 * Export data based on different post status 
 * Export post data by authors name filter   
 
-If you need a WordPress import & export tool, you can check on our [WP Ultimate CSV Importer](https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html/?utm_source=WpOrg&utm_medium=Readme&utm_campaign=ListingTraffic)
+If you need a WordPress import & export tool, you can check on our [WP Ultimate CSV Importer](https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html?utm_source=WpOrg&utm_medium=Readme&utm_campaign=ListingTraffic)
 
 = Procedure =
 
@@ -83,6 +83,10 @@ Yes, you can export all Custom Post listed in the drop down.
 No, there is no limitation on the records exported. 
 
 == Changelog ==
+= 1.4.5 =
+* Added: new api call to find plugin installed or not
+* Added: notice/alert for plugin not installed.
+
 =1.4.4 =
 * Added: Display total number of records to be exported 
 * Added: Progress bar and time indicator for export.
@@ -118,6 +122,9 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+
+= 1.4.5 =
+* Upgrade now for minor changes
 
 = 1.4.4 =
 * Upgrade now latest version changes

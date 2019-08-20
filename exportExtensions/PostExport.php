@@ -327,7 +327,10 @@ class PostExport extends ExportExtension{
 					$attachment = wp_get_attachment_image_src($v);
 					$attach[$k] = $attachment[0];
 				}
-				$gallery_data = implode('|',$attach);
+				foreach($attach as $values){
+					$gallery_data .= $values.'|';
+				}
+				$gallery_data = rtrim($gallery_data , '|');
 				self::$export_instance->data[$id]['product_image_gallery'] = $gallery_data;
 			}else{
 				$attachment = wp_get_attachment_image_src($value->meta_value);

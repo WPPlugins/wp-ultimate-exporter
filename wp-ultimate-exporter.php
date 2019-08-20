@@ -2,7 +2,7 @@
 /********************************************************************************************
  * Plugin Name: WP Ultimate Exporter
  *  Description: Backup tool to export all your WordPress data as CSV file. eCommerce data of WooCommerce, MarketPress, eCommerce, eShop, Custom Post and Custom field informations along with default WordPress modules.
- * Version: 1.4.4
+ * Version: 1.4.5
  * Author: Smackcoders
  * Text Domain: wp-ultimate-exporter
  * Domain Path: /languages/
@@ -25,7 +25,7 @@ require_once('exportExtensions/WooComExport.php');
 class ExpCSVHandler extends ExportExtension{
 
 	protected static $instance = null,$install,$exp_instance;
-	public $version = '1.4.4';
+	public $version = '1.4.5';
 
 	public function __construct(){ 
 		$this->plugin = Plugin::getInstance();
@@ -58,7 +58,7 @@ class ExpCSVHandler extends ExportExtension{
 	public static function admin_notice_exporter_free() {
 				global $pagenow;
 				$active_plugins = get_option( "active_plugins" );
-			    if ( $pagenow == 'plugins.php' && !in_array('wp-ultimate-csv-importer/index.php', $active_plugins) ) {
+			    if ( $pagenow == 'plugins.php' && !in_array('wp-ultimate-csv-importer/wp-ultimate-csv-importer.php', $active_plugins) ) {
 				    ?>
 				    <div class="notice notice-warning is-dismissible" >
 				        <p> WP Ultimate Exporter is an addon of <a href="https://wordpress.org/plugins/wp-ultimate-csv-importer" target="blank" style="cursor: pointer;text-decoration:none">WP Ultimate CSV Importer</a> plugin, kindly install it to continue using WP ultimate exporter. </p>

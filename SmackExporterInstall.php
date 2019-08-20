@@ -91,15 +91,17 @@ class ExpInstall {
 	 * @return      array
 	 */
 	public static function plugin_row_meta( $links, $file ) {
-
+		$active_plugins = get_option('active_plugins');
+		if(in_array('wp-ultimate-csv-importer/wp-ultimate-csv-importer.php', $active_plugins)){
+			return $links;
+		}
+		else{
 		$row_meta = array(
-				
-				'support' => '<a href="' . esc_url( apply_filters( 'sm_uci_support_url', admin_url() . 'admin.php?page=sm-uci-support' ) ) . '" title="' . esc_attr( __( 'Contact Support', 'wp-ultimate-exporter' ) ) . '" target="_blank">' . __( 'Support', 'wp-ultimate-exporter' ) . '</a>',
-			);
-			unset( $links['edit'] );
-			//unset($links['View details']);
+			'install_csv_importer' => '<a style="font-weight: bold;color: #d54e21;font-size: 105%;" href="' . esc_url( apply_filters( 'install_csv_importer',  'https://wordpress.org/plugins/wp-ultimate-csv-importer/' ) ) . '" title="' . esc_attr( __( 'Install CSV Importer', 'wp-ultimate-csv-importer' ) ) . '" target="_blank">' . __( 'Install CSV Importer', 'wp-ultimate-csv-importer' ) . '</a>'
+	);
 
-			return array_merge( $row_meta, $links );
+		return array_merge( $row_meta, $links );
+	}
 	}
 
 }

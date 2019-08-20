@@ -577,10 +577,12 @@ class ExportExtension {
 			foreach($fields as $groupKey => $fieldArray) {
 
 				foreach ( $fieldArray as $fKey => $fVal ) {
+					if (is_array($fVal) || is_object($fVal)){
 					foreach ( $fVal as $rKey => $rVal ) {
 						if(!in_array($rVal['name'], $headers))
 							$headers[] = $rVal['name'];
 					}
+				}
 				}
 
 			}
@@ -606,9 +608,6 @@ else:
 			foreach($recordsToBeExport as $postId) {
 				$this->data[$postId] = $this->getPostsDataBasedOnRecordId($postId);
 				$exp_module = $this->module; 
-				if($exp_module == 'Posts' || $exp_module =='WooCommerce' || $exp_module == 'CustomPosts' || $exp_module == 'Categories' || $exp_module == 'Tags' || $exp_module == 'Taxonomies'){
-					$this->getWPMLData($postId,$this->optionalType,$exp_module);
-				}
 				ExportExtension::$post_export->getPostsMetaDataBasedOnRecordId($postId, $this->module, $this->optionalType);
 				$this->getTermsAndTaxonomies($postId, $this->module, $this->optionalType);
 				
@@ -778,7 +777,7 @@ else:
 										}else {
 											$taxonomyID = $wpdb->get_col($wpdb->prepare("select term_id from {$wpdb->prefix}terms where name = %s",$taxonomyData[0]));
 
-											$this->data[$id][$termName] = $get_exist_data . '|' . $this->hierarchy_based_term_name(get_term($taxonomy), $taxanomy_name);
+											$this->data[$id][$termName] = $get_exist_data . ',' . $this->hierarchy_based_term_name(get_term($taxonomy), $taxanomy_name);
 											//$this->data[$id][$taxanomy_name] = $get_exist_data . '|' . $this->hierarchy_based_term_name(get_term($taxonomy), $taxanomy_name);
 										}
 
@@ -798,7 +797,7 @@ else:
 								if(!isset($TermsData['category'])){
 									$get_categories = wp_get_post_categories($id, array('fields' => 'names'));
 									foreach ($get_categories as $category) {
-										$postCategory .= $category . '|';
+										$postCategory .= $category . ',';
 									}
 									$postCategory = substr($postCategory, 0, -1);
 									$this->data[$id]['category'] = $postCategory;
@@ -1022,37 +1021,6 @@ else:
 		return $PostData;
 	}
 
-
-	public function getWPMLData ($id,$optional_type,$exp_module) {
-		global $wpdb;
-		$icl_translation_table = $wpdb->prefix.'icl_translations';
-		$get_language_code = $wpdb->get_var("select language_code from {$icl_translation_table} where element_id ='{$id}'");
-		$get_source_language = $wpdb->get_var("select source_language_code from {$icl_translation_table} where element_id ='{$id}'");
-		$get_trid = $wpdb->get_var("select trid from {$icl_translation_table} where element_id ='{$id}'");
-		if(!empty($get_source_language)){
-			$original_element_id_prepared = $wpdb->prepare(
-					"SELECT element_id
-					FROM {$wpdb->prefix}icl_translations
-					WHERE trid=%d
-					AND source_language_code IS NULL
-					LIMIT 1",$get_trid
-
-					);
-
-			$element_id = $wpdb->get_var( $original_element_id_prepared );
-			if($exp_module == 'Posts' || $exp_module == 'WooCommerce' || $exp_module == 'CustomPosts' || $exp_module == 'Pages'){
-				$element_title = get_the_title( $element_id );
-				$this->data[$id]['translated_post_title'] = $element_title;
-			}
-			else{
-				$element_title =  $wpdb->get_var("select name from $wpdb->terms where term_id ='{$element_id}'");
-				$this->data[$id]['translated_taxonomy_title'] = $element_title;
-			}
-		}
-		$this->data[$id]['language_code'] = $get_language_code;
-		return $this->data[$id];
-	}
-
 	public function getAttachment($id)
 	{
 		global $wpdb;
@@ -1112,7 +1080,6 @@ else:
 			}
 		}
 
-		$toolset_relationship_fieldnames = ['types_relationship', 'relationship_slug', 'intermediate'];
 		foreach ( $data as $recordId => $rowValue ) {
 			foreach ($this->headers as $hKey) {
 				if(array_key_exists($hKey, $rowValue) && (!empty($rowValue[$hKey])) ){
@@ -1486,118 +1453,6 @@ else:
 
 		krsort($hierarchy_terms);
 		return implode('->', $hierarchy_terms);
-	}
-
-	public function getToolSetRelationshipFieldValue($post_id, $module){
-
-		global $wpdb;
-		$toolset_fieldvalues = [];
-		$toolset_fieldvalues['intermediate'] = $toolset_fieldvalues['types_relationship'] = null;
-		$child_rel='';
-
-		if($module == 'CustomPosts'){
-			$toolset_fieldvalues['intermediate'] = $this->getToolSetIntermediateFieldValue($post_id);
-		}else if($module == 'Post'){
-			$toolset_fieldvalues['types_relationship'] = $this->getToolSetTypeRelationshipFieldValue($post_id);
-		}
-
-		$toolset_fieldvalues['relationship_slug'] = $this->getToolSetRelationshipSlugValue($post_id);
-
-		$child_post = "select parent_id,post_title from {$wpdb->prefix}toolset_associations INNER JOIN {$wpdb->prefix}posts on {$wpdb->prefix}posts.ID ={$wpdb->prefix}toolset_associations.parent_id WHERE {$wpdb->prefix}toolset_associations.child_id={$post_id} AND post_status = 'publish'";
-
-		$child_title = $wpdb->get_results($child_post,ARRAY_A);
-		//Added for types child relationship export
-		foreach($child_title as $key=>$value)
-		{
-			$child_rel = $value['post_title'];
-			$toolset_fieldvalues['types_relationship']=$child_rel;
-			$types_id=$wpdb->get_row("select relationship_id from {$wpdb->prefix}toolset_associations where child_id ='{$post_id}'");
-			if(!empty($types_id)){
-				$result_slug=$wpdb->get_row("select slug from {$wpdb->prefix}toolset_relationships where  id='{$types_id->relationship_id}'");
-				if(!empty($result_slug)){
-					$toolset_fieldvalues['relationship_slug']=$result_slug->slug;
-				}else{
-					$toolset_fieldvalues['relationship_slug']='';	
-				}
-			}else{
-				$toolset_fieldvalues['relationship_slug']='';
-			}
-		}
-
-		$parent_post = "select child_id,post_title,post_type from {$wpdb->prefix}toolset_associations INNER JOIN {$wpdb->prefix}posts on {$wpdb->prefix}posts.ID ={$wpdb->prefix}toolset_associations.child_id WHERE {$wpdb->prefix}toolset_associations.parent_id={$post_id} AND post_status = 'publish'";
-
-		$parent_title = $wpdb->get_results($parent_post,ARRAY_A);
-
-		$post_title = ''; 
-		$rel_title=''; 
-		$relationship_title=''; 
-		$parent_rel=$parent_relationship='';  
-
-		//Added for types parent relationship export
-		foreach($parent_title as $key1=>$value1)
-		{
-			if(is_array($value1)){
-				$post_title .= $value1['post_title'].',';
-				$rel_title=rtrim($post_title,","); 
-				$relationship_title=$rel_title.'|';
-			}                       
-			$parent_rel =  $relationship_title ;
-			$parent_relationship=rtrim($parent_rel,"| ");   
-			$toolset_fieldvalues['types_relationship']= $parent_relationship;
-			$get_slug = "select relationship_id from {$wpdb->prefix}toolset_associations where parent_id ='{$post_id}'";
-			$rel_slug=$wpdb->get_results($get_slug,ARRAY_A);
-
-			foreach($rel_slug as $relkey=>$relvalue)
-			{
-				$relationship_id = $relvalue['relationship_id'];
-				$slug_id="select slug from wp_toolset_relationships where  id IN ($relationship_id)";
-				$relationship=$wpdb->get_results($slug_id,ARRAY_A);
-
-				foreach($relationship as $keys=>$values) {
-					//$slug = $values['slug'];
-					$toolset_fieldvalues['relationship_slug']=$values['slug'];
-				}
-			}
-		}
-
-		$both=$parent_relationship.'|'.$child_rel;$str = ltrim($both, '|');
-		$toolset_fieldvalues['types_relationship']=rtrim($str,"|");
-		$both1=$slug.'|'.$result_slug->slug;$str1 = ltrim($both1, '|');
-		$toolset_fieldvalues['relationship_slug']=rtrim($str1,"|");
-		//Added for types parent relationship export
-
-		$intermediate_rel=$wpdb->get_var("select relationship_id from {$wpdb->prefix}toolset_associations where intermediary_id ='{$post_id}'");
-
-		$intermediate_slug=$wpdb->get_var("select slug from wp_toolset_relationships where  id IN ($intermediate_rel)");
-		$intern_rel=$intern_relationship=$rel_intermediate=$related_posts= $related_title='';
-
-		if(!empty($intermediate_slug)){
-			$toolset_fieldvalues['relationship_slug'] = $intermediate_slug;
-			$intermediate_post = "select parent_id,child_id,post_title from {$wpdb->prefix}toolset_associations INNER JOIN {$wpdb->prefix}posts on {$wpdb->prefix}posts.ID =wp_toolset_associations.child_id WHERE {$wpdb->prefix}toolset_associations.intermediary_id='{$post_id}' AND post_status = 'publish'";
-
-			$related_ids = $wpdb->get_results($intermediate_post,ARRAY_A);
-
-			foreach($related_ids as $keyd=>$valued)
-			{
-				$parent_id = $valued['parent_id'];
-				$child_id = $valued['child_id'];
-				if(!empty($parent_id)){
-					$related_posts = $wpdb->get_var("select post_title from {$wpdb->prefix}posts where ID = $parent_id AND post_status = 'publish'",ARRAY_A);
-				}
-				if(!empty($child_id)){
-					$related_title = $wpdb->get_var("select post_title from {$wpdb->prefix}posts where ID = $child_id AND post_status = 'publish'");
-				}
-
-				$rel_intermediate .= $related_posts.','.$related_title;
-
-				$intern_rel =  $rel_intermediate;
-
-				$intern_relationship=rtrim($intern_rel,"| ");   
-				$toolset_fieldvalues['intermediate']= $intern_relationship;
-			}
-		}
-
-		return $toolset_fieldvalues;
 	}
 }
 
