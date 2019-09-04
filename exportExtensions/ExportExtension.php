@@ -644,34 +644,8 @@ else:
 	 */
 	public function getTermsAndTaxonomies ($id, $type, $optionalType) {
 		$TermsData = array();
-		if($type == 'WooCommerce' || $type == 'Marketpress') {
-			$product_instance = new \WC_Product();
-			$product = wc_get_product	($id);
-			$pro_type = $product->get_type();
-			switch ($pro_type) {
-				case 'simple':
-					$product_type = 1;
-					break;
-				case 'grouped':
-					$product_type = 2;
-					break;
-				case 'external':
-					$product_type = 3;
-					break;
-				case 'variable':
-					$product_type = 4;
-					break;
-				case 'subscription':
-					$product_type = 5;
-					break;
-				case 'variable-subscription':
-					$product_type = 6;
-					break;
-				default:
-					$product_type = 1;
-					break;
-			}
-			$this->data[$id]['product_type'] = $product_type;
+
+		if($type == 'WooCommerce' || $type == 'Marketpress' || $type == 'CustomPosts') {
 			$type = 'product';
 			$postTags = '';
 			$taxonomies = get_object_taxonomies($type);
@@ -689,7 +663,7 @@ else:
 					$get_categories = get_the_terms( $id, $taxonomy );
 					if($get_categories){
 						foreach($get_categories as $category){
-							$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy) . '|';
+							$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy) . ',';
 						}
 					}
 					$postCategory = substr($postCategory, 0 , -1);
@@ -698,13 +672,42 @@ else:
 					$get_categories = get_the_terms( $id, $taxonomy );
 					if($get_categories){
 						foreach($get_categories as $category){
-							$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy) . '|';
+							$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy) . ',';
 						}
 					}
 					$postCategory = substr($postCategory, 0 , -1);
 					$this->data[$id][$taxonomy] = $postCategory;
 				}
 			}
+			if(($type == 'WooCommerce' && $type != 'CustomPosts') || $type == 'Marketpress' ) {
+				$product = wc_get_product	($id);
+				$pro_type = $product->get_type();
+				switch ($pro_type) {
+					case 'simple':
+						$product_type = 1;
+						break;
+					case 'grouped':
+						$product_type = 2;
+						break;
+					case 'external':
+						$product_type = 3;
+						break;
+					case 'variable':
+						$product_type = 4;
+						break;
+					case 'subscription':
+						$product_type = 5;
+						break;
+					case 'variable-subscription':
+						$product_type = 6;
+						break;
+					default:
+						$product_type = 1;
+						break;
+				}
+				$this->data[$id]['product_type'] = $product_type;
+			}
+	
 			//product_shipping_class
 			$shipping = get_the_terms( $id, 'product_shipping_class' );
 			if($shipping){
@@ -730,7 +733,7 @@ else:
 					$get_categories = wp_get_post_terms( $id, $taxonomy );
 					if($get_categories){
 						foreach($get_categories as $category){
-							$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy).'|';
+							$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy).',';
 						}
 					}
 					$postCategory = substr($postCategory, 0 , -1);
@@ -739,7 +742,7 @@ else:
 					$get_categories = wp_get_post_terms( $id, $taxonomy );
 					if($get_categories){
 						foreach($get_categories as $category){
-							$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy).'|';
+							$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy).',';
 						}
 					}
 					$postCategory = substr($postCategory, 0 , -1);

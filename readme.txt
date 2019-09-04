@@ -1,12 +1,12 @@
-﻿=== WP Ultimate Exporter ===
+﻿=== Export Wordpress Data with Advanced Filters ===
 Contributors: smackcoders
 Donate link: https://www.paypal.me/smackcoders
 Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export, csv export
 Requires at least: 4.5
 Tested up to: 5.2.2
 Requires PHP: 5.2.4
-Stable tag: 1.4.5
-Version: 1.4.5
+Stable tag: 1.4.6
+Version: 1.4.6
 Author: smackcoders
 Author URI: http://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -83,6 +83,10 @@ Yes, you can export all Custom Post listed in the drop down.
 No, there is no limitation on the records exported. 
 
 == Changelog ==
+= 1.4.6 =
+* Fixed: CPT-UI with product category export issue
+* Fixed: Minor issues and warnings
+
 = 1.4.5 =
 * Added: new api call to find plugin installed or not
 * Added: notice/alert for plugin not installed.
@@ -122,6 +126,8 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 1.4.6 =
+* Upgrade now for improvements
 
 = 1.4.5 =
 * Upgrade now for minor changes
