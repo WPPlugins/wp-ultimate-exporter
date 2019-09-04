@@ -645,7 +645,7 @@ else:
 	public function getTermsAndTaxonomies ($id, $type, $optionalType) {
 		$TermsData = array();
 
-		if($type == 'WooCommerce' || $type == 'Marketpress' || $type == 'CustomPosts') {
+		if($type == 'WooCommerce' || $type == 'Marketpress' || ($type == 'CustomPosts' && $type == 'WooCommerce')) {
 			$type = 'product';
 			$postTags = '';
 			$taxonomies = get_object_taxonomies($type);

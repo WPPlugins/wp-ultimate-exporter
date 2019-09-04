@@ -5,8 +5,8 @@ Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export, csv ex
 Requires at least: 4.5
 Tested up to: 5.2.2
 Requires PHP: 5.2.4
-Stable tag: 1.4.6
-Version: 1.4.6
+Stable tag: 1.4.7
+Version: 1.4.7
 Author: smackcoders
 Author URI: http://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -31,6 +31,8 @@ Please show your support for WP Ultimate Exporter by giving it a [rating](https:
 * Export post data by authors name filter   
 
 If you need a WordPress import & export tool, you can check on our [WP Ultimate CSV Importer](https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html?utm_source=WpOrg&utm_medium=Readme&utm_campaign=ListingTraffic)
+
+Click here to get [Ultimate Exporter Pro](https://www.smackcoders.com/ultimate-exporter.html)plugin 
 
 = Procedure =
 
@@ -83,6 +85,9 @@ Yes, you can export all Custom Post listed in the drop down.
 No, there is no limitation on the records exported. 
 
 == Changelog ==
+= 1.4.7 =
+* Fixed: Custom Post Export Issue
+
 = 1.4.6 =
 * Fixed: CPT-UI with product category export issue
 * Fixed: Minor issues and warnings
@@ -126,6 +131,10 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 1.4.7 =
+* Upgrade now for custom post issue fix
+
+
 = 1.4.6 =
 * Upgrade now for improvements
 
