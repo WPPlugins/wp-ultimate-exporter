@@ -1,12 +1,12 @@
-﻿=== Export Wordpress Data with Advanced Filters ===
+=== Export Wordpress Data with Advanced Filters ===
 Contributors: smackcoders
 Donate link: https://www.paypal.me/smackcoders
 Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export, csv export
-Requires at least: 4.5
-Tested up to: 5.2.2
+Requires at least: 5.0
+Tested up to: 5.3.2
 Requires PHP: 5.2.4
-Stable tag: 1.4.7
-Version: 1.4.7
+Stable tag: 1.4.8
+Version: 1.4.8
 Author: smackcoders
 Author URI: http://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -53,6 +53,17 @@ Step-2: Advanced Filters <br />
 * Custom fields – Toolset Types, ACF, CMB2, CustomPress, Custom Fields Suite, Pods, CCTM.
 * Custom Post – Types, CMB2, CustomPress, Pods, CPT UI, CCTM.
 
+= Other Useful Plugins & Addons By Smackcoders =
+
+The Leads Builder for WordPress to capture your webforms as leads to one of the top ranking open source CRM, install the [WordPress Lead Form Data Collection to CRM](https://wordpress.org/plugins/wp-leads-builder-any-crm/) Plugin. Install one of the CRM of your choice with the additional add-ons listed below and keep both parent plugin and CRM addon activated. 
+* [Zoho CRM & Zoho CRM Plus](https://wordpress.org/plugins/wp-zoho-crm/)
+* [Salesforce](https://wordpress.org/plugins/wp-salesforce/)
+* [SugarCRM](https://wordpress.org/plugins/wp-sugar-free/)
+* [Freshsales](https://wordpress.org/plugins/wp-freshsales/)
+* [Vtiger CRM](https://wordpress.org/plugins/wp-tiger/)
+
+To know more about the premium bundled version, visit [WordPress Lead Form Data Collection to CRM with unlimited features](https://www.smackcoders.com/wp-leads-builder-any-crm-pro.html)
+
 
 = Helpful links =
 
@@ -85,6 +96,9 @@ Yes, you can export all Custom Post listed in the drop down.
 No, there is no limitation on the records exported. 
 
 == Changelog ==
+= 1.4.8 =
+* Checked: Compatibility for WordPress 5.3.2
+
 = 1.4.7 =
 * Fixed: Custom Post Export Issue
 
@@ -131,9 +145,11 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 1.4.8 =
+* Upgrade now for WordPress 5.3.2 compatibility 
+
 = 1.4.7 =
 * Upgrade now for custom post issue fix
-
 
 = 1.4.6 =
 * Upgrade now for improvements
