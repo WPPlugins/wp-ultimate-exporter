@@ -1455,7 +1455,7 @@ else:
 	public function split_terms_by_arrow($hierarchy_terms){
 
 		krsort($hierarchy_terms);
-		return implode('->', $hierarchy_terms);
+		return implode('>', $hierarchy_terms);
 	}
 }
 

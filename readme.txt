@@ -5,8 +5,8 @@ Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export, csv ex
 Requires at least: 5.0
 Tested up to: 5.3.2
 Requires PHP: 5.2.4
-Stable tag: 1.4.8
-Version: 1.4.8
+Stable tag: 1.4.9
+Version: 1.4.9
 Author: smackcoders
 Author URI: http://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -96,6 +96,9 @@ Yes, you can export all Custom Post listed in the drop down.
 No, there is no limitation on the records exported. 
 
 == Changelog ==
+= 1.4.9 = 
+* Fixed: Post Category hierarchical export issue
+
 = 1.4.8 =
 * Checked: Compatibility for WordPress 5.3.2
 
@@ -145,6 +148,9 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 1.4.9 = 
+* Upgrade now for minor changes 
+
 = 1.4.8 =
 * Upgrade now for WordPress 5.3.2 compatibility 
 
