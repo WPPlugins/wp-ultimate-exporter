@@ -545,8 +545,18 @@ class ExportExtension {
 		$limited_comments = $wpdb->get_results( $get_comments );
 		if(!empty($limited_comments)) {
 			foreach($limited_comments as $commentInfo) {
+				$user_id=$commentInfo->user_id;
+			if(!empty($user_id)) {
+				$users_login =  $wpdb->get_results("SELECT user_login FROM {$wpdb->prefix}users WHERE ID = '$user_id'");		
+				foreach($users_login as $users_key => $users_value){
+					foreach($users_value as $u_key => $u_value){
+						$users_id=$u_value;
+					}
+				}
+			}
 				foreach($commentInfo as $commentKey => $commentVal) {
 					$this->data[$commentInfo->comment_ID][$commentKey] = $commentVal;
+					$this->data[$commentInfo->comment_ID]['user_id'] = $users_id;
 				}
 			}
 		}
