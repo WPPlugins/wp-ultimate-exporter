@@ -633,6 +633,18 @@ else:
 					ExportExtension::$ecom_export->getEcomData($postId, $this->module, $this->optionalType);
 				if($this->module == 'WPeCommerceCoupons')
 					ExportExtension::$ecom_export->getEcomCouponData($postId, $this->module, $this->optionalType);
+
+				if($this->optionalType == 'lp_course')
+					ExportExtension::$woocom_export->getCourseData($postId);
+				if($this->optionalType == 'lp_lesson')
+					ExportExtension::$woocom_export->getLessonData($postId);
+				if($this->optionalType == 'lp_quiz')
+					ExportExtension::$woocom_export->getQuizData($postId);
+				if($this->optionalType == 'lp_question')
+					ExportExtension::$woocom_export->getQuestionData($postId);
+				if($this->optionalType == 'lp_order')
+					ExportExtension::$woocom_export->getOrderData($postId);
+				
 			}
 		}
 

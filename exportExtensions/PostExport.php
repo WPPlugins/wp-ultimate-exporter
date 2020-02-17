@@ -110,6 +110,9 @@ class PostExport extends ExportExtension{
 		}elseif ($module == 'shop_order_refund') {
 
 		}
+		elseif( $module == 'lp_order'){
+			$get_post_ids .= " and post_status in ('lp-pending', 'lp-processing', 'lp-completed', 'lp-cancelled', 'lp-failed')";
+		}
 		else {
 			if(!empty($conditions['specific_status']['status'])) {
 				if($conditions['specific_status']['status'] == 'All') {
