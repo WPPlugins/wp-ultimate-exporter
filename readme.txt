@@ -5,8 +5,8 @@ Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export, csv ex
 Requires at least: 5.0
 Tested up to: 5.3.2
 Requires PHP: 5.2.4
-Stable tag: 1.5.1
-Version: 1.5.1
+Stable tag: 1.5.2
+Version: 1.5.2
 Author: smackcoders
 Author URI: http://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -96,8 +96,11 @@ Yes, you can export all Custom Post listed in the drop down.
 No, there is no limitation on the records exported. 
 
 == Changelog ==
+= 1.5.2 = 
+* Added: WP CSRF Protection
+
 = 1.5.1 = 
-* Added: Export support for Learnpress-LMS Plugin(Courses,Lessons,Quizzes,Orders and Questions).
+* Added: Export support for Learnpress-LMS Plugin(Courses,Lessons,Quizzes,Orders and Curriculum).
 
 = 1.5 =
 * Added: Support for comment reply field
@@ -154,6 +157,9 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 1.5.2 =
+* Upgrade now for newly added features.
+
 = 1.5.1 =
 * Upgrade now for newly added features.
 

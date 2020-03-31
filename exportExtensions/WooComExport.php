@@ -1,10 +1,10 @@
 <?php
-/******************************************************************************************
- * Copyright (C) Smackcoders. - All Rights Reserved under Smackcoders Proprietary License
- * Unauthorized copying of this file, via any medium is strictly prohibited
- * Proprietary and confidential
- * You can contact Smackcoders at email address info@smackcoders.com.
- *******************************************************************************************/
+/**
+ * WP Ultimate Exporter plugin file.
+ *
+ * Copyright (C) 2010-2020, Smackcoders Inc - info@smackcoders.com
+ */
+
 namespace Smackcoders\SMEXP;
 
 if ( ! defined( 'ABSPATH' ) )
@@ -622,11 +622,21 @@ class WooCommerceExport extends ExportExtension{
 			if(empty($get_answer_data['is_true'])){
 				$get_answer_data['is_true'] = 'no';
 			}
-
 			$option_value .= $get_answer_data['text'] .'|'. $get_answer_data['is_true'] . '->';
 		}
-
-		WooCommerceExport::$export_instance->data[$id]['quiz_id'] = $get_quiz_id;
+		
+		if(!empty($get_quiz_id)){
+			$get_section_id = $wpdb->get_var("SELECT section_id FROM {$wpdb->prefix}learnpress_section_items WHERE item_id = $get_quiz_id AND item_type = 'lp_quiz' ");
+			if(!empty($get_section_id)){
+				$get_section_name = $wpdb->get_var("SELECT section_name FROM {$wpdb->prefix}learnpress_sections WHERE section_id = $get_section_id ");
+				$get_section_course_id = $wpdb->get_var("SELECT section_course_id FROM {$wpdb->prefix}learnpress_sections WHERE section_id = $get_section_id ");
+			
+				WooCommerceExport::$export_instance->data[$id]['curriculum_name'] = $get_section_name;
+				WooCommerceExport::$export_instance->data[$id]['course_id'] = $get_section_course_id;
+			}
+			WooCommerceExport::$export_instance->data[$id]['quiz_id'] = $get_quiz_id;
+		}
+		
 		WooCommerceExport::$export_instance->data[$id]['question_options'] = rtrim($option_value, '->');
 	}
 

@@ -1,10 +1,10 @@
 <?php
-/******************************************************************************************
- * Copyright (C) Smackcoders. - All Rights Reserved under Smackcoders Proprietary License
- * Unauthorized copying of this file, via any medium is strictly prohibited
- * Proprietary and confidential
- * You can contact Smackcoders at email address info@smackcoders.com.
- *******************************************************************************************/
+/**
+ * WP Ultimate Exporter plugin file.
+ *
+ * Copyright (C) 2010-2020, Smackcoders Inc - info@smackcoders.com
+ */
+
 namespace Smackcoders\SMEXP;
 
 if ( ! defined( 'ABSPATH' ) )
@@ -47,16 +47,24 @@ class ExportExtension {
 	}	
 
 	public  function doHooks(){
-		add_action('wp_ajax_parse_data',array($this,'parseData'));
-		add_action('wp_ajax_total_records', array($this, 'totalRecords'));
+		$plugin_pages = ['com.smackcoders.csvimporternew.menu'];
+		require_once ABSPATH . 'wp-content/plugins/wp-ultimate-exporter/wp-exp-hooks.php';
+		global $plugin_ajax_hooks;
+		
+		$request_page = isset($_REQUEST['page']) ? $_REQUEST['page'] : '';
+		$request_action = isset($_REQUEST['action']) ? $_REQUEST['action'] : '';
+		if (in_array($request_page, $plugin_pages) || in_array($request_action, $plugin_ajax_hooks)) {
+			add_action('wp_ajax_parse_data',array($this,'parseData'));
+			add_action('wp_ajax_total_records', array($this, 'totalRecords'));
+		}
 	}
 
 
 	public function totalRecords(){
 		global $wpdb;
 		//$module = 'WooCommerce';
-		$module = $_POST['module'];
-		$optionalType = $_POST['optionalType'];
+		$module = sanitize_text_field($_POST['module']);
+		$optionalType = sanitize_text_field($_POST['optionalType']);
 		
  		if ($module == 'WooCommerceOrders') {
 			$module = 'shop_order';
@@ -95,10 +103,7 @@ class ExportExtension {
 			}
 			$module = ExportExtension::$post_export->import_post_types($module,$optional_type);
 		}
-		// else {
-		// 	$exp_instance = PostExport::getInstance();
-		// 	$module = $exp_instance->import_post_types($module);
-		// }
+
 		$get_post_ids = "select DISTINCT ID from $wpdb->posts";
 		$get_post_ids .= " where post_type = '$module'";
 
@@ -108,56 +113,13 @@ class ExportExtension {
 		if($module == 'shop_order'){
 			$get_post_ids .= " and post_status in ('wc-completed','wc-cancelled','wc-on-hold','wc-processing','wc-pending')";
 
-			// if(isset($conditions['specific_status']['status'])) {
-			// 	if($conditions['specific_status']['status'] == 'All') {
-			// 		$get_post_ids .= " and p.post_status in ('wc-completed','wc-cancelled','wc-refunded','wc-on-hold','wc-processing','wc-pending')";
-			// 	} elseif($conditions['specific_status']['status'] == 'Completed Orders') {
-			// 		$get_post_ids .= " and p.post_status in ('wc-completed')";
-			// 	} elseif($conditions['specific_status']['status'] == 'Cancelled Orders') {
-			// 		$get_post_ids .= " and p.post_status in ('wc-cancelled')";
-			// 	} elseif($conditions['specific_status']['status'] == 'On Hold Orders') {
-			// 		$get_post_ids .= " and p.post_status in ('wc-on-hold')";
-			// 	} elseif($conditions['specific_status']['status'] == 'Processing Orders') {
-			// 		$get_post_ids .= " and p.post_status in ('wc-processing')";
-			// 	} elseif($conditions['specific_status']['status'] == 'Pending Orders') {
-			// 		$get_post_ids .= " and p.post_status in ('wc-pending')";
-			// 	} 
-			// } else {
-			// 	$get_post_ids .= " and p.post_status in ('wc-completed','wc-cancelled','wc-on-hold','wc-processing','wc-pending')";
-			// }
 		}elseif ($module == 'shop_coupon') {
 			$get_post_ids .= " and post_status in ('publish','draft','pending')";
-
-			// if(isset($conditions['specific_status']['status'])) {
-			// 	if($conditions['specific_status']['status'] == 'All') {
-			// 		$get_post_ids .= " and p.post_status in ('publish','draft','pending')";
-			// 	} elseif($conditions['specific_status']['status']== 'Publish') {
-			// 		$get_post_ids .= " and p.post_status in ('publish')";
-			// 	} elseif($conditions['specific_status']['status'] == 'Draft') {
-			// 		$get_post_ids .= " and p.post_status in ('draft')";
-			// 	} elseif($conditions['specific_status']['status'] == 'Pending') {
-			// 		$get_post_ids .= " and p.post_status in ('pending')";
-			// 	} 
-			// } else {
-			// 	$get_post_ids .= " and p.post_status in ('publish','draft','pending')";
-			// }
 
 		}elseif ($module == 'shop_order_refund') {
 
 		}
 		$get_post_ids .= " and post_status in ('publish','draft','future','private','pending')";
-		// if($module == 'eshop'){
-		// 	$get_post_ids .= " and pm.meta_key = '_eshop_product'";
-		// }
-		// if($module == 'woocommerce'){
-		// 	$get_post_ids .= " and pm.meta_key = '_sku'";
-		// }
-		// if($module == 'marketpress'){
-		// 	$get_post_ids .= " and pm.meta_key = 'mp_sku'";
-		// }
-		// if($module == 'wpcommerce'){
-		// 	$get_post_ids .= " and pm.meta_key = '_wpsc_sku'";
-		// }
 		$get_total_row_count = $wpdb->get_col($get_post_ids);
 		$total = count($get_total_row_count);
 		return $total;
@@ -172,21 +134,23 @@ class ExportExtension {
 	}
 
 	public  function parseData(){
+
 		if(!empty($_POST)) {
-			$this->module          = $_POST['module'];
+
+			$this->module          = sanitize_text_field($_POST['module']);
 			$this->exportType      = isset( $_POST['exp_type'] ) ? sanitize_text_field( $_POST['exp_type'] ) : 'csv';
-			$conditions =  str_replace("\\" , '' , $_POST['conditions']);
+			$conditions =  str_replace("\\" , '' , sanitize_text_field($_POST['conditions']));
 			$conditions = json_decode($conditions, True);
 			$conditions['specific_period']['to'] = date("Y-m-d", strtotime($conditions['specific_period']['to']) );
 			$conditions['specific_period']['from'] = date("Y-m-d", strtotime($conditions['specific_period']['from']) );
 			$this->conditions      = isset( $conditions ) && ! empty( $conditions ) ? $conditions : array();
 			if($this->module == 'Taxonomies' || $this->module == 'CustomPosts' ){
-				$this->optionalType    = $_POST['optionalType'];
+				$this->optionalType    = sanitize_text_field($_POST['optionalType']);
 			}
 			else{
 				$this->optionalType    = $this->getOptionalType($this->module);
 			}
-			$eventExclusions = str_replace("\\" , '' , $_POST['eventExclusions']);
+			$eventExclusions = str_replace("\\" , '' , sanitize_text_field($_POST['eventExclusions']));
 			$eventExclusions = json_decode($eventExclusions, True);
 			$this->eventExclusions = isset( $eventExclusions ) && ! empty( $eventExclusions ) ? $eventExclusions : array();
 			$this->fileName        = isset( $_POST['fileName'] ) ? sanitize_text_field( $_POST['fileName'] ) : '';
@@ -891,7 +855,6 @@ else:
 		$base_dir = wp_upload_dir();
 		$upload_url = $base_dir['baseurl'].'/smack_uci_uploads/exports/';
 		chmod($upload_dir, 0777);
-		//$file = SM_UCI_EXPORT_DIR . $this->fileName . '.' . $this->exportType;
 		if($this->checkSplit == 'true'){
 			$i = 1;
 			while ( $i != 0) {
@@ -950,7 +913,6 @@ else:
 
 		$filePath = $upload_dir . $this->fileName . '.' . $this->exportType;
 		$filename = $fileURL;
-		//$filename = $this->fileName . '.' . $this->exportType;
 		if(($this->offset) > ($this->totalRowCount) && $this->checkSplit == 'true'){
 			$allfiles[$i] = $file;
 			$zipname = $upload_dir . $this->fileName .'.' . 'zip';
@@ -1028,14 +990,7 @@ else:
 							$PostData['post_status'] = $post_status;
 						}
 					}
-					// if ($post_key == 'comment_status') {
-					// 	if ($post_value == 'closed') {
-					// 		$PostData['comment_status'] = 0;
-					// 	}
-					// 	if ($post_value == 'open') {
-					// 		$PostData['comment_status'] = 1;
-					// 	}
-					// }
+				
 					if($post_key == 'post_author'){
 						$user_info = get_userdata($post_value);
 						$PostData['post_author'] = $user_info->user_login;
@@ -1043,6 +998,7 @@ else:
 				}
 			}
 		}
+		
 		return $PostData;
 	}
 
@@ -1089,7 +1045,6 @@ else:
 	 * @return array    - Final data to be export
 	 */
 	public function finalDataToExport ($data, $module = false) {
-
 	$result = array();
 		foreach ($this->headers as $key => $value) {
 			if(empty($value)){
@@ -1097,7 +1052,6 @@ else:
 			}
 		}
 
-		// Mari added
 		// Fetch Category Custom Field Values
 		if($module){
 			if($module == 'Categories'){
@@ -1138,16 +1092,43 @@ else:
 							$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue[$key], $hKey);
 						}
 					}
-
 					global  $wpdb;
-
 					//Added for user export
 					if($key =='user_login')
 					{
 						$wpsc_query = $wpdb->prepare("select ID from {$wpdb->prefix}users where user_login =%s", $rowValue['user_login']);
 						$wpsc_meta = $wpdb->get_results($wpsc_query,ARRAY_A);
-					}	
-
+					}
+					if($rowValue['_bbp_forum_type'] =='forum'||$rowValue['_bbp_forum_type']=='category' ){
+						if($key =='Visibility'){
+						$rowValue[$key]=$rowValue['post_status'];
+					}
+					}
+						if($key =='topic_status' ||$key =='author' ||$key =='topic_type' ){
+						$rowValue['topic_status']=$rowValue['post_status'];
+						$rowValue['author']=$rowValue['post_author'];
+						if($key =='topic_type'){
+							$Topictype =get_post_meta($rowValue['_bbp_forum_id'],'_bbp_sticky_topics');
+							$topic_types = get_option('_bbp_super_sticky_topics');
+							$rowValue['topic_type']='Normal';
+							if($Topictype){
+								foreach($Topictype as $t_type){
+									if($t_type['0']== $recordId){
+										$rowValue['topic_type']='sticky';
+									}
+							}
+						}elseif(!empty($topic_types)){
+								foreach($topic_types as $top_type){
+									if($top_type == $rowValue['ID']){
+										$rowValue['topic_type']='super sticky';
+									}
+								}
+							}
+						}	
+					}if($key =='reply_status'||$key =='reply_author'){
+						$rowValue['reply_status']=$rowValue['post_status'];
+						$rowValue['reply_author']=$rowValue['post_author'];
+					}
 					if(array_key_exists($hKey, $rowValue)){
 						$result[$recordId][$hKey] = $rowValue[$hKey];
 					}else{
@@ -1301,6 +1282,7 @@ else:
 
 		return $fieldname;
 	}
+	
 	public function change_fieldname_depends_on_post_type($post_type, $fieldname){
 		if($post_type == 'wpcr3_review'){
 			switch ($fieldname) {
