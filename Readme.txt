@@ -5,8 +5,8 @@ Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export, csv ex
 Requires at least: 5.0
 Tested up to: 5.3.2
 Requires PHP: 5.2.4
-Stable tag: 1.5.2
-Version: 1.5.2
+Stable tag: 1.5.3
+Version: 1.5.3
 Author: smackcoders
 Author URI: http://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -96,6 +96,10 @@ Yes, you can export all Custom Post listed in the drop down.
 No, there is no limitation on the records exported. 
 
 == Changelog ==
+= 1.5.3 = 
+* Added: Export support for BBPress Plugin(forum,topic and reply).
+* Added: Navigation Menu Export.
+
 = 1.5.2 = 
 * Added: WP CSRF Protection
 
@@ -157,6 +161,9 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 1.5.3 = 
+* Upgrade now for newly added features.
+
 = 1.5.2 =
 * Upgrade now for newly added features.
 

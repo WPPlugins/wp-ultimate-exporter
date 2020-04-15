@@ -8,7 +8,7 @@
 namespace Smackcoders\SMEXP;
 
 if ( ! defined( 'ABSPATH' ) )
-exit; // Exit if accessed directly
+	exit; // Exit if accessed directly
 
 /**
  * Class PostExport
@@ -44,6 +44,12 @@ class PostExport extends ExportExtension{
 	 */
 	public function getRecordsBasedOnPostTypes ($module, $optionalType, $conditions ,$offset , $limit) {
 		global $wpdb;
+		if($module == 'CustomPosts' && $optionalType == 'nav_menu_item'){
+			$get_menu_id = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}terms AS t LEFT JOIN {$wpdb->prefix}term_taxonomy AS tt ON tt.term_id = t.term_id WHERE tt.taxonomy = 'nav_menu' ", ARRAY_A);
+			$get_menu_arr = array_column($get_menu_id, 'term_id');
+			self::$export_instance->totalRowCount = count($get_menu_arr);
+			return $get_menu_arr;			
+		}
 		if($module == 'CustomPosts') {
 			$module = $optionalType;
 		} elseif ($module == 'WooCommerceOrders') {
@@ -112,6 +118,15 @@ class PostExport extends ExportExtension{
 		}
 		elseif( $module == 'lp_order'){
 			$get_post_ids .= " and post_status in ('lp-pending', 'lp-processing', 'lp-completed', 'lp-cancelled', 'lp-failed')";
+		}
+		elseif ($module == 'forum') {
+			$get_post_ids .= " and post_status in ('publish','draft','future','private','pending','hidden')";
+		}
+		elseif ($module == 'topic') {
+			$get_post_ids .= " and post_status in ('publish','draft','future','open','pending','closed','spam')";
+		}
+		elseif ($module == 'reply') {
+			$get_post_ids .= " and post_status in ('publish','spam','pending')";
 		}
 		else {
 			if(!empty($conditions['specific_status']['status'])) {
@@ -203,7 +218,7 @@ class PostExport extends ExportExtension{
 	 * @return mixed
 	 */
 	public function getPostsMetaDataBasedOnRecordId ($id, $module, $optionalType) {
-		
+
 		global $wpdb;
 		if($module == 'Users'){
 			$query = $wpdb->prepare("SELECT user_id,meta_key,meta_value FROM {$wpdb->prefix}users wp JOIN {$wpdb->prefix}usermeta wpm ON wpm.user_id = wp.ID where meta_key NOT IN (%s,%s) AND ID=%d", '_edit_lock', '_edit_last', $id);
@@ -220,7 +235,7 @@ class PostExport extends ExportExtension{
 
 		if(!empty($get_acf_fields)){
 			foreach ($get_acf_fields as $key => $value) {
-				
+
 				if(!empty($value['post_parent'])){
 					$parent = get_post($value['post_parent']);
 					if(!empty($parent)){
@@ -240,7 +255,7 @@ class PostExport extends ExportExtension{
 
 				$content = unserialize($value['post_content']);
 				$alltype[$value['post_excerpt']] = $content['type'];
-				
+
 				if($content['type'] == 'repeater' || $content['type'] == 'flexible_content'){
 					$checkRep[$value['post_excerpt']] = $this->getRepeater($value['ID']);
 				}else{
@@ -277,7 +292,7 @@ class PostExport extends ExportExtension{
 	}
 
 	public function getAllPodsFields(){
-		
+
 		$pods_fields = [];
 		if(in_array('pods/init.php', self::$export_instance->get_active_plugins())) {
 			global $wpdb;
@@ -294,7 +309,7 @@ class PostExport extends ExportExtension{
 		global $wpdb;
 		$taxonomies = get_taxonomies();
 		$down_file = false;
-		
+
 		if ($value->meta_key == '_thumbnail_id') {
 			$attachment_file = null;
 			$get_attachment = $wpdb->prepare("select guid from {$wpdb->prefix}posts where ID = %d AND post_type = %s", $value->meta_value, 'attachment');
@@ -350,7 +365,7 @@ class PostExport extends ExportExtension{
 			// if(preg_match('/group_/',$value->meta_key)){
 			// 	$value->meta_key = preg_replace('/group_/','', $value->meta_key );
 			// }            
-			
+
 
 			if(array_search($value->meta_key, $allacf)){         
 				$repeaterOfrepeater = false;
@@ -359,7 +374,7 @@ class PostExport extends ExportExtension{
 					$temp_fieldname = array_search($value->meta_key, $allacf);
 					$getType = $alltype[$temp_fieldname];
 				}
-				
+
 				if ($getType == 'flexible_content' || $getType == 'repeater') { 
 					if(is_serialized($value->meta_value)){
 						$value->meta_value = unserialize($value->meta_value);
@@ -382,7 +397,7 @@ class PostExport extends ExportExtension{
 
 					foreach ($getRF as $rep => $rep1) {
 						$repType = $alltype[$rep1];
-						
+
 						$reval = "";
 						for($z=0;$z<$count;$z++){
 							$var = $value->meta_key.'_'.$z.'_'.$rep1;
@@ -439,7 +454,7 @@ class PostExport extends ExportExtension{
 					}
 				}
 				elseif( is_serialized($value->meta_value)){
-					
+
 					$acfva = unserialize($value->meta_value);
 					$acfdata = "";
 					foreach ($acfva as $key1 => $value1) {
@@ -542,7 +557,7 @@ class PostExport extends ExportExtension{
 					}else{
 						$pods_file_data = get_post_meta($id,$value->meta_key);
 					}
-					
+
 					$pods_value = '';
 					foreach($pods_file_data as $pods_file_value){	
 						if(!empty($pods_file_value)){
@@ -556,7 +571,7 @@ class PostExport extends ExportExtension{
 					self::$export_instance->data[$id][$value->meta_key] = rtrim($pods_value , ',');		
 				}
 			}
-			
+
 			else{
 				self::$export_instance->data[$id][ $value->meta_key ] = $value->meta_value;
 			}
@@ -634,21 +649,21 @@ class PostExport extends ExportExtension{
 				if(in_array('wordpress-seo/wp-seo.php', self::$export_instance->get_active_plugins())) {
 					$seo_yoast_taxonomies = get_option( 'wpseo_taxonomy_meta' );
 					if ( isset( $seo_yoast_taxonomies['category'] ) ) {
-		
-							self::$export_instance->data[ $termID ]['title'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_title'];
-							self::$export_instance->data[ $termID ]['meta_desc'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_desc'];
-							self::$export_instance->data[ $termID ]['canonical'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_canonical'];
-							self::$export_instance->data[ $termID ]['bctitle'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_bctitle'];
-							self::$export_instance->data[ $termID ]['meta-robots-noindex'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_noindex'];
-							self::$export_instance->data[ $termID ]['sitemap-include'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_sitemap_include'];
-							self::$export_instance->data[ $termID ]['opengraph-title'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_opengraph-title'];
-							self::$export_instance->data[ $termID ]['opengraph-description'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_opengraph-description'];
-							self::$export_instance->data[ $termID ]['opengraph-image'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_opengraph-image'];
-							self::$export_instance->data[ $termID ]['twitter-title'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_twitter-title'];
-							self::$export_instance->data[ $termID ]['twitter-description'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_twitter-description'];
-							self::$export_instance->data[ $termID ]['twitter-image'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_twitter-image'];
-							self::$export_instance->data[ $termID ]['focus_keyword'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_focuskw'];
-		
+
+						self::$export_instance->data[ $termID ]['title'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_title'];
+						self::$export_instance->data[ $termID ]['meta_desc'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_desc'];
+						self::$export_instance->data[ $termID ]['canonical'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_canonical'];
+						self::$export_instance->data[ $termID ]['bctitle'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_bctitle'];
+						self::$export_instance->data[ $termID ]['meta-robots-noindex'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_noindex'];
+						self::$export_instance->data[ $termID ]['sitemap-include'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_sitemap_include'];
+						self::$export_instance->data[ $termID ]['opengraph-title'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_opengraph-title'];
+						self::$export_instance->data[ $termID ]['opengraph-description'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_opengraph-description'];
+						self::$export_instance->data[ $termID ]['opengraph-image'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_opengraph-image'];
+						self::$export_instance->data[ $termID ]['twitter-title'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_twitter-title'];
+						self::$export_instance->data[ $termID ]['twitter-description'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_twitter-description'];
+						self::$export_instance->data[ $termID ]['twitter-image'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_twitter-image'];
+						self::$export_instance->data[ $termID ]['focus_keyword'] = $seo_yoast_taxonomies['category'][$termID]['wpseo_focuskw'];
+
 					}
 				}
 			}
@@ -706,25 +721,25 @@ class PostExport extends ExportExtension{
 					$seo_yoast_taxonomies = get_option( 'wpseo_taxonomy_meta' );
 					if ( isset( $seo_yoast_taxonomies['post_tag'] ) ) {
 
-							self::$export_instance->data[ $termID ]['title'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_title'];
-							self::$export_instance->data[ $termID ]['meta_desc'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_desc'];
-							self::$export_instance->data[ $termID ]['canonical'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_canonical'];
-							self::$export_instance->data[ $termID ]['bctitle'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_bctitle'];
-							self::$export_instance->data[ $termID ]['meta-robots-noindex'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_noindex'];
-							self::$export_instance->data[ $termID ]['sitemap-include'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_sitemap_include'];
-							self::$export_instance->data[ $termID ]['opengraph-title'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_opengraph-title'];
-							self::$export_instance->data[ $termID ]['opengraph-description'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_opengraph-description'];
-							self::$export_instance->data[ $termID ]['opengraph-image'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_opengraph-image'];
-							self::$export_instance->data[ $termID ]['twitter-title'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_twitter-title'];
-							self::$export_instance->data[ $termID ]['twitter-description'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_twitter-description'];
-							self::$export_instance->data[ $termID ]['twitter-image'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_twitter-image'];
-							self::$export_instance->data[ $termID ]['focus_keyword'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_focuskw'];
-						
+						self::$export_instance->data[ $termID ]['title'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_title'];
+						self::$export_instance->data[ $termID ]['meta_desc'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_desc'];
+						self::$export_instance->data[ $termID ]['canonical'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_canonical'];
+						self::$export_instance->data[ $termID ]['bctitle'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_bctitle'];
+						self::$export_instance->data[ $termID ]['meta-robots-noindex'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_noindex'];
+						self::$export_instance->data[ $termID ]['sitemap-include'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_sitemap_include'];
+						self::$export_instance->data[ $termID ]['opengraph-title'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_opengraph-title'];
+						self::$export_instance->data[ $termID ]['opengraph-description'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_opengraph-description'];
+						self::$export_instance->data[ $termID ]['opengraph-image'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_opengraph-image'];
+						self::$export_instance->data[ $termID ]['twitter-title'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_twitter-title'];
+						self::$export_instance->data[ $termID ]['twitter-description'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_twitter-description'];
+						self::$export_instance->data[ $termID ]['twitter-image'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_twitter-image'];
+						self::$export_instance->data[ $termID ]['focus_keyword'] = $seo_yoast_taxonomies['post_tag'][$termID]['wpseo_focuskw'];
+
 					}
 				}
 			}
 		}
-		
+
 		$result = self::$export_instance->finalDataToExport(self::$export_instance->data, $module);
 		if($mode == null)
 			self::$export_instance->proceedExport($result);

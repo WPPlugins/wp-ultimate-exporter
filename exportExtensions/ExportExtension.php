@@ -8,7 +8,7 @@
 namespace Smackcoders\SMEXP;
 
 if ( ! defined( 'ABSPATH' ) )
-exit; // Exit if accessed directly
+	exit; // Exit if accessed directly
 
 class ExportExtension {
 
@@ -50,7 +50,7 @@ class ExportExtension {
 		$plugin_pages = ['com.smackcoders.csvimporternew.menu'];
 		require_once ABSPATH . 'wp-content/plugins/wp-ultimate-exporter/wp-exp-hooks.php';
 		global $plugin_ajax_hooks;
-		
+
 		$request_page = isset($_REQUEST['page']) ? $_REQUEST['page'] : '';
 		$request_action = isset($_REQUEST['action']) ? $_REQUEST['action'] : '';
 		if (in_array($request_page, $plugin_pages) || in_array($request_action, $plugin_ajax_hooks)) {
@@ -65,8 +65,8 @@ class ExportExtension {
 		//$module = 'WooCommerce';
 		$module = sanitize_text_field($_POST['module']);
 		$optionalType = sanitize_text_field($_POST['optionalType']);
-		
- 		if ($module == 'WooCommerceOrders') {
+
+		if ($module == 'WooCommerceOrders') {
 			$module = 'shop_order';
 		}
 		elseif ($module == 'WooCommerceCoupons') {
@@ -97,6 +97,11 @@ class ExportExtension {
 			return count($get_all_terms);
 			wp_die();
 		}
+		elseif($module == 'CustomPosts' && $optionalType == 'nav_menu_item'){
+			$get_menu_ids = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}terms AS t LEFT JOIN {$wpdb->prefix}term_taxonomy AS tt ON tt.term_id = t.term_id WHERE tt.taxonomy = 'nav_menu' ", ARRAY_A);
+			echo wp_json_encode(count($get_menu_ids));
+			wp_die();
+		}
 		else {
 			if($module == 'CustomPosts') {
 				$optional_type = $optionalType;
@@ -118,6 +123,14 @@ class ExportExtension {
 
 		}elseif ($module == 'shop_order_refund') {
 
+		}elseif ($module == 'forum') {
+			$get_post_ids .= " and post_status in ('publish','draft','future','private','pending','hidden')";
+		}
+		elseif ($module == 'topic') {
+			$get_post_ids .= " and post_status in ('publish','draft','future','open','pending','closed','spam')";
+		}
+		elseif ($module == 'reply') {
+			$get_post_ids .= " and post_status in ('publish','spam','pending')";
 		}
 		$get_post_ids .= " and post_status in ('publish','draft','future','private','pending')";
 		$get_total_row_count = $wpdb->get_col($get_post_ids);
@@ -283,37 +296,37 @@ class ExportExtension {
 	 */
 	public function exportData( ) {
 		switch ($this->module) {
-			case 'Posts':
-			case 'Pages':
-			case 'CustomPosts':
-			case 'WooCommerce':
-			case 'Marketpress':
-			case 'WooCommerceVariations':
-			case 'WooCommerceOrders':
-			case 'WooCommerceCoupons':
-			case 'WooCommerceRefunds':
-			case 'WPeCommerce':
-			case 'WPeCommerceCoupons':
-			case 'eShop':
-				self::FetchDataByPostTypes();
-				break;
-			case 'Users':
-				self::FetchUsers();
-				break;
-			case 'Comments':
-				self::FetchComments();
-				break;
-			case 'CustomerReviews':
-				ExportExtension::$review_export->FetchCustomerReviews($this->module,$this->mode, $this->optionalType, $this->conditions,$this->offset,$this->limit);
-				break;
-			case 'Categories':
-				ExportExtension::$post_export->FetchCategories($this->mode,$this->module,$this->optionalType);
-				break;
-			case 'Tags':
-				ExportExtension::$post_export->FetchTags($this->mode,$this->module,$this->optionalType);
-			case 'Taxonomies':
-				ExportExtension::$woocom_export->FetchTaxonomies($this->mode,$this->module,$this->optionalType);
-				break;
+		case 'Posts':
+		case 'Pages':
+		case 'CustomPosts':
+		case 'WooCommerce':
+		case 'Marketpress':
+		case 'WooCommerceVariations':
+		case 'WooCommerceOrders':
+		case 'WooCommerceCoupons':
+		case 'WooCommerceRefunds':
+		case 'WPeCommerce':
+		case 'WPeCommerceCoupons':
+		case 'eShop':
+			self::FetchDataByPostTypes();
+			break;
+		case 'Users':
+			self::FetchUsers();
+			break;
+		case 'Comments':
+			self::FetchComments();
+			break;
+		case 'CustomerReviews':
+			ExportExtension::$review_export->FetchCustomerReviews($this->module,$this->mode, $this->optionalType, $this->conditions,$this->offset,$this->limit);
+			break;
+		case 'Categories':
+			ExportExtension::$post_export->FetchCategories($this->mode,$this->module,$this->optionalType);
+			break;
+		case 'Tags':
+			ExportExtension::$post_export->FetchTags($this->mode,$this->module,$this->optionalType);
+		case 'Taxonomies':
+			ExportExtension::$woocom_export->FetchTaxonomies($this->mode,$this->module,$this->optionalType);
+			break;
 
 		}
 	}
@@ -510,14 +523,14 @@ class ExportExtension {
 		if(!empty($limited_comments)) {
 			foreach($limited_comments as $commentInfo) {
 				$user_id=$commentInfo->user_id;
-			if(!empty($user_id)) {
-				$users_login =  $wpdb->get_results("SELECT user_login FROM {$wpdb->prefix}users WHERE ID = '$user_id'");		
-				foreach($users_login as $users_key => $users_value){
-					foreach($users_value as $u_key => $u_value){
-						$users_id=$u_value;
+				if(!empty($user_id)) {
+					$users_login =  $wpdb->get_results("SELECT user_login FROM {$wpdb->prefix}users WHERE ID = '$user_id'");		
+					foreach($users_login as $users_key => $users_value){
+						foreach($users_value as $u_key => $u_value){
+							$users_id=$u_value;
+						}
 					}
 				}
-			}
 				foreach($commentInfo as $commentKey => $commentVal) {
 					$this->data[$commentInfo->comment_ID][$commentKey] = $commentVal;
 					$this->data[$commentInfo->comment_ID]['user_id'] = $users_id;
@@ -552,11 +565,11 @@ class ExportExtension {
 
 				foreach ( $fieldArray as $fKey => $fVal ) {
 					if (is_array($fVal) || is_object($fVal)){
-					foreach ( $fVal as $rKey => $rVal ) {
-						if(!in_array($rVal['name'], $headers))
-							$headers[] = $rVal['name'];
+						foreach ( $fVal as $rKey => $rVal ) {
+							if(!in_array($rVal['name'], $headers))
+								$headers[] = $rVal['name'];
+						}
 					}
-				}
 				}
 
 			}
@@ -564,9 +577,9 @@ class ExportExtension {
 		if(isset($this->eventExclusions['is_check']) && $this->eventExclusions['is_check'] == 'true') :
 			$headers_with_exclusion = self::applyEventExclusion($headers);
 		$this->headers = $headers_with_exclusion;
-else:
+		else:
 		$this->headers = $headers;
-		endif;
+endif;
 	}
 
 	/**
@@ -584,7 +597,7 @@ else:
 				$exp_module = $this->module; 
 				ExportExtension::$post_export->getPostsMetaDataBasedOnRecordId($postId, $this->module, $this->optionalType);
 				$this->getTermsAndTaxonomies($postId, $this->module, $this->optionalType);
-				
+
 				if($this->module == 'WooCommerce')
 					ExportExtension::$woocom_export->getProductData($postId, $this->module, $this->optionalType);
 				if($this->module == 'WooCommerceRefunds')
@@ -608,12 +621,16 @@ else:
 					ExportExtension::$woocom_export->getQuestionData($postId);
 				if($this->optionalType == 'lp_order')
 					ExportExtension::$woocom_export->getOrderData($postId);
+
+				
+				if($this->optionalType == 'nav_menu_item')
+					ExportExtension::$woocom_export->getMenuData($postId);
 				
 			}
 		}
 
 		$result = self::finalDataToExport($this->data, $this->module);
-		
+
 		if($mode == null)
 			self::proceedExport( $result );
 		else
@@ -669,31 +686,31 @@ else:
 				$product = wc_get_product	($id);
 				$pro_type = $product->get_type();
 				switch ($pro_type) {
-					case 'simple':
-						$product_type = 1;
-						break;
-					case 'grouped':
-						$product_type = 2;
-						break;
-					case 'external':
-						$product_type = 3;
-						break;
-					case 'variable':
-						$product_type = 4;
-						break;
-					case 'subscription':
-						$product_type = 5;
-						break;
-					case 'variable-subscription':
-						$product_type = 6;
-						break;
-					default:
-						$product_type = 1;
-						break;
+				case 'simple':
+					$product_type = 1;
+					break;
+				case 'grouped':
+					$product_type = 2;
+					break;
+				case 'external':
+					$product_type = 3;
+					break;
+				case 'variable':
+					$product_type = 4;
+					break;
+				case 'subscription':
+					$product_type = 5;
+					break;
+				case 'variable-subscription':
+					$product_type = 6;
+					break;
+				default:
+					$product_type = 1;
+					break;
 				}
 				$this->data[$id]['product_type'] = $product_type;
 			}
-	
+
 			//product_shipping_class
 			$shipping = get_the_terms( $id, 'product_shipping_class' );
 			if($shipping){
@@ -902,25 +919,25 @@ else:
 
 					file_put_contents( $file, $csvData, FILE_APPEND | LOCK_EX );
 					//$this->splitCSV($file, $ex, $spsize, $this->exportType);
-				} catch (\Exception $e) {
-					// TODO - write exception in log
-				}
+			} catch (\Exception $e) {
+				// TODO - write exception in log
 			}
-		}
+			}
+			}
 
 
-		$this->offset = $this->offset + $this->limit;
+			$this->offset = $this->offset + $this->limit;
 
-		$filePath = $upload_dir . $this->fileName . '.' . $this->exportType;
-		$filename = $fileURL;
-		if(($this->offset) > ($this->totalRowCount) && $this->checkSplit == 'true'){
-			$allfiles[$i] = $file;
-			$zipname = $upload_dir . $this->fileName .'.' . 'zip';
-			$zip = new \ZipArchive;
-			$zip->open($zipname, \ZipArchive::CREATE);
-			foreach ($allfiles as $allfile) {
-				$newname = str_replace($upload_dir, '', $allfile);
-				$zip->addFile($allfile, $newname);
+			$filePath = $upload_dir . $this->fileName . '.' . $this->exportType;
+			$filename = $fileURL;
+			if(($this->offset) > ($this->totalRowCount) && $this->checkSplit == 'true'){
+				$allfiles[$i] = $file;
+				$zipname = $upload_dir . $this->fileName .'.' . 'zip';
+				$zip = new \ZipArchive;
+				$zip->open($zipname, \ZipArchive::CREATE);
+				foreach ($allfiles as $allfile) {
+					$newname = str_replace($upload_dir, '', $allfile);
+					$zip->addFile($allfile, $newname);
 			}
 			$zip->close();
 			$fileURL = $upload_url . $this->fileName.'.'.'zip';
@@ -928,539 +945,551 @@ else:
 				unlink($removefile);
 			}
 			$filename = $upload_url . $this->fileName.'.'.'zip';
-		}
-		if($this->checkSplit == 'true' && !($this->offset) > ($this->totalRowCount)){
-			$responseTojQuery = array('success' => false, 'new_offset' => $this->offset, 'limit' => $this->limit, 'total_row_count' => $this->totalRowCount, 'exported_file' => $zipname, 'exported_path' => $zipname,'export_type'=>$this->exportType);
-		}
-		elseif($this->checkSplit == 'true' && (($this->offset) > ($this->totalRowCount))){
-			$responseTojQuery = array('success' => true, 'new_offset' => $this->offset, 'limit' => $this->limit, 'total_row_count' => $this->totalRowCount, 'exported_file' => $fileURL, 'exported_path' => $fileURL,'export_type'=>$this->exportType);
-		}
-		elseif(!(($this->offset) > ($this->totalRowCount))){
-			$responseTojQuery = array('success' => false, 'new_offset' => $this->offset, 'limit' => $this->limit, 'total_row_count' => $this->totalRowCount, 'exported_file' => $filename, 'exported_path' => $filePath,'export_type'=>$this->exportType);
-		}
-		else{
-			$responseTojQuery = array('success' => true, 'new_offset' => $this->offset, 'limit' => $this->limit, 'total_row_count' => $this->totalRowCount, 'exported_file' => $filename, 'exported_path' => $filePath,'export_type'=>$this->exportType);
-		}
-
-		if($this->export_mode == 'normal'){
-			echo wp_json_encode($responseTojQuery);
-			wp_die();
-		}
-		elseif($this->export_mode == 'FTP'){
-			$this->export_log = $responseTojQuery;
-		}
-	}
-
-	/**
-	 * Fetch ACF field information to be export
-	 * @param $recordId - Id of the Post (or) Page (or) Product (or) User
-	 */
-	public function FetchACFData ($recordId) {
-
-	}
-
-	/**
-	 * Get post data based on the record id
-	 * @param $id       - Id of the records
-	 * @return array    - Data based on the requested id.
-	 */
-	public function getPostsDataBasedOnRecordId ($id) {
-		global $wpdb;
-		$PostData = array();
-		$query1 = $wpdb->prepare("SELECT wp.* FROM {$wpdb->prefix}posts wp where ID=%d", $id);
-		$result_query1 = $wpdb->get_results($query1);
-		if (!empty($result_query1)) {
-			foreach ($result_query1 as $posts) {
-				foreach ($posts as $post_key => $post_value) {
-					if ($post_key == 'post_status') {
-						if (is_sticky($id)) {
-							$PostData[$post_key] = 'Sticky';
-							$post_status = 'Sticky';
-						} else {
-							$PostData[$post_key] = $post_value;
-							$post_status = $post_value;
-						}
-					} else {
-						$PostData[$post_key] = $post_value;
-					}
-					if ($post_key == 'post_password') {
-						if ($post_value) {
-							$PostData['post_status'] = "{" . $post_value . "}";
-						} else {
-							$PostData['post_status'] = $post_status;
-						}
-					}
-				
-					if($post_key == 'post_author'){
-						$user_info = get_userdata($post_value);
-						$PostData['post_author'] = $user_info->user_login;
-					}
-				}
 			}
-		}
-		
-		return $PostData;
-	}
-
-	public function getAttachment($id)
-	{
-		global $wpdb;
-		$get_attachment = $wpdb->prepare("select guid from {$wpdb->prefix}posts where ID = %d AND post_type = %s", $id, 'attachment');
-		$attachment = $wpdb->get_results($get_attachment);
-		$attachment_file = $attachment[0]->guid;
-		return $attachment_file;
-
-	}
-
-	public function getRepeater($parent)
-	{
-		global $wpdb;
-		$get_fields = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$wpdb->prefix}posts where post_parent = %d", $parent), ARRAY_A);
-		$i = 0;
-		foreach ($get_fields as $key => $value) {
-			$array[$i] = $value['post_excerpt'];
-			$i++;
-		}
-		return $array;	
-	}
-
-	/**
-	 * Get types fields
-	 * @return array    - Types fields
-	 */
-	public function getTypesFields() {
-		$getWPTypesFields = get_option('wpcf-fields');
-		$typesFields = array();
-		if(!empty($getWPTypesFields) && is_array($getWPTypesFields)) {
-			foreach($getWPTypesFields as $fKey){
-				$typesFields[$fKey['meta_key']] = $fKey['name'];
+			if($this->checkSplit == 'true' && !($this->offset) > ($this->totalRowCount)){
+				$responseTojQuery = array('success' => false, 'new_offset' => $this->offset, 'limit' => $this->limit, 'total_row_count' => $this->totalRowCount, 'exported_file' => $zipname, 'exported_path' => $zipname,'export_type'=>$this->exportType);
 			}
-		}
-		return $typesFields;
-	}
-
-	/**
-	 * Final data to be export
-	 * @param $data     - Data to be export based on the requested information
-	 * @return array    - Final data to be export
-	 */
-	public function finalDataToExport ($data, $module = false) {
-	$result = array();
-		foreach ($this->headers as $key => $value) {
-			if(empty($value)){
-				unset($this->headers[$key]);
+			elseif($this->checkSplit == 'true' && (($this->offset) > ($this->totalRowCount))){
+				$responseTojQuery = array('success' => true, 'new_offset' => $this->offset, 'limit' => $this->limit, 'total_row_count' => $this->totalRowCount, 'exported_file' => $fileURL, 'exported_path' => $fileURL,'export_type'=>$this->exportType);
 			}
-		}
-
-		// Fetch Category Custom Field Values
-		if($module){
-			if($module == 'Categories'){
-				return $this->fetchCategoryFieldValue($data, $this->module);
+			elseif(!(($this->offset) > ($this->totalRowCount))){
+				$responseTojQuery = array('success' => false, 'new_offset' => $this->offset, 'limit' => $this->limit, 'total_row_count' => $this->totalRowCount, 'exported_file' => $filename, 'exported_path' => $filePath,'export_type'=>$this->exportType);
 			}
-		}
+			else{
+				$responseTojQuery = array('success' => true, 'new_offset' => $this->offset, 'limit' => $this->limit, 'total_row_count' => $this->totalRowCount, 'exported_file' => $filename, 'exported_path' => $filePath,'export_type'=>$this->exportType);
+			}
 
-		foreach ( $data as $recordId => $rowValue ) {
-			foreach ($this->headers as $hKey) {
-				if(array_key_exists($hKey, $rowValue) && (!empty($rowValue[$hKey])) ){
-					$result[$recordId][$hKey] = $this->returnMetaValueAsCustomerInput($rowValue[$hKey], $hKey);
-				}
-				else{
-					$key = $hKey;
-					// Replace the third party plugin name from the fieldname
-					$key = $this->replace_prefix_aioseop_from_fieldname($key);
-					$key = $this->replace_prefix_yoast_wpseo_from_fieldname($key);
-					$key = $this->replace_prefix_wpcf_from_fieldname($key);
-					$key = $this->replace_prefix_wpsc_from_fieldname($key);
-					$key = $this->replace_underscore_from_fieldname($key);
-					$key = $this->replace_wpcr3_from_fieldname($key);
-					// Change fieldname depends on the post type
-					$key = $this->change_fieldname_depends_on_post_type($rowValue['post_type'], $key);
-					
-					if(isset($rowValue['wpcr3_'.$key])){
-						$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue['wpcr3_'.$key], $hKey);
-					}else{
-						if(isset($rowValue['_yoast_wpseo_'.$key])){ // Is available in yoast plugin
-							$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue['_yoast_wpseo_'.$key]);
-						}
-						else if(isset($rowValue['_aioseop_'.$key])){ // Is available in all seo plugin
-							$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue['_aioseop_'.$key]);
-						}
-						else if(isset($rowValue['_'.$key])){ // Is wp custom fields
-							$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue['_'.$key], $hKey);
-						}
-						else{
-							$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue[$key], $hKey);
-						}
-					}
-					global  $wpdb;
-					//Added for user export
-					if($key =='user_login')
-					{
-						$wpsc_query = $wpdb->prepare("select ID from {$wpdb->prefix}users where user_login =%s", $rowValue['user_login']);
-						$wpsc_meta = $wpdb->get_results($wpsc_query,ARRAY_A);
-					}
-					if($rowValue['_bbp_forum_type'] =='forum'||$rowValue['_bbp_forum_type']=='category' ){
-						if($key =='Visibility'){
-						$rowValue[$key]=$rowValue['post_status'];
-					}
-					}
-						if($key =='topic_status' ||$key =='author' ||$key =='topic_type' ){
-						$rowValue['topic_status']=$rowValue['post_status'];
-						$rowValue['author']=$rowValue['post_author'];
-						if($key =='topic_type'){
-							$Topictype =get_post_meta($rowValue['_bbp_forum_id'],'_bbp_sticky_topics');
-							$topic_types = get_option('_bbp_super_sticky_topics');
-							$rowValue['topic_type']='Normal';
-							if($Topictype){
-								foreach($Topictype as $t_type){
-									if($t_type['0']== $recordId){
-										$rowValue['topic_type']='sticky';
-									}
+			if($this->export_mode == 'normal'){
+				echo wp_json_encode($responseTojQuery);
+				wp_die();
+			}
+			elseif($this->export_mode == 'FTP'){
+				$this->export_log = $responseTojQuery;
+			}
+			}
+
+			/**
+			 * Fetch ACF field information to be export
+			 * @param $recordId - Id of the Post (or) Page (or) Product (or) User
+			 */
+			public function FetchACFData ($recordId) {
+
+			}
+
+			/**
+			 * Get post data based on the record id
+			 * @param $id       - Id of the records
+			 * @return array    - Data based on the requested id.
+			 */
+			public function getPostsDataBasedOnRecordId ($id) {
+				global $wpdb;
+				$PostData = array();
+				$query1 = $wpdb->prepare("SELECT wp.* FROM {$wpdb->prefix}posts wp where ID=%d", $id);
+				$result_query1 = $wpdb->get_results($query1);
+				if (!empty($result_query1)) {
+					foreach ($result_query1 as $posts) {
+						foreach ($posts as $post_key => $post_value) {
+							if ($post_key == 'post_status') {
+								if (is_sticky($id)) {
+									$PostData[$post_key] = 'Sticky';
+									$post_status = 'Sticky';
+								} else {
+									$PostData[$post_key] = $post_value;
+									$post_status = $post_value;
+								}
+							} else {
+								$PostData[$post_key] = $post_value;
 							}
-						}elseif(!empty($topic_types)){
-								foreach($topic_types as $top_type){
-									if($top_type == $rowValue['ID']){
-										$rowValue['topic_type']='super sticky';
-									}
+							if ($post_key == 'post_password') {
+								if ($post_value) {
+									$PostData['post_status'] = "{" . $post_value . "}";
+								} else {
+									$PostData['post_status'] = $post_status;
 								}
 							}
-						}	
-					}if($key =='reply_status'||$key =='reply_author'){
-						$rowValue['reply_status']=$rowValue['post_status'];
-						$rowValue['reply_author']=$rowValue['post_author'];
+
+							if($post_key == 'post_author'){
+								$user_info = get_userdata($post_value);
+								$PostData['post_author'] = $user_info->user_login;
+							}
+						}
 					}
-					if(array_key_exists($hKey, $rowValue)){
-						$result[$recordId][$hKey] = $rowValue[$hKey];
-					}else{
-						$result[$recordId][$hKey] = '';
-					}
-				}	
-			}		
-		}
-		return $result;
-	}
-
-	function get_common_post_metadata($meta_id){
-		global $wpdb;
-		$mdata = $wpdb->get_results( $wpdb->prepare("SELECT * FROM {$wpdb->prefix}usermeta WHERE umeta_id = %d", $meta_id) ,ARRAY_A);
-		return $mdata[0];
-	}
-
-	function get_common_unserialize($serialize_data){
-		return unserialize($serialize_data);
-	}
-
-	/**
-	 * Create CSV data from array
-	 * @param array $data       2D array with data
-	 * @param array $fields     field names
-	 * @param bool $append      if true, field names will not be output
-	 * @param bool $is_php      if a php die() call should be put on the first
-	 *                          line of the file, this is later ignored when read.
-	 * @param null $delimiter   field delimiter to use
-	 * @return string           CSV data (text string)
-	 */
-	public function unParse ( $data = array(), $fields = array(), $append = false , $is_php = false, $delimiter = null) {
-		if ( !is_array($data) || empty($data) ) $data = &$this->data;
-		if ( !is_array($fields) || empty($fields) ) $fields = &$this->titles;
-		if ( $delimiter === null ) $delimiter = $this->delimiter;
-
-		$string = ( $is_php ) ? "<?php header('Status: 403'); die(' '); ?>".$this->linefeed : '' ;
-		$entry = array();
-
-		// create heading
-		if ($this->offset == 0 || $this->checkSplit == 'true') {
-			if ( $this->heading && !$append && !empty($fields) ) {
-				foreach( $fields as $key => $value ) {
-					$entry[] = $this->_enclose_value($value);
 				}
-				$string .= implode($delimiter, $entry).$this->linefeed;
-				$entry = array();
-			}
-		}
 
-		// create data
-		foreach( $data as $key => $row ) {
-			foreach( $row as $field => $value ) {
-				$entry[] = $this->_enclose_value($value);
+				return $PostData;
+			}
+
+			public function getAttachment($id)
+			{
+				global $wpdb;
+				$get_attachment = $wpdb->prepare("select guid from {$wpdb->prefix}posts where ID = %d AND post_type = %s", $id, 'attachment');
+				$attachment = $wpdb->get_results($get_attachment);
+				$attachment_file = $attachment[0]->guid;
+				return $attachment_file;
+
+			}
+
+			public function getRepeater($parent)
+			{
+				global $wpdb;
+				$get_fields = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$wpdb->prefix}posts where post_parent = %d", $parent), ARRAY_A);
+				$i = 0;
+				foreach ($get_fields as $key => $value) {
+					$array[$i] = $value['post_excerpt'];
+					$i++;
+				}
+				return $array;	
+			}
+
+			/**
+			 * Get types fields
+			 * @return array    - Types fields
+			 */
+			public function getTypesFields() {
+				$getWPTypesFields = get_option('wpcf-fields');
+				$typesFields = array();
+				if(!empty($getWPTypesFields) && is_array($getWPTypesFields)) {
+					foreach($getWPTypesFields as $fKey){
+						$typesFields[$fKey['meta_key']] = $fKey['name'];
+					}
+				}
+				return $typesFields;
+			}
+
+			/**
+			 * Final data to be export
+			 * @param $data     - Data to be export based on the requested information
+			 * @return array    - Final data to be export
+			 */
+			public function finalDataToExport ($data, $module = false) {
+				$result = array();
+				foreach ($this->headers as $key => $value) {
+					if(empty($value)){
+						unset($this->headers[$key]);
+					}
+				}
+
+				// Fetch Category Custom Field Values
+				if($module){
+					if($module == 'Categories'){
+						return $this->fetchCategoryFieldValue($data, $this->module);
+					}
+				}
+
+				foreach ( $data as $recordId => $rowValue ) {
+					foreach ($this->headers as $hKey) {
+						if(array_key_exists($hKey, $rowValue) && (!empty($rowValue[$hKey])) ){
+							$result[$recordId][$hKey] = $this->returnMetaValueAsCustomerInput($rowValue[$hKey], $hKey);
+						}
+						else{
+							$key = $hKey;
+							// Replace the third party plugin name from the fieldname
+							$key = $this->replace_prefix_aioseop_from_fieldname($key);
+							$key = $this->replace_prefix_yoast_wpseo_from_fieldname($key);
+							$key = $this->replace_prefix_wpcf_from_fieldname($key);
+							$key = $this->replace_prefix_wpsc_from_fieldname($key);
+							$key = $this->replace_underscore_from_fieldname($key);
+							$key = $this->replace_wpcr3_from_fieldname($key);
+							// Change fieldname depends on the post type
+							$key = $this->change_fieldname_depends_on_post_type($rowValue['post_type'], $key);
+
+							if(isset($rowValue['wpcr3_'.$key])){
+								$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue['wpcr3_'.$key], $hKey);
+							}else{
+								if(isset($rowValue['_yoast_wpseo_'.$key])){ // Is available in yoast plugin
+									$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue['_yoast_wpseo_'.$key]);
+								}
+								else if(isset($rowValue['_aioseop_'.$key])){ // Is available in all seo plugin
+									$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue['_aioseop_'.$key]);
+								}
+								else if(isset($rowValue['_'.$key])){ // Is wp custom fields
+									$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue['_'.$key], $hKey);
+								}
+								else{
+									$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue[$key], $hKey);
+								}
+							}
+							global  $wpdb;
+							//Added for user export
+							if($key =='user_login')
+							{
+								$wpsc_query = $wpdb->prepare("select ID from {$wpdb->prefix}users where user_login =%s", $rowValue['user_login']);
+								$wpsc_meta = $wpdb->get_results($wpsc_query,ARRAY_A);
+							}
+							if($rowValue['_bbp_forum_type'] =='forum'||$rowValue['_bbp_forum_type']=='category' ){
+								if($key =='Visibility'){
+									$rowValue[$key]=$rowValue['post_status'];
+								}
+								if($key =='bbp_moderators') {
+									$get_forum_moderator_ids = $wpdb->get_results("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $recordId AND meta_key = '_bbp_moderator_id' ", ARRAY_A);
+									$forum_moderators = '';
+									foreach($get_forum_moderator_ids as $get_moderator_id){
+										$forum_user_meta = get_user_by('id', $get_moderator_id['meta_value']);
+										$forum_user = $forum_user_meta->data->user_login;
+										$forum_moderators .= $forum_user. ',';
+									}
+
+									$rowValue[$key] = rtrim($forum_moderators, ',');
+								}
+
+							}
+							if($key =='topic_status' ||$key =='author' ||$key =='topic_type' ){
+								$rowValue['topic_status']=$rowValue['post_status'];
+								$rowValue['author']=$rowValue['post_author'];
+								if($key =='topic_type'){
+									$Topictype =get_post_meta($rowValue['_bbp_forum_id'],'_bbp_sticky_topics');
+									$topic_types = get_option('_bbp_super_sticky_topics');
+									$rowValue['topic_type']='normal';
+									if($Topictype){
+										foreach($Topictype as $t_type){
+											if($t_type['0']== $recordId){
+												$rowValue['topic_type']='sticky';
+											}
+										}
+									}elseif(!empty($topic_types)){
+										foreach($topic_types as $top_type){
+											if($top_type == $rowValue['ID']){
+												$rowValue['topic_type']='super sticky';
+											}
+										}
+									}
+								}	
+							}if($key =='reply_status'||$key =='reply_author'){
+							$rowValue['reply_status']=$rowValue['post_status'];
+							$rowValue['reply_author']=$rowValue['post_author'];
+								}
+							if(array_key_exists($hKey, $rowValue)){
+								$result[$recordId][$hKey] = $rowValue[$hKey];
+							}else{
+								$result[$recordId][$hKey] = '';
+							}
+						}	
+					}		
+				}
+				return $result;
+			}
+
+			function get_common_post_metadata($meta_id){
+				global $wpdb;
+				$mdata = $wpdb->get_results( $wpdb->prepare("SELECT * FROM {$wpdb->prefix}usermeta WHERE umeta_id = %d", $meta_id) ,ARRAY_A);
+				return $mdata[0];
+			}
+
+			function get_common_unserialize($serialize_data){
+				return unserialize($serialize_data);
+			}
+
+			/**
+			 * Create CSV data from array
+			 * @param array $data       2D array with data
+			 * @param array $fields     field names
+			 * @param bool $append      if true, field names will not be output
+			 * @param bool $is_php      if a php die() call should be put on the first
+			 *                          line of the file, this is later ignored when read.
+			 * @param null $delimiter   field delimiter to use
+			 * @return string           CSV data (text string)
+			 */
+			public function unParse ( $data = array(), $fields = array(), $append = false , $is_php = false, $delimiter = null) {
+				if ( !is_array($data) || empty($data) ) $data = &$this->data;
+				if ( !is_array($fields) || empty($fields) ) $fields = &$this->titles;
+				if ( $delimiter === null ) $delimiter = $this->delimiter;
+
+				$string = ( $is_php ) ? "<?php header('Status: 403'); die(' '); ?>".$this->linefeed : '' ;
+				$entry = array();
+
+				// create heading
+				if ($this->offset == 0 || $this->checkSplit == 'true') {
+					if ( $this->heading && !$append && !empty($fields) ) {
+						foreach( $fields as $key => $value ) {
+							$entry[] = $this->_enclose_value($value);
 			}
 			$string .= implode($delimiter, $entry).$this->linefeed;
 			$entry = array();
-		}
-		return $string;
-	}
+			}
+			}
 
-	/**
-	 * Enclose values if needed
-	 *  - only used by unParse()
-	 * @param null $value
-	 * @return mixed|null|string
-	 */
-	public function _enclose_value ($value = null) {
-		if ( $value !== null && $value != '' ) {
-			$delimiter = preg_quote($this->delimiter, '/');
-			$enclosure = preg_quote($this->enclosure, '/');
-			if($value[0]=='=') $value="'".$value; # Fix for the Comma separated vulnerabilities.
-				if ( preg_match("/".$delimiter."|".$enclosure."|\n|\r/i", $value) || ($value{0} == ' ' || substr($value, -1) == ' ') ) {
-					$value = str_replace($this->enclosure, $this->enclosure.$this->enclosure, $value);
-					$value = $this->enclosure.$value.$this->enclosure;
+			// create data
+			foreach( $data as $key => $row ) {
+				foreach( $row as $field => $value ) {
+					$entry[] = $this->_enclose_value($value);
+			}
+			$string .= implode($delimiter, $entry).$this->linefeed;
+			$entry = array();
+			}
+			return $string;
+			}
+
+			/**
+			 * Enclose values if needed
+			 *  - only used by unParse()
+			 * @param null $value
+			 * @return mixed|null|string
+			 */
+			public function _enclose_value ($value = null) {
+				if ( $value !== null && $value != '' ) {
+					$delimiter = preg_quote($this->delimiter, '/');
+					$enclosure = preg_quote($this->enclosure, '/');
+					if($value[0]=='=') $value="'".$value; # Fix for the Comma separated vulnerabilities.
+					if ( preg_match("/".$delimiter."|".$enclosure."|\n|\r/i", $value) || ($value{0} == ' ' || substr($value, -1) == ' ') ) {
+						$value = str_replace($this->enclosure, $this->enclosure.$this->enclosure, $value);
+						$value = $this->enclosure.$value.$this->enclosure;
+					}
+					else
+						$value = $this->enclosure.$value.$this->enclosure;
 				}
-				else
-					$value = $this->enclosure.$value.$this->enclosure;
-		}
-		return $value;
-	}
+				return $value;
+			}
 
 	/**
 	 * Apply exclusion before export
 	 * @param $headers  - Apply exclusion headers
 	 * @return array    - Available headers after applying the exclusions
 	 */
-	public function applyEventExclusion ($headers) {
-		$header_exclusion = array();
-		foreach ($headers as $hVal) {
-			if(array_key_exists($hVal, $this->eventExclusions['exclusion_headers']['header'])) {
-				$header_exclusion[] = $hVal;
-			}
-		}
-		return $header_exclusion;
-	}
-
-	public function replace_prefix_aioseop_from_fieldname($fieldname){
-		if(preg_match('/_aioseop_/', $fieldname)){
-			return preg_replace('/_aioseop_/', '', $fieldname);
-		}
-
-		return $fieldname;
-	}
-
-	public function replace_prefix_pods_from_fieldname($fieldname){
-		if(preg_match('/_pods_/', $fieldname)){
-			return preg_replace('/_pods_/', '', $fieldname);
-		}
-
-		return $fieldname;
-	}
-
-	public function replace_prefix_yoast_wpseo_from_fieldname($fieldname){
-
-		if(preg_match('/_yoast_wpseo_/', $fieldname)){
-			$fieldname = preg_replace('/_yoast_wpseo_/', '', $fieldname);
-
-			if($fieldname == 'focuskw') {
-				$fieldname = 'focus_keyword';
-			}else if($fieldname == 'bread-crumbs-title') { // It is comming as bctitle nowadays
-				$fieldname = 'bctitle';
-			}elseif($fieldname == 'metadesc') {
-				$fieldname = 'meta_desc';
-			}
-		}
-
-		return $fieldname;
-	}
-
-	public function replace_prefix_wpcf_from_fieldname($fieldname){
-		if(preg_match('/_wpcf/', $fieldname)){
-			return preg_replace('/_wpcf/', '', $fieldname);
-		}
-
-		return $fieldname;
-	}
-
-	public function replace_prefix_wpsc_from_fieldname($fieldname){
-		if(preg_match('/_wpsc_/', $fieldname)){
-			return preg_replace('/_wpsc_/', '', $fieldname);
-		}
-
-		return $fieldname;
-	}
-
-	public function replace_wpcr3_from_fieldname($fieldname){
-		if(preg_match('/wpcr3_/', $fieldname)){
-			$fieldname = preg_replace('/wpcr3_/', '', $fieldname);
-		}
-
-		return $fieldname;
-	}
-	
-	public function change_fieldname_depends_on_post_type($post_type, $fieldname){
-		if($post_type == 'wpcr3_review'){
-			switch ($fieldname) {
-				case 'ID':
-					return 'review_id';
-				case 'post_status':
-					return 'status';
-				case 'post_content':
-					return 'review_text';
-				case 'post_date':
-					return 'date_time';
-				default:
-					return $fieldname;
-			}
-		}
-		if($post_type == 'shop_order_refund'){
-			switch ($fieldname) {
-				case 'ID':
-					return 'REFUNDID';
-				default:
-					return $fieldname;
-			}
-		}else if($post_type == 'shop_order'){
-			switch ($fieldname) {
-				case 'ID':
-					return 'ORDERID';
-				case 'post_status':
-					return 'order_status';
-				case 'post_excerpt':
-					return 'customer_note';
-				case 'post_date':
-					return 'order_date';
-				default:
-					return $fieldname;
-			}
-		}else if($post_type == 'shop_coupon'){
-			switch ($fieldname) {
-				case 'ID':
-					return 'COUPONID';
-				case 'post_status':
-					return 'coupon_status';
-				case 'post_excerpt':
-					return 'description';
-				case 'post_date':
-					return 'coupon_date';
-				case 'post_title':
-					return 'coupon_code';
-				default:
-					return $fieldname;
-			}
-		}else if($post_type == 'product_variation'){
-			switch ($fieldname) {
-				case 'ID':
-					return 'VARIATIONID';
-				case 'post_parent':
-					return 'PRODUCTID';
-				case 'sku':
-					return 'VARIATIONSKU';
-				default:
-					return $fieldname;
-			}
-		}
-
-		return $fieldname;
-	}
-
-	public function replace_underscore_from_fieldname($fieldname){
-		if(preg_match('/_/', $fieldname)){
-			$fieldname = preg_replace('/^_/', '', $fieldname);
-		}
-
-		return $fieldname;
-	}
-
-	public function fetchCategoryFieldValue($categories){
-
-		global $wpdb;
-		$bulk_category = [];
-
-		foreach($categories as $category_id => $category){
-			$term_meta = get_term_meta($category_id);
-			$single_category = [];
-			foreach($this->headers as $header){
-
-				if($header == 'name'){
-					$single_category[$header] = $this->hierarchy_based_term_name(get_term($category_id), 'category');
-					continue;
-				}
-
-				if(array_key_exists($header, $category)){
-					$single_category[$header] = $category[$header];
-				}else{
-					if(isset($term_meta[$header])){
-						$single_category[$header] = $this->returnMetaValueAsCustomerInput($term_meta[$header]);
-					}else{
-						$single_category[$header] = null;
+			public function applyEventExclusion ($headers) {
+				$header_exclusion = array();
+				foreach ($headers as $hVal) {
+					if(array_key_exists($hVal, $this->eventExclusions['exclusion_headers']['header'])) {
+						$header_exclusion[] = $hVal;
 					}
 				}
+				return $header_exclusion;
 			}
-			array_push($bulk_category, $single_category);
-		}
-		return $bulk_category;
-	}
 
-	public function returnMetaValueAsCustomerInput($meta_value, $header = false){
-
-		if(is_array($meta_value)){
-			$meta_value = $meta_value[0];
-			if(!empty($meta_value)){
-				if(is_serialized($meta_value)){
-					return unserialize($meta_value);
-				}else if(is_array($meta_value)){
-					return implode('|', $meta_value);
-				}else if(is_string($meta_value)){
-					return $meta_value;
-				}else if($this->isJSON($meta_value) === true){
-					return json_decode($meta_value);
+			public function replace_prefix_aioseop_from_fieldname($fieldname){
+				if(preg_match('/_aioseop_/', $fieldname)){
+					return preg_replace('/_aioseop_/', '', $fieldname);
 				}
 
-				return $meta_value;
+				return $fieldname;
 			}
 
-			return $meta_value;
-		}else{
-			if(is_serialized($meta_value)){
-				$meta_value = unserialize($meta_value);
+			public function replace_prefix_pods_from_fieldname($fieldname){
+				if(preg_match('/_pods_/', $fieldname)){
+					return preg_replace('/_pods_/', '', $fieldname);
+				}
+
+				return $fieldname;
+			}
+
+			public function replace_prefix_yoast_wpseo_from_fieldname($fieldname){
+
+				if(preg_match('/_yoast_wpseo_/', $fieldname)){
+					$fieldname = preg_replace('/_yoast_wpseo_/', '', $fieldname);
+
+					if($fieldname == 'focuskw') {
+						$fieldname = 'focus_keyword';
+					}else if($fieldname == 'bread-crumbs-title') { // It is comming as bctitle nowadays
+						$fieldname = 'bctitle';
+					}elseif($fieldname == 'metadesc') {
+						$fieldname = 'meta_desc';
+					}
+				}
+
+				return $fieldname;
+			}
+
+			public function replace_prefix_wpcf_from_fieldname($fieldname){
+				if(preg_match('/_wpcf/', $fieldname)){
+					return preg_replace('/_wpcf/', '', $fieldname);
+				}
+
+				return $fieldname;
+			}
+
+			public function replace_prefix_wpsc_from_fieldname($fieldname){
+				if(preg_match('/_wpsc_/', $fieldname)){
+					return preg_replace('/_wpsc_/', '', $fieldname);
+				}
+
+				return $fieldname;
+			}
+
+			public function replace_wpcr3_from_fieldname($fieldname){
+				if(preg_match('/wpcr3_/', $fieldname)){
+					$fieldname = preg_replace('/wpcr3_/', '', $fieldname);
+				}
+
+				return $fieldname;
+			}
+
+			public function change_fieldname_depends_on_post_type($post_type, $fieldname){
+				if($post_type == 'wpcr3_review'){
+					switch ($fieldname) {
+					case 'ID':
+						return 'review_id';
+					case 'post_status':
+						return 'status';
+					case 'post_content':
+						return 'review_text';
+					case 'post_date':
+						return 'date_time';
+					default:
+						return $fieldname;
+					}
+				}
+				if($post_type == 'shop_order_refund'){
+					switch ($fieldname) {
+					case 'ID':
+						return 'REFUNDID';
+					default:
+						return $fieldname;
+					}
+				}else if($post_type == 'shop_order'){
+					switch ($fieldname) {
+					case 'ID':
+						return 'ORDERID';
+					case 'post_status':
+						return 'order_status';
+					case 'post_excerpt':
+						return 'customer_note';
+					case 'post_date':
+						return 'order_date';
+					default:
+						return $fieldname;
+					}
+				}else if($post_type == 'shop_coupon'){
+					switch ($fieldname) {
+					case 'ID':
+						return 'COUPONID';
+					case 'post_status':
+						return 'coupon_status';
+					case 'post_excerpt':
+						return 'description';
+					case 'post_date':
+						return 'coupon_date';
+					case 'post_title':
+						return 'coupon_code';
+					default:
+						return $fieldname;
+					}
+				}else if($post_type == 'product_variation'){
+					switch ($fieldname) {
+					case 'ID':
+						return 'VARIATIONID';
+					case 'post_parent':
+						return 'PRODUCTID';
+					case 'sku':
+						return 'VARIATIONSKU';
+					default:
+						return $fieldname;
+					}
+				}
+
+				return $fieldname;
+			}
+
+			public function replace_underscore_from_fieldname($fieldname){
+				if(preg_match('/_/', $fieldname)){
+					$fieldname = preg_replace('/^_/', '', $fieldname);
+				}
+
+				return $fieldname;
+			}
+
+			public function fetchCategoryFieldValue($categories){
+
+				global $wpdb;
+				$bulk_category = [];
+
+				foreach($categories as $category_id => $category){
+					$term_meta = get_term_meta($category_id);
+					$single_category = [];
+					foreach($this->headers as $header){
+
+						if($header == 'name'){
+							$single_category[$header] = $this->hierarchy_based_term_name(get_term($category_id), 'category');
+							continue;
+						}
+
+						if(array_key_exists($header, $category)){
+							$single_category[$header] = $category[$header];
+						}else{
+							if(isset($term_meta[$header])){
+								$single_category[$header] = $this->returnMetaValueAsCustomerInput($term_meta[$header]);
+							}else{
+								$single_category[$header] = null;
+							}
+						}
+					}
+					array_push($bulk_category, $single_category);
+				}
+				return $bulk_category;
+			}
+
+			public function returnMetaValueAsCustomerInput($meta_value, $header = false){
+
 				if(is_array($meta_value)){
-					return implode('|', $meta_value);	
+					$meta_value = $meta_value[0];
+					if(!empty($meta_value)){
+						if(is_serialized($meta_value)){
+							return unserialize($meta_value);
+						}else if(is_array($meta_value)){
+							return implode('|', $meta_value);
+						}else if(is_string($meta_value)){
+							return $meta_value;
+						}else if($this->isJSON($meta_value) === true){
+							return json_decode($meta_value);
+						}
+
+						return $meta_value;
+					}
+
+					return $meta_value;
+				}else{
+					if(is_serialized($meta_value)){
+						$meta_value = unserialize($meta_value);
+						if(is_array($meta_value)){
+							return implode('|', $meta_value);	
+						}
+						return $meta_value;
+					}else if(is_array($meta_value)){
+						return implode('|', $meta_value);
+					}else if(is_string($meta_value)){
+						return $meta_value;
+					}else if($this->isJSON($meta_value) === true){
+						return json_decode($meta_value);
+					}
 				}
+
 				return $meta_value;
-			}else if(is_array($meta_value)){
-				return implode('|', $meta_value);
-			}else if(is_string($meta_value)){
-				return $meta_value;
-			}else if($this->isJSON($meta_value) === true){
-				return json_decode($meta_value);
 			}
-		}
 
-		return $meta_value;
-	}
+			public function isJSON($meta_value) {
+				$json = json_decode($meta_value);
+				return $json && $meta_value != $json;
+			}
 
-	public function isJSON($meta_value) {
-		$json = json_decode($meta_value);
-		return $json && $meta_value != $json;
-	}
+			public function hierarchy_based_term_name($term, $taxanomy_type){
 
-	public function hierarchy_based_term_name($term, $taxanomy_type){
+				$temp_hierarchy_terms = [];
+				if(!empty($term->parent)){
+					$temp_hierarchy_terms[] = $term->name;
+					$hierarchy_terms = $this->call_back_to_get_parent($term->parent, $taxanomy_type, $temp_hierarchy_terms);
+					return $this->split_terms_by_arrow($hierarchy_terms);
 
-		$temp_hierarchy_terms = [];
-		if(!empty($term->parent)){
-			$temp_hierarchy_terms[] = $term->name;
-			$hierarchy_terms = $this->call_back_to_get_parent($term->parent, $taxanomy_type, $temp_hierarchy_terms);
-			return $this->split_terms_by_arrow($hierarchy_terms);
+				}else{
+					return $term->name;
+				}
+			}
 
-		}else{
-			return $term->name;
-		}
-	}
+			public function call_back_to_get_parent($term_id, $taxanomy_type, $temp_hierarchy_terms = []){
 
-	public function call_back_to_get_parent($term_id, $taxanomy_type, $temp_hierarchy_terms = []){
+				$term = get_term($term_id, $taxanomy_type);
+				if(!empty($term->parent)){
+					$temp_hierarchy_terms[] = $term->name;
+					$temp_hierarchy_terms = $this->call_back_to_get_parent($term->parent, $taxanomy_type, $temp_hierarchy_terms);
+				}else{
+					$temp_hierarchy_terms[] = $term->name;
+				}
 
-		$term = get_term($term_id, $taxanomy_type);
-		if(!empty($term->parent)){
-			$temp_hierarchy_terms[] = $term->name;
-			$temp_hierarchy_terms = $this->call_back_to_get_parent($term->parent, $taxanomy_type, $temp_hierarchy_terms);
-		}else{
-			$temp_hierarchy_terms[] = $term->name;
-		}
+				return $temp_hierarchy_terms;
+			}
 
-		return $temp_hierarchy_terms;
-	}
+			public function split_terms_by_arrow($hierarchy_terms){
 
-	public function split_terms_by_arrow($hierarchy_terms){
-
-		krsort($hierarchy_terms);
-		return implode('>', $hierarchy_terms);
-	}
+				krsort($hierarchy_terms);
+				return implode('>', $hierarchy_terms);
+			}
 }
 
 return new exportExtension();

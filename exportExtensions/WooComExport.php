@@ -8,7 +8,7 @@
 namespace Smackcoders\SMEXP;
 
 if ( ! defined( 'ABSPATH' ) )
-exit; // Exit if accessed directly
+	exit; // Exit if accessed directly
 
 /**
  * Class WooCommerceExport
@@ -45,7 +45,7 @@ class WooCommerceExport extends ExportExtension{
 	 */
 	public function getWooComOrderData($id, $type, $optional)
 	{
-	//	return true;
+		//	return true;
 		global $wpdb;
 		$orderid = self::$export_instance->data[$id]['ID'];
 		$table1 = $wpdb->prefix."woocommerce_order_items";
@@ -194,7 +194,7 @@ class WooCommerceExport extends ExportExtension{
 	public function getProductData($id, $type, $optionalType)
 	{
 		global $wpdb;
-		
+
 		$query = $wpdb->prepare("SELECT post_id,meta_key,meta_value FROM {$wpdb->prefix}postmeta where post_id = %d", $id);
 		$result = $wpdb->get_results($query);
 
@@ -209,35 +209,35 @@ class WooCommerceExport extends ExportExtension{
 
 		if(!empty($result)){
 			foreach ($result as $key => $value) {
-				
+
 				if($value->meta_key == '_product_attributes'){
 					$attArray = unserialize($value->meta_value);
 
 					foreach ($attArray as $key1 => $value1) {
 
 						$pa_value = get_term( $value1['name'] );   
-							$result = $wpdb->get_results("SELECT term_id FROM {$wpdb->prefix}term_taxonomy where taxonomy = '{$value1['name']}'",ARRAY_A);
-							$attvalues = '';
-							foreach ($result as $key => $value) {
-								$value = $value['term_id'];
+						$result = $wpdb->get_results("SELECT term_id FROM {$wpdb->prefix}term_taxonomy where taxonomy = '{$value1['name']}'",ARRAY_A);
+						$attvalues = '';
+						foreach ($result as $key => $value) {
+							$value = $value['term_id'];
 
-								if(in_array($value , $term_relationship_arr)){
-									$querys = $wpdb->get_results("SELECT name FROM {$wpdb->prefix}terms where  term_id =$value ",ARRAY_A);
-									if(!empty($querys['0']['name'])){
-										$attvalues .= $querys['0']['name'].'|';
-									}
+							if(in_array($value , $term_relationship_arr)){
+								$querys = $wpdb->get_results("SELECT name FROM {$wpdb->prefix}terms where  term_id =$value ",ARRAY_A);
+								if(!empty($querys['0']['name'])){
+									$attvalues .= $querys['0']['name'].'|';
 								}
 							}
-						
+						}
+
 						$attvalue .= rtrim($attvalues , '|') . ',';	
-						
+
 						$get_all_taxonomies =  $wpdb->get_results($query);
 
 						$attriname = substr($value1['name'] , 3);
 						$attr_name = $wpdb->get_var("SELECT attribute_label FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = '$attriname' ");
-						
+
 						$attname .= $attr_name.'|';
-						
+
 						$attvisible .= $value1['is_visible'].'|';
 						$attvar .= $value1['is_variation'].'|';
 						$attpos .= $value1['position'].'|';
@@ -256,6 +256,9 @@ class WooCommerceExport extends ExportExtension{
 					WooCommerceExport::$export_instance->data[$id]['PARENTSKU'] = $value->meta_value; 
 				}
 				if($value->meta_key == '_thumbnail_id'){
+					$get_attachment = $wpdb->prepare("select guid from {$wpdb->prefix}posts where ID = %d AND post_type = %s", $value->meta_value, 'attachment');
+					$attachment = $wpdb->get_results($get_attachment);
+					$value->meta_value = $attachment[0]->guid;
 					WooCommerceExport::$export_instance->data[$id]['thumbnail_id'] = $value->meta_value; 
 				}
 				if($value->meta_key == '_stock'){
@@ -264,7 +267,7 @@ class WooCommerceExport extends ExportExtension{
 
 			}
 		}
-		
+
 		WooCommerceExport::$export_instance->data[$id]['product_attribute_name'] = substr($attname, 0, -1);
 		WooCommerceExport::$export_instance->data[$id]['product_attribute_value'] = substr($attvalue, 0, -1);
 		WooCommerceExport::$export_instance->data[$id]['product_attribute_visible'] = substr($attvisible, 0, -1);
@@ -327,11 +330,11 @@ class WooCommerceExport extends ExportExtension{
 				WooCommerceExport::$export_instance->data[$id]['visibility'] = '4';
 			}
 			$result = $wpdb->get_results("SELECT *
-					FROM {$wpdb->prefix}terms as t
-					JOIN {$wpdb->prefix}term_taxonomy AS tt ON t.term_id = tt.term_id
-					JOIN {$wpdb->prefix}term_relationships AS tr ON tt.term_taxonomy_id = tr.term_taxonomy_id
-					WHERE t.name = 'featured'
-					AND tr.object_id = $id");
+				FROM {$wpdb->prefix}terms as t
+				JOIN {$wpdb->prefix}term_taxonomy AS tt ON t.term_id = tt.term_id
+				JOIN {$wpdb->prefix}term_relationships AS tr ON tt.term_taxonomy_id = tr.term_taxonomy_id
+				WHERE t.name = 'featured'
+				AND tr.object_id = $id");
 			if(!empty($result)){
 				WooCommerceExport::$export_instance->data[$id]['featured_product'] = '1';
 			}
@@ -357,7 +360,7 @@ class WooCommerceExport extends ExportExtension{
 	 * @return array
 	 */
 	public function FetchTaxonomies($mode = null,$module,$optionalType) {
-		
+
 		global $wpdb;
 		$terms_table = $wpdb->prefix."terms";
 		$terms_taxo_table = $wpdb->prefix."term_taxonomy";
@@ -369,12 +372,12 @@ class WooCommerceExport extends ExportExtension{
 
 		$get_all_taxonomies =  $wpdb->get_results($query);
 		self::$export_instance->totalRowCount = count($get_all_taxonomies);
-			if(!empty($get_all_taxonomies)) {
-				foreach( $get_all_taxonomies as $termKey => $termValue ) {
-					$termID = $termValue->term_id;
-					$termMeta = get_term_meta($termID);
-					//wpsc_meta data starts
-					if(in_array('wp-e-commerce/wp-shopping-cart.php', self::$export_instance->get_active_plugins())) {
+		if(!empty($get_all_taxonomies)) {
+			foreach( $get_all_taxonomies as $termKey => $termValue ) {
+				$termID = $termValue->term_id;
+				$termMeta = get_term_meta($termID);
+				//wpsc_meta data starts
+				if(in_array('wp-e-commerce/wp-shopping-cart.php', self::$export_instance->get_active_plugins())) {
 					$wpsc_query = $wpdb->prepare("select meta_key,meta_value from {$wpdb->prefix}wpsc_meta where object_id = %d AND object_type = %s", $termID, 'wpsc_category');
 					$wpsc_meta = $wpdb->get_results($wpsc_query,ARRAY_A);
 					foreach($wpsc_meta as $mk => $mv){
@@ -396,65 +399,65 @@ class WooCommerceExport extends ExportExtension{
 						}
 					}
 				}
-					//wpsc_meta data ends
-					//woocommerce meta data starts
-					if(in_array('woocommerce/woocommerce.php', self::$export_instance->get_active_plugins())){
-						if(isset($termMeta['thumbnail_id'][0])){
-							$thum_id = $termMeta['thumbnail_id'][0];
-							self::$export_instance->data[$termID]['image'] = self::$export_instance->getAttachment($thum_id);
-						}
-						if(!empty($termMeta['display_type'][0])){
-							self::$export_instance->data[$termID]['display_type'] = $termMeta['display_type'][0];
-						}
-						if(!empty($termMeta['cat_meta'][0])){
-							$cat_meta = unserialize($termMeta['cat_meta'][0]);
-							self::$export_instance->data[$termID]['top_content'] = $cat_meta['cat_header'];
-							self::$export_instance->data[$termID]['bottom_content'] = $cat_meta['cat_footer'];
-						}
+				//wpsc_meta data ends
+				//woocommerce meta data starts
+				if(in_array('woocommerce/woocommerce.php', self::$export_instance->get_active_plugins())){
+					if(isset($termMeta['thumbnail_id'][0])){
+						$thum_id = $termMeta['thumbnail_id'][0];
+						self::$export_instance->data[$termID]['image'] = self::$export_instance->getAttachment($thum_id);
 					}
-					//woocommerce meta data ends
-					$termName = $termValue->name;
-					$termSlug = $termValue->slug;
-					$termDesc = $termValue->description;
-					$termParent = $termValue->parent;
-					if($termParent == 0) {
-						self::$export_instance->data[$termID]['name'] = $termName;
-					} else {
-						$termParentName = get_cat_name( $termParent );
-						self::$export_instance->data[$termID]['name'] = $termParentName . '|' . $termName;
+					if(!empty($termMeta['display_type'][0])){
+						self::$export_instance->data[$termID]['display_type'] = $termMeta['display_type'][0];
 					}
-					self::$export_instance->data[$termID]['slug'] = $termSlug;
-					self::$export_instance->data[$termID]['description'] = $termDesc;
-					self::$export_instance->data[$termID]['TERMID'] = $termID;
-					self::$export_instance->data[$termID]['parent'] = $termParent;
-					WooCommerceExport::$post_export->getPostsMetaDataBasedOnRecordId($termID, $module, $optionalType);
+					if(!empty($termMeta['cat_meta'][0])){
+						$cat_meta = unserialize($termMeta['cat_meta'][0]);
+						self::$export_instance->data[$termID]['top_content'] = $cat_meta['cat_header'];
+						self::$export_instance->data[$termID]['bottom_content'] = $cat_meta['cat_footer'];
+					}
+				}
+				//woocommerce meta data ends
+				$termName = $termValue->name;
+				$termSlug = $termValue->slug;
+				$termDesc = $termValue->description;
+				$termParent = $termValue->parent;
+				if($termParent == 0) {
+					self::$export_instance->data[$termID]['name'] = $termName;
+				} else {
+					$termParentName = get_cat_name( $termParent );
+					self::$export_instance->data[$termID]['name'] = $termParentName . '|' . $termName;
+				}
+				self::$export_instance->data[$termID]['slug'] = $termSlug;
+				self::$export_instance->data[$termID]['description'] = $termDesc;
+				self::$export_instance->data[$termID]['TERMID'] = $termID;
+				self::$export_instance->data[$termID]['parent'] = $termParent;
+				WooCommerceExport::$post_export->getPostsMetaDataBasedOnRecordId($termID, $module, $optionalType);
 
-					if(in_array('wordpress-seo/wp-seo.php', self::$export_instance->get_active_plugins())) {
-						$seo_yoast_taxonomies = get_option( 'wpseo_taxonomy_meta' );
-						if ( isset( $seo_yoast_taxonomies[$optionalType] ) ) {
-								self::$export_instance->data[ $termID ]['title'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_title'];
-								self::$export_instance->data[ $termID ]['meta_desc'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_desc'];
-								self::$export_instance->data[ $termID ]['canonical'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_canonical'];
-								self::$export_instance->data[ $termID ]['bctitle'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_bctitle'];
-								self::$export_instance->data[ $termID ]['meta-robots-noindex'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_noindex'];
-								self::$export_instance->data[ $termID ]['sitemap-include'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_sitemap_include'];
-								self::$export_instance->data[ $termID ]['opengraph-title'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_opengraph-title'];
-								self::$export_instance->data[ $termID ]['opengraph-description'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_opengraph-description'];
-								self::$export_instance->data[ $termID ]['opengraph-image'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_opengraph-image'];
-								self::$export_instance->data[ $termID ]['twitter-title'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_twitter-title'];
-								self::$export_instance->data[ $termID ]['twitter-description'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_twitter-description'];
-								self::$export_instance->data[ $termID ]['twitter-image'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_twitter-image'];
-								self::$export_instance->data[ $termID ]['focus_keyword'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_focuskw'];
-							
-						}
+				if(in_array('wordpress-seo/wp-seo.php', self::$export_instance->get_active_plugins())) {
+					$seo_yoast_taxonomies = get_option( 'wpseo_taxonomy_meta' );
+					if ( isset( $seo_yoast_taxonomies[$optionalType] ) ) {
+						self::$export_instance->data[ $termID ]['title'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_title'];
+						self::$export_instance->data[ $termID ]['meta_desc'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_desc'];
+						self::$export_instance->data[ $termID ]['canonical'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_canonical'];
+						self::$export_instance->data[ $termID ]['bctitle'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_bctitle'];
+						self::$export_instance->data[ $termID ]['meta-robots-noindex'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_noindex'];
+						self::$export_instance->data[ $termID ]['sitemap-include'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_sitemap_include'];
+						self::$export_instance->data[ $termID ]['opengraph-title'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_opengraph-title'];
+						self::$export_instance->data[ $termID ]['opengraph-description'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_opengraph-description'];
+						self::$export_instance->data[ $termID ]['opengraph-image'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_opengraph-image'];
+						self::$export_instance->data[ $termID ]['twitter-title'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_twitter-title'];
+						self::$export_instance->data[ $termID ]['twitter-description'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_twitter-description'];
+						self::$export_instance->data[ $termID ]['twitter-image'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_twitter-image'];
+						self::$export_instance->data[ $termID ]['focus_keyword'] = $seo_yoast_taxonomies[$optionalType][$termID]['wpseo_focuskw'];
+
 					}
 				}
 			}
-			$result = self::$export_instance->finalDataToExport(self::$export_instance->data , $module);
-			if($mode == null)
-				self::$export_instance->proceedExport($result);
-			else
-				return $result;
+		}
+		$result = self::$export_instance->finalDataToExport(self::$export_instance->data , $module);
+		if($mode == null)
+			self::$export_instance->proceedExport($result);
+		else
+			return $result;
 	}
 
 	public function getCourseData($id)
@@ -478,7 +481,7 @@ class WooCommerceExport extends ExportExtension{
 
 			$section_id = $section_details['section_id'];
 			$get_section_item_details = $wpdb->get_results("SELECT item_id, item_type FROM {$wpdb->prefix}learnpress_section_items WHERE section_id = $section_id ", ARRAY_A);
-			
+
 			$lesson_name = '';
 			$lesson_description = '';
 			$quiz_name = '';
@@ -498,7 +501,7 @@ class WooCommerceExport extends ExportExtension{
 				elseif($section_item_details['item_type'] == 'lp_quiz'){
 					$quiz_name .= $wpdb->get_var("SELECT post_title FROM {$wpdb->prefix}posts WHERE ID = $section_item_id ") . ', ';
 					$quiz_description .= $wpdb->get_var("SELECT post_content FROM {$wpdb->prefix}posts WHERE ID = $section_item_id "). ', ';
-				
+
 					$quiz_meta = $wpdb->get_results("SELECT meta_key, meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $section_item_id AND meta_key LIKE '_lp_%' ", ARRAY_A);
 					foreach($quiz_meta as $quiz_meta_values){
 						$quiz_key = $quiz_meta_values['meta_key'];
@@ -525,7 +528,7 @@ class WooCommerceExport extends ExportExtension{
 				$get_quiz_meta[$quiz_meta_keys] = rtrim($quiz_meta_values, ', ') . '|';
 			}
 		}
-	
+
 		WooCommerceExport::$export_instance->data[$id]['curriculum_name'] = rtrim($section_names, '|');
 		WooCommerceExport::$export_instance->data[$id]['curriculum_description'] = rtrim($section_descriptions, '|');
 		WooCommerceExport::$export_instance->data[$id]['lesson_name'] = rtrim($get_lesson_name, '|');
@@ -534,7 +537,7 @@ class WooCommerceExport extends ExportExtension{
 		WooCommerceExport::$export_instance->data[$id]['quiz_description'] = rtrim($get_quiz_description, '|');
 		WooCommerceExport::$export_instance->data[$id]['_lp_lesson_duration'] = rtrim($get_lesson_duration, '|');
 		WooCommerceExport::$export_instance->data[$id]['_lp_preview'] = rtrim($get_lesson_preview, '|');
-	
+
 		foreach($get_quiz_meta as $get_quiz_meta_keys => $get_quiz_meta_values){
 			WooCommerceExport::$export_instance->data[$id][$get_quiz_meta_keys] = rtrim($get_quiz_meta_values, '|');
 		}
@@ -549,7 +552,7 @@ class WooCommerceExport extends ExportExtension{
 		if(!empty($get_section_id)){
 			$get_section_name = $wpdb->get_var("SELECT section_name FROM {$wpdb->prefix}learnpress_sections WHERE section_id = $get_section_id ");
 			$get_section_course_id = $wpdb->get_var("SELECT section_course_id FROM {$wpdb->prefix}learnpress_sections WHERE section_id = $get_section_id ");
-		
+
 			WooCommerceExport::$export_instance->data[$id]['curriculum_name'] = $get_section_name;
 			WooCommerceExport::$export_instance->data[$id]['course_id'] = $get_section_course_id;
 		}
@@ -564,7 +567,7 @@ class WooCommerceExport extends ExportExtension{
 		if(!empty($get_section_id)){
 			$get_section_name = $wpdb->get_var("SELECT section_name FROM {$wpdb->prefix}learnpress_sections WHERE section_id = $get_section_id ");
 			$get_section_course_id = $wpdb->get_var("SELECT section_course_id FROM {$wpdb->prefix}learnpress_sections WHERE section_id = $get_section_id ");
-		
+
 			WooCommerceExport::$export_instance->data[$id]['curriculum_name'] = $get_section_name;
 			WooCommerceExport::$export_instance->data[$id]['course_id'] = $get_section_course_id;
 		}
@@ -576,13 +579,13 @@ class WooCommerceExport extends ExportExtension{
 		$get_question_hint = '';
 		$get_question_type = '';
 		$get_option_value = '';
-		
+
 		$get_question_ids = $wpdb->get_results("SELECT question_id FROM {$wpdb->prefix}learnpress_quiz_questions WHERE quiz_id = $id ", ARRAY_A);
 		foreach($get_question_ids as $question_ids){
 			$question_id = $question_ids['question_id'];
 			$get_question_title .= $wpdb->get_var("SELECT post_title FROM {$wpdb->prefix}posts WHERE ID = $question_id ") . ',';
 			$get_question_content .= $wpdb->get_var("SELECT post_content FROM {$wpdb->prefix}posts WHERE ID = $question_id ") . ',';
-		
+
 			$get_question_mark .= $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $question_id AND meta_key = '_lp_mark' ") . ', ';	
 			$get_question_explanation .= $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $question_id AND meta_key = '_lp_explanation' ") . ',';	
 			$get_question_hint .= $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $question_id AND meta_key = '_lp_hint' ") . ',';	
@@ -608,7 +611,7 @@ class WooCommerceExport extends ExportExtension{
 		WooCommerceExport::$export_instance->data[$id]['_lp_hint'] = rtrim($get_question_hint, ',');
 		WooCommerceExport::$export_instance->data[$id]['_lp_type'] = rtrim($get_question_type, ',');
 		WooCommerceExport::$export_instance->data[$id]['question_options'] = rtrim($get_option_value, ',');
-		
+
 	}
 
 	public function getQuestionData($id){
@@ -624,25 +627,25 @@ class WooCommerceExport extends ExportExtension{
 			}
 			$option_value .= $get_answer_data['text'] .'|'. $get_answer_data['is_true'] . '->';
 		}
-		
+
 		if(!empty($get_quiz_id)){
 			$get_section_id = $wpdb->get_var("SELECT section_id FROM {$wpdb->prefix}learnpress_section_items WHERE item_id = $get_quiz_id AND item_type = 'lp_quiz' ");
 			if(!empty($get_section_id)){
 				$get_section_name = $wpdb->get_var("SELECT section_name FROM {$wpdb->prefix}learnpress_sections WHERE section_id = $get_section_id ");
 				$get_section_course_id = $wpdb->get_var("SELECT section_course_id FROM {$wpdb->prefix}learnpress_sections WHERE section_id = $get_section_id ");
-			
+
 				WooCommerceExport::$export_instance->data[$id]['curriculum_name'] = $get_section_name;
 				WooCommerceExport::$export_instance->data[$id]['course_id'] = $get_section_course_id;
 			}
 			WooCommerceExport::$export_instance->data[$id]['quiz_id'] = $get_quiz_id;
 		}
-		
+
 		WooCommerceExport::$export_instance->data[$id]['question_options'] = rtrim($option_value, '->');
 	}
 
 	public function getOrderData($id){
 		global $wpdb;
-		
+
 		$order_status = $wpdb->get_var("SELECT post_status FROM {$wpdb->prefix}posts WHERE ID = $id ");
 		$order_date = $wpdb->get_var("SELECT post_date FROM {$wpdb->prefix}posts WHERE ID = $id ");
 		$order_total = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id AND meta_key = '_order_total' ");
@@ -662,7 +665,7 @@ class WooCommerceExport extends ExportExtension{
 			$item_total .= $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}learnpress_order_itemmeta WHERE learnpress_order_item_id = $order_item_id AND meta_key = '_subtotal' ") . ', ';
 			$item_subtotal .= $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}learnpress_order_itemmeta WHERE learnpress_order_item_id = $order_item_id AND meta_key = '_total' ") . ', ';
 		}
-		
+
 		WooCommerceExport::$export_instance->data[$id]['order_status'] = $order_status;
 		WooCommerceExport::$export_instance->data[$id]['order_date'] = $order_date;
 		WooCommerceExport::$export_instance->data[$id]['_order_total'] = $order_total;
@@ -672,6 +675,79 @@ class WooCommerceExport extends ExportExtension{
 		WooCommerceExport::$export_instance->data[$id]['item_quantity'] = rtrim($item_quantity, ', ');
 		WooCommerceExport::$export_instance->data[$id]['_item_total'] = rtrim($item_total, ', ');
 		WooCommerceExport::$export_instance->data[$id]['_item_subtotal'] = rtrim($item_subtotal, ', ');	
+	}
+
+	public function getMenuData($term_id){
+		global $wpdb;
+		$term_name = get_term( $term_id )->name;
+		$get_object_ids = $wpdb->get_results("SELECT p.* FROM {$wpdb->prefix}posts AS p 
+											LEFT JOIN {$wpdb->prefix}term_relationships AS tr ON tr.object_id = p.ID
+											LEFT JOIN {$wpdb->prefix}term_taxonomy AS tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
+											WHERE p.post_type = 'nav_menu_item'
+											AND tt.term_id = $term_id ", ARRAY_A);
+
+		$menu_item_types = '';	
+		$menu_object_ids = '';
+		$menu_objects = '';
+		$menu_urls = '';
+		foreach($get_object_ids as $object_ids){
+			$object_id = $object_ids['ID'];
+			
+			$get_object_meta = $wpdb->get_results("SELECT meta_key , meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $object_id", ARRAY_A);
+			$object_meta_key  = array_column($get_object_meta, 'meta_key');
+			$object_meta_value  = array_column($get_object_meta, 'meta_value');
+			$object_array = array_combine($object_meta_key, $object_meta_value);
+		
+			$menu_item_type = $object_array['_menu_item_type'];
+			$menu_item_object = $object_array['_menu_item_object'];
+			$menu_object_item_id = $object_array['_menu_item_object_id'];
+
+			if(($menu_item_type == 'post_type') && ($menu_item_object == 'post' || $menu_item_object == 'page')){
+				$menu_object_item_title = $wpdb->get_var("SELECT post_title FROM {$wpdb->prefix}posts WHERE ID = $menu_object_item_id AND post_type = '$menu_item_object' ");
+			}
+			elseif($menu_item_type == 'custom' && $menu_item_object == 'custom'){
+				$menu_object_item_title = $wpdb->get_var("SELECT post_title FROM {$wpdb->prefix}posts WHERE ID = $menu_object_item_id AND post_type = 'nav_menu_item' ");
+			}
+			elseif($menu_item_type == 'taxonomy'){
+				$category_data = get_term_by('id', $menu_object_item_id, $menu_item_object);
+				$menu_object_item_title = $category_data->name;
+			}
+			else{
+				$menu_object_item_title = $menu_object_item_id;
+			}
+		
+			$menu_item_types .= $menu_item_type . ',';
+			$menu_object_ids .= $menu_object_item_title . ','; 
+			$menu_objects .= $menu_item_object . ','; 
+			$menu_urls .= $object_array['_menu_item_url'] . ','; 
+		}	
+	
+		WooCommerceExport::$export_instance->data[$term_id]['menu_title'] = $term_name;
+		WooCommerceExport::$export_instance->data[$term_id]['_menu_item_type'] = rtrim($menu_item_types, ',');
+		WooCommerceExport::$export_instance->data[$term_id]['_menu_item_object_id'] = rtrim($menu_object_ids, ',');
+		WooCommerceExport::$export_instance->data[$term_id]['_menu_item_object'] = rtrim($menu_objects, ',');
+		WooCommerceExport::$export_instance->data[$term_id]['_menu_item_url'] = rtrim($menu_urls, ',');
+	
+		$get_nav_options = get_option("nav_menu_options");
+		if(!empty($get_nav_options['auto_add'])){
+			if(in_array($term_id, $get_nav_options['auto_add'])){
+				WooCommerceExport::$export_instance->data[$term_id]['menu_auto_add'] = 'yes';
+			}else{
+				WooCommerceExport::$export_instance->data[$term_id]['menu_auto_add'] = 'no';
+			}
+		}
+		else{
+			WooCommerceExport::$export_instance->data[$term_id]['menu_auto_add'] = 'no';
+		}
+
+		$get_navigation_locations = get_nav_menu_locations();
+		foreach($get_navigation_locations as $nav_keys => $nav_values){
+			if($nav_values == $term_id){
+				WooCommerceExport::$export_instance->data[$term_id][$nav_keys] = 'yes';
+			}else{
+				WooCommerceExport::$export_instance->data[$term_id][$nav_keys] = 'no';
+			}
+		}
 	}
 
 }
