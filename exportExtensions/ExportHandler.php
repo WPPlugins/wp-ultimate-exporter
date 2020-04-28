@@ -8,7 +8,7 @@
 namespace Smackcoders\SMEXP;
 
 if ( ! defined( 'ABSPATH' ) )
-exit; // Exit if accessed directly
+	exit; // Exit if accessed directly
 
 class ExportHandler extends ExportExtension{
 	protected static $instance = null,$export_extension;
@@ -23,8 +23,8 @@ class ExportHandler extends ExportExtension{
 
 	public  function doHooks(){
 		add_action('wp_ajax_get_post_types',array($this,'getPostTypes'));
-        add_action('wp_ajax_get_taxonomies',array($this,'getTaxonomies'));
-        add_action('wp_ajax_get_authors',array($this,'getAuthors'));
+		add_action('wp_ajax_get_taxonomies',array($this,'getTaxonomies'));
+		add_action('wp_ajax_get_authors',array($this,'getAuthors'));
 	}
 
 	/**
@@ -39,7 +39,9 @@ class ExportHandler extends ExportExtension{
 
 	public  function getPostTypes(){
 		$i = 0;
-		foreach (get_post_types() as $key => $value) {
+		$get_post_types = get_post_types();
+		array_push($get_post_types, 'widgets');
+		foreach ($get_post_types as $key => $value) {
 			if (($value !== 'featured_image') && ($value !== 'attachment') && ($value !== 'wpsc-product') && ($value !== 'wpsc-product-file') && ($value !== 'revision') && ($value !== 'post') && ($value !== 'page') && ($value !== 'wp-types-group') && ($value !== 'wp-types-user-group') && ($value !== 'product') && ($value !== 'product_variation') && ($value !== 'shop_order') && ($value !== 'shop_coupon') && ($value !== 'acf') && ($value !== 'acf-field') && ($value !== 'acf-field-group') && ($value !== '_pods_pod') && ($value !== '_pods_field') && ($value !== 'shop_order_refund') && ($value !== 'shop_webhook')) {
 				$response['custom_post_type'][$i] = $value;
 				$i++;
@@ -50,8 +52,8 @@ class ExportHandler extends ExportExtension{
 	}
 
 	public function getAuthors(){
-	$i = 0;
-	$blogusers =  get_users( [ 'role__in' => [ 'administrator', 'author' ] ] );
+		$i = 0;
+		$blogusers =  get_users( [ 'role__in' => [ 'administrator', 'author' ] ] );
 		foreach( $blogusers as $user ) { 
 			$response['user_name'][$i] = $user->display_name;
 			$response['user_id'][$i] = $user->ID;
@@ -65,12 +67,12 @@ class ExportHandler extends ExportExtension{
 		$get_taxonomies = array('product_cat','product_tag','post_tag');
 		$i = 0;
 		foreach ($get_taxonomies as $key => $value) {
-				$response['taxonomies'][$i] = $value;
-				$i++;
+			$response['taxonomies'][$i] = $value;
+			$i++;
 		}
 		echo wp_json_encode($response);
 		wp_die();
-}
+	}
 }
 
 global $export_handler_class;

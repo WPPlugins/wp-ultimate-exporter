@@ -42,13 +42,18 @@ class PostExport extends ExportExtension{
 	 * @param $conditions
 	 * @return array
 	 */
-	public function getRecordsBasedOnPostTypes ($module, $optionalType, $conditions ,$offset , $limit) {
+	public function getRecordsBasedOnPostTypes ($module, $optionalType, $conditions ,$offset , $limit ,$headers = '') {
 		global $wpdb;
 		if($module == 'CustomPosts' && $optionalType == 'nav_menu_item'){
 			$get_menu_id = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}terms AS t LEFT JOIN {$wpdb->prefix}term_taxonomy AS tt ON tt.term_id = t.term_id WHERE tt.taxonomy = 'nav_menu' ", ARRAY_A);
 			$get_menu_arr = array_column($get_menu_id, 'term_id');
 			self::$export_instance->totalRowCount = count($get_menu_arr);
 			return $get_menu_arr;			
+		}
+		if($module == 'CustomPosts' && $optionalType == 'widgets'){
+			$get_widget_id = $wpdb->get_row("SELECT option_id FROM {$wpdb->prefix}options where option_name = 'widget_recent-posts' ", ARRAY_A);
+			self::$export_instance->totalRowCount = 1;
+			return $get_widget_id;			
 		}
 		if($module == 'CustomPosts') {
 			$module = $optionalType;

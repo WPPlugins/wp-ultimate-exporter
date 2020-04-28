@@ -102,6 +102,10 @@ class ExportExtension {
 			echo wp_json_encode(count($get_menu_ids));
 			wp_die();
 		}
+		elseif($module == 'CustomPosts' && $optionalType == 'widgets'){
+			echo wp_json_encode(1);
+			wp_die();
+		}
 		else {
 			if($module == 'CustomPosts') {
 				$optional_type = $optionalType;
@@ -579,7 +583,7 @@ class ExportExtension {
 		$this->headers = $headers_with_exclusion;
 		else:
 		$this->headers = $headers;
-endif;
+		endif;
 	}
 
 	/**
@@ -590,7 +594,7 @@ endif;
 	public function FetchDataByPostTypes ($mode = null) {
 		if(empty($this->headers))
 			$this->generateHeaders($this->module, $this->optionalType);
-		$recordsToBeExport = ExportExtension::$post_export->getRecordsBasedOnPostTypes($this->module, $this->optionalType, $this->conditions,$this->offset,$this->limit);
+		$recordsToBeExport = ExportExtension::$post_export->getRecordsBasedOnPostTypes($this->module, $this->optionalType, $this->conditions,$this->offset,$this->limit,$this->headers);
 		if(!empty($recordsToBeExport)) {
 			foreach($recordsToBeExport as $postId) {
 				$this->data[$postId] = $this->getPostsDataBasedOnRecordId($postId);
@@ -625,7 +629,9 @@ endif;
 				
 				if($this->optionalType == 'nav_menu_item')
 					ExportExtension::$woocom_export->getMenuData($postId);
-				
+
+				if($this->optionalType == 'widgets')
+				self::$instance->getWidgetData($postId,$this->headers);				
 			}
 		}
 
@@ -637,6 +643,98 @@ endif;
 			return $result;
 	}	
 
+	public function getWidgetData($postId, $headers){
+
+		global $wpdb;
+		$get_sidebar_widgets = get_option('sidebars_widgets');
+
+		$total_footer_arr = [];
+	
+		foreach($get_sidebar_widgets as $footer_key => $footer_arr){
+			if($footer_key != 'wp_inactive_widgets' || $footer_key != 'array_version'){
+				if( strpos($footer_key, 'sidebar') !== false ){
+					$get_footer = explode('-', $footer_key);
+					$footer_number = $get_footer[1];
+
+					foreach($footer_arr as $footer_values){
+						$total_footer_arr[$footer_values] = $footer_number;
+					}
+				}
+			}
+		}
+		
+		foreach ($headers as $key => $value){
+			$get_widget_value[$value] = $wpdb->get_row("SELECT option_value FROM {$wpdb->prefix}options where option_name = '{$value}'", ARRAY_A);
+			
+			$header_key = explode('widget_', $value);
+			
+			if ($value == 'widget_recent-posts'){
+				$recent_posts = unserialize($get_widget_value[$value]['option_value']); 
+				$recent_post = '';
+				foreach($recent_posts as $dk => $dv){
+					if($dk != '_multiwidget'){
+						$post_key = $header_key[1].'-'.$dk;
+						$recent_post .= $dv['title'].','.$dv['number'].','.$dv['show_date'].'->'.$total_footer_arr[$post_key].'|';
+					}
+				}
+				$recent_post = rtrim($recent_post , '|');
+			}
+			elseif ($value == 'widget_pages'){
+				$recent_pages = unserialize($get_widget_value[$value]['option_value']); 
+				$recent_page = '';
+				foreach($recent_pages as $dk => $dv){
+					if(isset($dv['exclude'])){
+						$exclude_value = str_replace(',', '/', $dv['exclude']);
+					}
+
+					if($dk != '_multiwidget'){
+						$page_key = $header_key[1].'-'.$dk;
+						$recent_page .= $dv['title'].','.$dv['sortby'].','.$exclude_value.'->'.$total_footer_arr[$page_key].'|';
+					}
+				}
+				$recent_page = rtrim($recent_page , '|');
+			}
+			elseif ($value == 'widget_recent-comments'){
+				$recent_comments = unserialize($get_widget_value[$value]['option_value']); 
+				$recent_comment = '';
+				foreach($recent_comments as $dk => $dv){
+					if($dk != '_multiwidget'){
+						$comment_key = $header_key[1].'-'.$dk;
+						$recent_comment .= $dv['title'].','.$dv['number'].'->'.$total_footer_arr[$comment_key].'|';
+					}
+				}
+				$recent_comment = rtrim($recent_comment , '|');
+			}
+			elseif ($value == 'widget_archives'){
+				$recent_archives = unserialize($get_widget_value[$value]['option_value']); 
+				$recent_archive = '';
+				foreach($recent_archives as $dk => $dv){
+					if($dk != '_multiwidget'){
+						$archive_key = $header_key[1].'-'.$dk;
+						$recent_archive .= $dv['title'].','.$dv['count'].','.$dv['dropdown'].'->'.$total_footer_arr[$archive_key].'|';
+					}
+				}
+				$recent_archive = rtrim($recent_archive , '|');
+			}
+			elseif ($value == 'widget_categories'){
+				$recent_categories = unserialize($get_widget_value[$value]['option_value']); 
+				$recent_category = '';
+				foreach($recent_categories as $dk => $dv){
+					if($dk != '_multiwidget'){
+						$cat_key = $header_key[1].'-'.$dk;
+						$recent_category .= $dv['title'].','.$dv['count'].','.$dv['hierarchical'].','.$dv['dropdown'].'->'.$total_footer_arr[$cat_key].'|';
+					}
+				}
+				$recent_category = rtrim($recent_category , '|');
+			}
+		}
+			
+		$this->data[$postId]['widget_recent-posts'] = $recent_post;
+		$this->data[$postId]['widget_pages'] = $recent_page;
+		$this->data[$postId]['widget_recent-comments'] = $recent_comment;
+		$this->data[$postId]['widget_archives'] = $recent_archive;
+		$this->data[$postId]['widget_categories'] = $recent_category;
+	}
 
 	/**
 	 * Function used to fetch the Terms & Taxonomies for the specific posts
