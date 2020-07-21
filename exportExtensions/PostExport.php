@@ -339,6 +339,20 @@ class PostExport extends ExportExtension{
 			$cross_sellids = implode(',',$cross_selldata);
 			self::$export_instance->data[$id]['crosssell_ids'] =  $cross_sellids;
 		}
+		elseif($value->meta_key == '_wc_pb_bundle_sell_ids'){
+			$bundleselldata = unserialize($value->meta_value);
+			if(!empty($bundleselldata) && is_array($bundleselldata)){
+				$bundsell = [];
+				foreach($bundleselldata as $bundle_id){
+				   	$bundleids = $wpdb->get_results("SELECT post_title FROM {$wpdb->prefix}posts WHERE post_type = 'product' AND ID = '$bundle_id'");
+						foreach($bundleids as $bundid){
+							$bundsell[] = $bundid->post_title;
+						}
+				}
+				$value->meta_value = implode(',',$bundsell);
+			    self::$export_instance->data[$id]['_wc_pb_bundle_sell_ids'] =  $value->meta_value;
+			}
+		}
 		elseif($value->meta_key == '_children'){
 			$grpdata = unserialize($value->meta_value);
 			$grpids = implode(',',$grpdata);

@@ -3,10 +3,10 @@ Contributors: smackcoders
 Donate link: https://www.paypal.me/smackcoders
 Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export, csv export
 Requires at least: 5.0
-Tested up to: 5.3.2
+Tested up to: 5.4.2
 Requires PHP: 5.2.4
-Stable tag: 1.5.4
-Version: 1.5.4
+Stable tag: 1.5.5
+Version: 1.5.5
 Author: smackcoders
 Author URI: http://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -53,6 +53,15 @@ Step-2: Advanced Filters <br />
 * Custom fields – Toolset Types, ACF, CMB2, CustomPress, Custom Fields Suite, Pods, CCTM.
 * Custom Post – Types, CMB2, CustomPress, Pods, CPT UI, CCTM.
 
+= Supported thirdparty plugins = 
+BBPress Plugin - Topic, Reply, and Forum Export.
+LearnPress Plugin - Courses, Lessons, Quizzes, Orders and Questions Export.
+WooCommerce - Products with categories, attributes, tags, and Images Export.
+All in One SEO Plugin - .SEO Fields Export.
+WP Customer Reviews – Reviews Export.
+MultiLanguage by Websoft.
+WooCommerce Product Bundles Plugin.
+
 = Other Useful Plugins & Addons By Smackcoders =
 
 The Leads Builder for WordPress to capture your webforms as leads to one of the top ranking open source CRM, install the [WordPress Lead Form Data Collection to CRM](https://wordpress.org/plugins/wp-leads-builder-any-crm/) Plugin. Install one of the CRM of your choice with the additional add-ons listed below and keep both parent plugin and CRM addon activated. 
@@ -96,6 +105,9 @@ Yes, you can export all Custom Post listed in the drop down.
 No, there is no limitation on the records exported. 
 
 == Changelog ==
+= 1.5.5 =
+* Added: Export support for WC Product Bundle Meta Fields.
+
 = 1.5.4 = 
 * Added: Export support for specific Widget Values(Posts,Pages,Comments,Categories and Archives).
 
@@ -164,6 +176,9 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 1.5.5 =
+* Upgrade now for newly added features.
+
 = 1.5.4 =
 * Upgrade now for newly added features.
 
