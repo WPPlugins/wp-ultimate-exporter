@@ -204,7 +204,7 @@ class WooCommerceExport extends ExportExtension{
 			$term_relationship_arr[] = $relationship_value->term_taxonomy_id;
 		}
 
-		$attname = $attvalue = $attvisible = $attvar = $attpos = "";
+		$attname = $attvalue = $attvisible = $attvar = $atttype = $attpos = "";
 		$attlabel = $atttaxo = "";
 
 		if(!empty($result)){
@@ -217,7 +217,7 @@ class WooCommerceExport extends ExportExtension{
 
 						$pa_value = get_term( $value1['name'] );   
 						$result = $wpdb->get_results("SELECT term_id FROM {$wpdb->prefix}term_taxonomy where taxonomy = '{$value1['name']}'",ARRAY_A);
-						$attvalues = '';
+						$attvalues = $attrmeta = '';
 						foreach ($result as $key => $value) {
 							$value = $value['term_id'];
 
@@ -225,11 +225,38 @@ class WooCommerceExport extends ExportExtension{
 								$querys = $wpdb->get_results("SELECT name FROM {$wpdb->prefix}terms where  term_id =$value ",ARRAY_A);
 								if(!empty($querys['0']['name'])){
 									$attvalues .= $querys['0']['name'].'|';
+									if (is_plugin_active('variation-swatches-for-woocommerce/variation-swatches-for-woocommerce.php')) {
+										$term_meta_id = $wpdb->get_col($wpdb->prepare("select term_id from {$wpdb->prefix}terms where name = %s",$querys['0']['name']));
+
+										$attr_con = $wpdb->get_col($wpdb->prepare("select meta_value from {$wpdb->prefix}termmeta where term_id = %s GROUP BY meta_key HAVING meta_key NOT LIKE 'order_pa%' ",$term_meta_id[0]));
+										$meta_value = $attr_con[0];
+										if(is_numeric($meta_value)){
+											$get_guid =$wpdb->get_results("select guid from {$wpdb->prefix}posts where ID= '$attr_con[0]'" ,ARRAY_A);
+											$link =$get_guid[0]['guid'];
+											if(!empty($link)){
+												$attrmeta .= $link.'|';
+											}
+											else{
+												$attrmeta .= $attr_con[0].'|';
+
+											}
+										}
+										else{
+											$attrmeta .= $attr_con[0].'|';
+										}
+									}
 								}
 							}
 						}
 
-						$attvalue .= rtrim($attvalues , '|') . ',';	
+						if(!empty($attvalues)){
+							if (is_plugin_active('variation-swatches-for-woocommerce/variation-swatches-for-woocommerce.php')) {									
+								$attvalue .= rtrim($attvalues , '|') . '>'. rtrim($attrmeta , '|'). ',';
+							}
+							else{
+								$attvalue .= rtrim($attvalues , '|') . ',';	
+							}
+						}
 
 						$get_all_taxonomies =  $wpdb->get_results($query);
 
@@ -237,7 +264,8 @@ class WooCommerceExport extends ExportExtension{
 						$attr_name = $wpdb->get_var("SELECT attribute_label FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = '$attriname' ");
 
 						$attname .= $attr_name.'|';
-
+						$attr_type = $wpdb->get_var("SELECT attribute_type FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = '$attriname' ");	
+						$atttype .= $attr_type.'|';
 						$attvisible .= $value1['is_visible'].'|';
 						$attvar .= $value1['is_variation'].'|';
 						$attpos .= $value1['position'].'|';
@@ -269,6 +297,7 @@ class WooCommerceExport extends ExportExtension{
 		}
 
 		WooCommerceExport::$export_instance->data[$id]['product_attribute_name'] = substr($attname, 0, -1);
+		WooCommerceExport::$export_instance->data[$id]['product_attribute_type'] = substr($atttype, 0, -1);
 		WooCommerceExport::$export_instance->data[$id]['product_attribute_value'] = substr($attvalue, 0, -1);
 		WooCommerceExport::$export_instance->data[$id]['product_attribute_visible'] = substr($attvisible, 0, -1);
 		WooCommerceExport::$export_instance->data[$id]['product_attribute_variation'] = substr($attvar, 0, -1);
@@ -301,8 +330,10 @@ class WooCommerceExport extends ExportExtension{
 				if($value->meta_key == '_downloadable_files'){
 					$downfiles = unserialize($value->meta_value);
 					$down_file = '';
-					foreach($downfiles as $dk => $dv){
-						$down_file .= $dv['name'].','.$dv['file'].'|';
+					if(!empty($downfiles) && is_array($downfiles)){	
+						foreach($downfiles as $dk => $dv){
+							$down_file .= $dv['name'].','.$dv['file'].'|';
+						}
 					}
 					WooCommerceExport::$export_instance->data[$id]['downloadable_files'] = rtrim($down_file,"|");
 				}
@@ -366,8 +397,6 @@ class WooCommerceExport extends ExportExtension{
 		$terms_taxo_table = $wpdb->prefix."term_taxonomy";
 		self::$export_instance->generateHeaders($module, $optionalType);
 		$taxonomy = $optionalType;
-		// $query = 'SELECT * FROM wp_terms t INNER JOIN wp_term_taxonomy tax 
-		// 	ON  `tax`.term_id = `t`.term_id WHERE ( `tax`.taxonomy = \'' . $taxonomy . '\')';                     
 		$query = $wpdb->prepare("SELECT * FROM $terms_table t INNER JOIN $terms_taxo_table tax ON `tax`.term_id = `t`.term_id WHERE `tax`.taxonomy = %s ", $taxonomy);
 
 		$get_all_taxonomies =  $wpdb->get_results($query);
@@ -681,10 +710,10 @@ class WooCommerceExport extends ExportExtension{
 		global $wpdb;
 		$term_name = get_term( $term_id )->name;
 		$get_object_ids = $wpdb->get_results("SELECT p.* FROM {$wpdb->prefix}posts AS p 
-											LEFT JOIN {$wpdb->prefix}term_relationships AS tr ON tr.object_id = p.ID
-											LEFT JOIN {$wpdb->prefix}term_taxonomy AS tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
-											WHERE p.post_type = 'nav_menu_item'
-											AND tt.term_id = $term_id ", ARRAY_A);
+			LEFT JOIN {$wpdb->prefix}term_relationships AS tr ON tr.object_id = p.ID
+			LEFT JOIN {$wpdb->prefix}term_taxonomy AS tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
+			WHERE p.post_type = 'nav_menu_item'
+			AND tt.term_id = $term_id ", ARRAY_A);
 
 		$menu_item_types = '';	
 		$menu_object_ids = '';
@@ -692,12 +721,12 @@ class WooCommerceExport extends ExportExtension{
 		$menu_urls = '';
 		foreach($get_object_ids as $object_ids){
 			$object_id = $object_ids['ID'];
-			
+
 			$get_object_meta = $wpdb->get_results("SELECT meta_key , meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $object_id", ARRAY_A);
 			$object_meta_key  = array_column($get_object_meta, 'meta_key');
 			$object_meta_value  = array_column($get_object_meta, 'meta_value');
 			$object_array = array_combine($object_meta_key, $object_meta_value);
-		
+
 			$menu_item_type = $object_array['_menu_item_type'];
 			$menu_item_object = $object_array['_menu_item_object'];
 			$menu_object_item_id = $object_array['_menu_item_object_id'];
@@ -715,19 +744,19 @@ class WooCommerceExport extends ExportExtension{
 			else{
 				$menu_object_item_title = $menu_object_item_id;
 			}
-		
+
 			$menu_item_types .= $menu_item_type . ',';
 			$menu_object_ids .= $menu_object_item_title . ','; 
 			$menu_objects .= $menu_item_object . ','; 
 			$menu_urls .= $object_array['_menu_item_url'] . ','; 
 		}	
-	
+
 		WooCommerceExport::$export_instance->data[$term_id]['menu_title'] = $term_name;
 		WooCommerceExport::$export_instance->data[$term_id]['_menu_item_type'] = rtrim($menu_item_types, ',');
 		WooCommerceExport::$export_instance->data[$term_id]['_menu_item_object_id'] = rtrim($menu_object_ids, ',');
 		WooCommerceExport::$export_instance->data[$term_id]['_menu_item_object'] = rtrim($menu_objects, ',');
 		WooCommerceExport::$export_instance->data[$term_id]['_menu_item_url'] = rtrim($menu_urls, ',');
-	
+
 		$get_nav_options = get_option("nav_menu_options");
 		if(!empty($get_nav_options['auto_add'])){
 			if(in_array($term_id, $get_nav_options['auto_add'])){
