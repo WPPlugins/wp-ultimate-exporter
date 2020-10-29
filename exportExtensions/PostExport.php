@@ -324,31 +324,19 @@ class PostExport extends ExportExtension{
 			self::$export_instance->data[$id][$value->meta_key] = $attachment_file;
 		}else if($value->meta_key == '_downloadable_files'){ 
 			$downfiles = unserialize($value->meta_value); 
-			if(!empty($downfiles) && is_array($downfiles)){
-				foreach($downfiles as $dk => $dv){
-					$down_file .= $dv['name'].','.$dv['file'].'|';
-				}
+			foreach($downfiles as $dk => $dv){
+				$down_file .= $dv['name'].','.$dv['file'].'|';
 			}
 			self::$export_instance->data[$id]['downloadable_files'] = rtrim($down_file,"|");
 		}
 		elseif($value->meta_key == '_upsell_ids'){
 			$upselldata = unserialize($value->meta_value);
-			if(!empty($upselldata) && is_array($upselldata)){
-				$upsellids = implode(',',$upselldata);
-			}
-			else{
-				$upsellids = $upselldata;
-			}
+			$upsellids = implode(',',$upselldata);
 			self::$export_instance->data[$id]['upsell_ids'] =  $upsellids;
 		}
 		elseif($value->meta_key == '_crosssell_ids'){
 			$cross_selldata = unserialize($value->meta_value);
-			if(!empty($cross_selldata) && is_array($cross_selldata)){
-				$cross_sellids = implode(',',$cross_selldata);
-			}
-			else{
-				$cross_sellids = $cross_selldata;
-			}
+			$cross_sellids = implode(',',$cross_selldata);
 			self::$export_instance->data[$id]['crosssell_ids'] =  $cross_sellids;
 		}
 		elseif($value->meta_key == '_wc_pb_bundle_sell_ids'){

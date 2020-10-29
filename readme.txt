@@ -5,8 +5,8 @@ Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export, csv ex
 Requires at least: 5.0
 Tested up to: 5.5.1
 Requires PHP: 5.2.4
-Stable tag: 1.5.6
-Version: 1.5.6
+Stable tag: 1.5.7
+Version: 1.5.7
 Author: smackcoders
 Author URI: http://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -105,6 +105,9 @@ Yes, you can export all Custom Post listed in the drop down.
 No, there is no limitation on the records exported. 
 
 == Changelog ==
+= 1.5.7 = 
+* Added: Extended Export support for WooCommerce Product Bundle Fields.
+
 = 1.5.6 =
 * Added: Compatibility for WordPress 5.5.1
 * Added: Export support for Variation Swatcher for WooCommerce Plugin.
@@ -180,6 +183,9 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 1.5.7 =
+* Upgrade now for newly added features.
+
 = 1.5.6 =
 * Upgrade now for newly added features.
 

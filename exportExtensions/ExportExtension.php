@@ -48,7 +48,7 @@ class ExportExtension {
 
 	public  function doHooks(){
 		$plugin_pages = ['com.smackcoders.csvimporternew.menu'];
-		require_once ABSPATH . 'wp-content/plugins/wp-ultimate-exporter/wp-exp-hooks.php';
+		require_once WP_PLUGIN_DIR . '/wp-ultimate-exporter/wp-exp-hooks.php';
 		global $plugin_ajax_hooks;
 
 		$request_page = isset($_REQUEST['page']) ? $_REQUEST['page'] : '';
@@ -801,6 +801,9 @@ class ExportExtension {
 					break;
 				case 'variable-subscription':
 					$product_type = 6;
+					break;
+				case 'bundle':
+					$product_type = 7;
 					break;
 				default:
 					$product_type = 1;
