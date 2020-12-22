@@ -190,7 +190,7 @@ class PostExport extends ExportExtension{
 		$query_with_offset_limit = $get_post_ids . $offset_limit;
 		$result = $wpdb->get_col($query_with_offset_limit);
 		// Get sticky post alone on the specific post status
-		if(isset($conditions['specific_period']['is_check']) && $conditions['specific_status']['is_check'] == 'true') {
+		if(isset($conditions['specific_period']['is_check']) && isset($conditions['specific_status']['is_check']) && $conditions['specific_status']['is_check'] == 'true') {
 			if(isset($conditions['specific_status']['status']) && $conditions['specific_status']['status'] == 'Sticky') {
 				$get_sticky_posts = get_option('sticky_posts');
 				foreach($get_sticky_posts as $sticky_post_id) {
@@ -225,6 +225,7 @@ class PostExport extends ExportExtension{
 	public function getPostsMetaDataBasedOnRecordId ($id, $module, $optionalType) {
 
 		global $wpdb;
+		$typeOftypesField = NULL; $checkRep = NULL; $allacf= NULL; $alltype = NULL; $parent = NULL; $typesf= NULL;
 		if($module == 'Users'){
 			$query = $wpdb->prepare("SELECT user_id,meta_key,meta_value FROM {$wpdb->prefix}users wp JOIN {$wpdb->prefix}usermeta wpm ON wpm.user_id = wp.ID where meta_key NOT IN (%s,%s) AND ID=%d", '_edit_lock', '_edit_last', $id);
 		}else if($module == 'Categories' || $module == 'Taxonomies' || $module == 'Tags'){
@@ -324,20 +325,26 @@ class PostExport extends ExportExtension{
 			self::$export_instance->data[$id][$value->meta_key] = $attachment_file;
 		}else if($value->meta_key == '_downloadable_files'){ 
 			$downfiles = unserialize($value->meta_value); 
-			foreach($downfiles as $dk => $dv){
-				$down_file .= $dv['name'].','.$dv['file'].'|';
+			if(!empty($downfiles)){
+				foreach($downfiles as $dk => $dv){
+					$down_file .= $dv['name'].','.$dv['file'].'|';
+				}
+				self::$export_instance->data[$id]['downloadable_files'] = rtrim($down_file,"|");
 			}
-			self::$export_instance->data[$id]['downloadable_files'] = rtrim($down_file,"|");
 		}
 		elseif($value->meta_key == '_upsell_ids'){
 			$upselldata = unserialize($value->meta_value);
-			$upsellids = implode(',',$upselldata);
-			self::$export_instance->data[$id]['upsell_ids'] =  $upsellids;
+			if(!empty($upselldata)){
+				$upsellids = implode(',',$upselldata);
+				self::$export_instance->data[$id]['upsell_ids'] =  $upsellids;
+			}
 		}
 		elseif($value->meta_key == '_crosssell_ids'){
 			$cross_selldata = unserialize($value->meta_value);
-			$cross_sellids = implode(',',$cross_selldata);
-			self::$export_instance->data[$id]['crosssell_ids'] =  $cross_sellids;
+			if(!empty($cross_selldata)){
+				$cross_sellids = implode(',',$cross_selldata);
+				self::$export_instance->data[$id]['crosssell_ids'] =  $cross_sellids;
+			}
 		}
 		elseif($value->meta_key == '_wc_pb_bundle_sell_ids'){
 			$bundleselldata = unserialize($value->meta_value);
@@ -355,8 +362,10 @@ class PostExport extends ExportExtension{
 		}
 		elseif($value->meta_key == '_children'){
 			$grpdata = unserialize($value->meta_value);
-			$grpids = implode(',',$grpdata);
-			self::$export_instance->data[$id]['grouping_product'] =  $grpids;
+			if(!empty($grpdata)){
+				$grpids = implode(',',$grpdata);
+				self::$export_instance->data[$id]['grouping_product'] =  $grpids;
+			}
 		}elseif($value->meta_key == '_product_image_gallery'){
 			if(strpos($value->meta_value, ',') !== false) {
 				$file_data = explode(',',$value->meta_value);
@@ -386,7 +395,7 @@ class PostExport extends ExportExtension{
 			// }            
 
 
-			if(array_search($value->meta_key, $allacf)){         
+			if(isset($allacf) && array_search($value->meta_key, $allacf)){         
 				$repeaterOfrepeater = false;
 				$getType = $alltype[$value->meta_key];
 				if(empty($getType)){
@@ -504,7 +513,7 @@ class PostExport extends ExportExtension{
 					self::$export_instance->data[$id][ $value->meta_key ] = self::$export_instance->returnMetaValueAsCustomerInput($value->meta_value);
 				}
 			}
-			elseif (in_array($value->meta_key, $typesf)) {
+			elseif (isset($typesf) && in_array($value->meta_key, $typesf)) {
 				$typeoftype = $typeOftypesField[$value->meta_key];
 				if(is_serialized($value->meta_value)){
 					$typefileds = unserialize($value->meta_value);

@@ -64,6 +64,7 @@ class ExportExtension {
 		global $wpdb;
 		//$module = 'WooCommerce';
 		$module = sanitize_text_field($_POST['module']);
+		$_POST['optionalType'] = '';
 		$optionalType = sanitize_text_field($_POST['optionalType']);
 
 		if ($module == 'WooCommerceOrders') {
@@ -107,6 +108,7 @@ class ExportExtension {
 			wp_die();
 		}
 		else {
+			$optional_type = NULL;
 			if($module == 'CustomPosts') {
 				$optional_type = $optionalType;
 			}
@@ -167,7 +169,7 @@ class ExportExtension {
 			else{
 				$this->optionalType    = $this->getOptionalType($this->module);
 			}
-			$eventExclusions = str_replace("\\" , '' , sanitize_text_field($_POST['eventExclusions']));
+			$eventExclusions = str_replace("\\" , '' , sanitize_text_field(isset($_POST['eventExclusions']) ? $_POST['eventExclusions'] :''));
 			$eventExclusions = json_decode($eventExclusions, True);
 			$this->eventExclusions = isset( $eventExclusions ) && ! empty( $eventExclusions ) ? $eventExclusions : array();
 			$this->fileName        = isset( $_POST['fileName'] ) ? sanitize_text_field( $_POST['fileName'] ) : '';
@@ -411,7 +413,7 @@ class ExportExtension {
 						elseif($userMetaInfo->meta_key == 'locale') {
 							$this->data[ $userId ][ 'language' ] = $userMetaInfo->meta_value;
 						}
-						elseif (in_array($userMetaInfo->meta_key, $typesf)) {
+						elseif (isset($typesf) && in_array($userMetaInfo->meta_key, $typesf)) {
 							$typeoftype = $typeOftypesField[$userMetaInfo->meta_key];
 							if(is_serialized($userMetaInfo->meta_value)){
 								$typefileds = unserialize($userMetaInfo->meta_value);
@@ -465,7 +467,18 @@ class ExportExtension {
 							$this->data[ $userId ][ $userMetaInfo->meta_key ] = $userMetaInfo->meta_value;
 						}
 					}
-
+					// Prepare the buddy meta details to be export
+					if(is_plugin_active('buddypress/bp-loader.php')){
+						$query_to_fetch_buddy_meta = $wpdb->prepare("SELECT user_id,field_id,value,name FROM {$wpdb->prefix}bp_xprofile_data bxd inner join {$wpdb->prefix}users wp  on bxd.user_id = wp.ID inner join {$wpdb->prefix}bp_xprofile_fields bxf on bxf.id = bxd.field_id where user_id=%d",$userId);
+						$buddy = $wpdb->get_results($query_to_fetch_buddy_meta);
+						if(!empty($buddy)) {
+						foreach($buddy as $buddyInfo) {
+							foreach($buddyInfo as $field_id => $value) {
+								$this->data[$userId][$buddyInfo->name] = $buddyInfo->value;
+								}
+							}
+						}	
+					}
 					ExportExtension::$post_export->getPostsMetaDataBasedOnRecordId($userId, $this->module, $this->optionalType);
 				}
 			}
@@ -496,7 +509,7 @@ class ExportExtension {
 		self::generateHeaders($this->module, $this->optionalType);
 		$get_comments = "select * from {$wpdb->prefix}comments";
 		// Check status
-		if($this->conditions['specific_status']['is_check'] == 'true') {
+		if(isset($this->conditions['specific_status']['is_check']) && $this->conditions['specific_status']['is_check'] == 'true') {
 			if($this->conditions['specific_status']['status'] == 'Pending')
 				$get_comments .= " where comment_approved = '0'";
 			elseif($this->conditions['specific_status']['status'] == 'Approved')
@@ -537,7 +550,7 @@ class ExportExtension {
 				}
 				foreach($commentInfo as $commentKey => $commentVal) {
 					$this->data[$commentInfo->comment_ID][$commentKey] = $commentVal;
-					$this->data[$commentInfo->comment_ID]['user_id'] = $users_id;
+					$this->data[$commentInfo->comment_ID]['user_id'] = isset($users_id) ? $users_id :'';
 				}
 			}
 		}
@@ -868,6 +881,7 @@ class ExportExtension {
 								$termName = $taxanomy_name;
 							}
 							if(in_array($termName, $this->headers)) {
+								$this->data[$id][$termName] = NULL;
 								if($termName != 'post_tag') {
 
 									$taxonomyData = $wpdb->get_col($wpdb->prepare("select name from {$wpdb->prefix}terms where term_id = %d",$taxonomy));
@@ -1184,6 +1198,7 @@ class ExportExtension {
 						}
 						else{
 							$key = $hKey;
+							$rowValue['post_type'] = '';
 							// Replace the third party plugin name from the fieldname
 							$key = $this->replace_prefix_aioseop_from_fieldname($key);
 							$key = $this->replace_prefix_yoast_wpseo_from_fieldname($key);
@@ -1207,6 +1222,7 @@ class ExportExtension {
 									$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue['_'.$key], $hKey);
 								}
 								else{
+									$rowValue[$key] = isset($rowValue[$key]) ? $rowValue[$key] :'';
 									$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue[$key], $hKey);
 								}
 							}
@@ -1217,7 +1233,7 @@ class ExportExtension {
 								$wpsc_query = $wpdb->prepare("select ID from {$wpdb->prefix}users where user_login =%s", $rowValue['user_login']);
 								$wpsc_meta = $wpdb->get_results($wpsc_query,ARRAY_A);
 							}
-							if($rowValue['_bbp_forum_type'] =='forum'||$rowValue['_bbp_forum_type']=='category' ){
+							if(isset($rowValue['_bbp_forum_type']) && ($rowValue['_bbp_forum_type'] =='forum'||$rowValue['_bbp_forum_type']=='category' )){
 								if($key =='Visibility'){
 									$rowValue[$key]=$rowValue['post_status'];
 								}
@@ -1331,7 +1347,7 @@ class ExportExtension {
 					$delimiter = preg_quote($this->delimiter, '/');
 					$enclosure = preg_quote($this->enclosure, '/');
 					if($value[0]=='=') $value="'".$value; # Fix for the Comma separated vulnerabilities.
-					if ( preg_match("/".$delimiter."|".$enclosure."|\n|\r/i", $value) || ($value{0} == ' ' || substr($value, -1) == ' ') ) {
+					if ( preg_match("/".$delimiter."|".$enclosure."|\n|\r/i", $value) || ($value[0] == ' ' || substr($value, -1) == ' ') ) {
 						$value = str_replace($this->enclosure, $this->enclosure.$this->enclosure, $value);
 						$value = $this->enclosure.$value.$this->enclosure;
 					}

@@ -103,6 +103,11 @@ No, there is no limitation on the records exported.
 
 ## Changelog
 
+### 1.5.8
+
+- Added: WordPress 5.6 compatibility
+- Added: PHP 8 compatibility
+
 ### 1.5.7
 
 - Added: Extended Export support for WooCommerce Product Bundle Fields.
@@ -203,6 +208,10 @@ No, there is no limitation on the records exported.
 - Initial release version. Tested and found to work well without any issues.
 
 ## Upgrade Notice
+
+### 1.5.8
+
+- Upgrade now for newly added features.
 
 ### 1.5.7
 

@@ -346,141 +346,142 @@ class WooCommerceExport extends ExportExtension{
 
 			}
 		}
-		$bundle_query = $wpdb->prepare("SELECT product_id FROM {$wpdb->prefix}woocommerce_bundled_items where bundle_id = %d", $id);
-		$bundle_results = $wpdb->get_results($bundle_query);
+		if(is_plugin_active('woocommerce-product-bundles/woocommerce-product-bundles.php')){
+			$bundle_query = $wpdb->prepare("SELECT product_id FROM {$wpdb->prefix}woocommerce_bundled_items where bundle_id = %d", $id);
+			$bundle_results = $wpdb->get_results($bundle_query);
+			
+			if(!empty($bundle_results)){
+				foreach($bundle_results as $bundle_value){
+					$bundle_item[] = $bundle_value->product_id;
+				}
 		
-		if(!empty($bundle_results)){
-			foreach($bundle_results as $bundle_value){
-				$bundle_item[] = $bundle_value->product_id;
+				$bundle_items = implode('|', $bundle_item);
+				WooCommerceExport::$export_instance->data[$id]['product_bundle_items'] = $bundle_items; 
 			}
-	
-			$bundle_items = implode('|', $bundle_item);
-			WooCommerceExport::$export_instance->data[$id]['product_bundle_items'] = $bundle_items; 
-		}
 
-		$bundle_meta = $wpdb->prepare("SELECT bundled_item_id FROM {$wpdb->prefix}woocommerce_bundled_items where bundle_id = %d", $id);
-		$bundle_meta_result = $wpdb->get_results($bundle_meta);
-		
-		if(!empty($bundle_meta_result)){
-			foreach($bundle_meta_result as $bundle_meta_value){
-				$bundle_fields = $bundle_meta_value->bundled_item_id;
+			$bundle_meta = $wpdb->prepare("SELECT bundled_item_id FROM {$wpdb->prefix}woocommerce_bundled_items where bundle_id = %d", $id);
+			$bundle_meta_result = $wpdb->get_results($bundle_meta);
+			
+			if(!empty($bundle_meta_result)){
+				foreach($bundle_meta_result as $bundle_meta_value){
+					$bundle_fields = $bundle_meta_value->bundled_item_id;
 
-				$bundle_field = $wpdb->prepare("SELECT meta_key,meta_value FROM {$wpdb->prefix}woocommerce_bundled_itemmeta where bundled_item_id = %d", $bundle_fields);
-				$bundle_field_result = $wpdb->get_results($bundle_field);
-				if(!empty($bundle_field_result)){
-					foreach($bundle_field_result as $bundle_field_value){
-						if($bundle_field_value->meta_key == 'optional'){
-							$optional = $bundle_field_value->meta_value;
-							if($optional == 'yes'){
-								$optional_value[] = 'Yes';
-							}elseif($optional == 'no'){
-								$optional_value[] = 'No';
+					$bundle_field = $wpdb->prepare("SELECT meta_key,meta_value FROM {$wpdb->prefix}woocommerce_bundled_itemmeta where bundled_item_id = %d", $bundle_fields);
+					$bundle_field_result = $wpdb->get_results($bundle_field);
+					if(!empty($bundle_field_result)){
+						foreach($bundle_field_result as $bundle_field_value){
+							if($bundle_field_value->meta_key == 'optional'){
+								$optional = $bundle_field_value->meta_value;
+								if($optional == 'yes'){
+									$optional_value[] = 'Yes';
+								}elseif($optional == 'no'){
+									$optional_value[] = 'No';
+								}
 							}
-						}
-						if($bundle_field_value->meta_key == 'quantity_min'){
-							$q_min[] = $bundle_field_value->meta_value;
-						}
-						if($bundle_field_value->meta_key == 'quantity_max'){
-							$q_max[] = $bundle_field_value->meta_value;
-						}
-						if($bundle_field_value->meta_key == 'priced_individually'){
-							$priced_individually = $bundle_field_value->meta_value;
-							if($priced_individually == 'yes'){
-								$price_value[] = 'Yes';
-							}elseif($priced_individually == 'no'){
-								$price_value[] = 'No';
+							if($bundle_field_value->meta_key == 'quantity_min'){
+								$q_min[] = $bundle_field_value->meta_value;
 							}
-						}
-						if($bundle_field_value->meta_key == 'discount'){
-							$discount_value[] = $bundle_field_value->meta_value;
-						}
-						if($bundle_field_value->meta_key == 'single_product_visibility'){
-							$single_product_visibility = $bundle_field_value->meta_value;
-							if($single_product_visibility == 'visible'){
-								$product_value[] = 'Yes';
-							}elseif($single_product_visibility == 'hidden'){
-								$product_value[] = 'No';
+							if($bundle_field_value->meta_key == 'quantity_max'){
+								$q_max[] = $bundle_field_value->meta_value;
 							}
-						}
-						if($bundle_field_value->meta_key == 'cart_visibility'){
-							$cart_visibility = $bundle_field_value->meta_value;
-							if($cart_visibility == 'visible'){
-								$cart[] = 'Yes';
-							}elseif($cart_visibility == 'hidden'){
-								$cart[] = 'No';
+							if($bundle_field_value->meta_key == 'priced_individually'){
+								$priced_individually = $bundle_field_value->meta_value;
+								if($priced_individually == 'yes'){
+									$price_value[] = 'Yes';
+								}elseif($priced_individually == 'no'){
+									$price_value[] = 'No';
+								}
 							}
-						}
-						if($bundle_field_value->meta_key == 'order_visibility'){
-							$order_visibility = $bundle_field_value->meta_value;
-							if($order_visibility == 'visible'){
-								$order[] = 'Yes';
-							}elseif($order_visibility == 'hidden'){
-								$order[] = 'No';
+							if($bundle_field_value->meta_key == 'discount'){
+								$discount_value[] = $bundle_field_value->meta_value;
 							}
-						}
-						if($bundle_field_value->meta_key == 'hide_thumbnail'){
-							$hide_thumbnail = $bundle_field_value->meta_value;
-							if($hide_thumbnail == 'yes'){
-								$thumb[] = 'Yes';
-							}elseif($hide_thumbnail == 'no'){
-								$thumb[] = 'No';
+							if($bundle_field_value->meta_key == 'single_product_visibility'){
+								$single_product_visibility = $bundle_field_value->meta_value;
+								if($single_product_visibility == 'visible'){
+									$product_value[] = 'Yes';
+								}elseif($single_product_visibility == 'hidden'){
+									$product_value[] = 'No';
+								}
 							}
-						}
-						if($bundle_field_value->meta_key == 'override_title'){
-							$override_title = $bundle_field_value->meta_value;
-							if($override_title == 'yes'){
-								$override[] = 'Yes';
-							}elseif($override_title == 'no'){
-								$override[] = 'No';
+							if($bundle_field_value->meta_key == 'cart_visibility'){
+								$cart_visibility = $bundle_field_value->meta_value;
+								if($cart_visibility == 'visible'){
+									$cart[] = 'Yes';
+								}elseif($cart_visibility == 'hidden'){
+									$cart[] = 'No';
+								}
 							}
-						}
-						if($bundle_field_value->meta_key == 'override_description'){
-							$override_description = $bundle_field_value->meta_value;
-							if($override_description == 'yes'){
-								$description[] = 'Yes';
-							}elseif($override_description == 'no'){
-								$description[] = 'No';
+							if($bundle_field_value->meta_key == 'order_visibility'){
+								$order_visibility = $bundle_field_value->meta_value;
+								if($order_visibility == 'visible'){
+									$order[] = 'Yes';
+								}elseif($order_visibility == 'hidden'){
+									$order[] = 'No';
+								}
 							}
-						}
-						if($bundle_field_value->meta_key == 'title'){
-							$override_title_value[] = $bundle_field_value->meta_value;
-						}
-						if($bundle_field_value->meta_key == 'description'){
-							$override_description_value[] = $bundle_field_value->meta_value;
+							if($bundle_field_value->meta_key == 'hide_thumbnail'){
+								$hide_thumbnail = $bundle_field_value->meta_value;
+								if($hide_thumbnail == 'yes'){
+									$thumb[] = 'Yes';
+								}elseif($hide_thumbnail == 'no'){
+									$thumb[] = 'No';
+								}
+							}
+							if($bundle_field_value->meta_key == 'override_title'){
+								$override_title = $bundle_field_value->meta_value;
+								if($override_title == 'yes'){
+									$override[] = 'Yes';
+								}elseif($override_title == 'no'){
+									$override[] = 'No';
+								}
+							}
+							if($bundle_field_value->meta_key == 'override_description'){
+								$override_description = $bundle_field_value->meta_value;
+								if($override_description == 'yes'){
+									$description[] = 'Yes';
+								}elseif($override_description == 'no'){
+									$description[] = 'No';
+								}
+							}
+							if($bundle_field_value->meta_key == 'title'){
+								$override_title_value[] = $bundle_field_value->meta_value;
+							}
+							if($bundle_field_value->meta_key == 'description'){
+								$override_description_value[] = $bundle_field_value->meta_value;
+							}
 						}
 					}
 				}
+
+				$optionals = implode('|', $optional_value);
+				WooCommerceExport::$export_instance->data[$id]['optional'] = $optionals;
+				$q_minimum = implode('|', $q_min);
+				WooCommerceExport::$export_instance->data[$id]['quantity_min'] = $q_minimum;
+				$q_maximum = implode('|', $q_max);
+				WooCommerceExport::$export_instance->data[$id]['quantity_max'] = $q_maximum;
+				$price_values = implode('|', $price_value);
+				WooCommerceExport::$export_instance->data[$id]['priced_individually'] = $price_values;
+				$discount_values = implode('|', $discount_value);
+				WooCommerceExport::$export_instance->data[$id]['discount'] = $discount_values;
+				$product_values = implode('|', $product_value);
+				WooCommerceExport::$export_instance->data[$id]['product_details'] = $product_values;
+				$cart_values = implode('|', $cart);
+				WooCommerceExport::$export_instance->data[$id]['cart_checkout'] = $cart_values;
+				$order_values = implode('|', $order);
+				WooCommerceExport::$export_instance->data[$id]['order_details'] = $order_values;
+				$thumbs = implode('|', $thumb);
+				WooCommerceExport::$export_instance->data[$id]['hide_thumbnail'] = $thumbs;
+				$overrides = implode('|', $override);
+				WooCommerceExport::$export_instance->data[$id]['override_title'] = $overrides;
+				$descriptions = implode('|', $description);
+				WooCommerceExport::$export_instance->data[$id]['override_description'] = $descriptions;
+				$override_titles = implode('|', $override_title_value);
+				WooCommerceExport::$export_instance->data[$id]['override_title_value'] = $override_titles;
+				$override_descriptions = implode('|', $override_description_value);
+				WooCommerceExport::$export_instance->data[$id]['override_description_value'] = $override_descriptions;
+				
 			}
-
-			$optionals = implode('|', $optional_value);
-			WooCommerceExport::$export_instance->data[$id]['optional'] = $optionals;
-			$q_minimum = implode('|', $q_min);
-			WooCommerceExport::$export_instance->data[$id]['quantity_min'] = $q_minimum;
-			$q_maximum = implode('|', $q_max);
-			WooCommerceExport::$export_instance->data[$id]['quantity_max'] = $q_maximum;
-			$price_values = implode('|', $price_value);
-			WooCommerceExport::$export_instance->data[$id]['priced_individually'] = $price_values;
-			$discount_values = implode('|', $discount_value);
-			WooCommerceExport::$export_instance->data[$id]['discount'] = $discount_values;
-			$product_values = implode('|', $product_value);
-			WooCommerceExport::$export_instance->data[$id]['product_details'] = $product_values;
-			$cart_values = implode('|', $cart);
-			WooCommerceExport::$export_instance->data[$id]['cart_checkout'] = $cart_values;
-			$order_values = implode('|', $order);
-			WooCommerceExport::$export_instance->data[$id]['order_details'] = $order_values;
-			$thumbs = implode('|', $thumb);
-			WooCommerceExport::$export_instance->data[$id]['hide_thumbnail'] = $thumbs;
-			$overrides = implode('|', $override);
-			WooCommerceExport::$export_instance->data[$id]['override_title'] = $overrides;
-			$descriptions = implode('|', $description);
-			WooCommerceExport::$export_instance->data[$id]['override_description'] = $descriptions;
-			$override_titles = implode('|', $override_title_value);
-			WooCommerceExport::$export_instance->data[$id]['override_title_value'] = $override_titles;
-			$override_descriptions = implode('|', $override_description_value);
-			WooCommerceExport::$export_instance->data[$id]['override_description_value'] = $override_descriptions;
-			
 		}
-
 		WooCommerceExport::$export_instance->data[$id]['product_attribute_name'] = substr($attname, 0, -1);
 		WooCommerceExport::$export_instance->data[$id]['product_attribute_type'] = substr($atttype, 0, -1);
 		WooCommerceExport::$export_instance->data[$id]['product_attribute_value'] = substr($attvalue, 0, -1);
@@ -488,20 +489,21 @@ class WooCommerceExport extends ExportExtension{
 		WooCommerceExport::$export_instance->data[$id]['product_attribute_variation'] = substr($attvar, 0, -1);
 		WooCommerceExport::$export_instance->data[$id]['product_attribute_position'] = substr($attpos, 0, -1);
 		WooCommerceExport::$export_instance->data[$id]['product_attribute_taxonomy'] = substr($atttaxo, 0, -1);
-
-		$cus = explode('|', substr($attlabel, 0, -1));
-		$cusAttr = "";
-		foreach ($cus as $cus1) {
-			$name = 'attribute_'.$cus1;
-			$custname = substr($cus1 , 3);
-			$cust_name = $wpdb->get_var("SELECT attribute_label FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = '$custname' ");
-			//$cusAttr .= $cust_name.'|'.WooCommerceExport::$export_instance->data[$id][$name].','; 
-
-			$slug = WooCommerceExport::$export_instance->data[$id][$name];
-			$cust_val = $wpdb->get_var("SELECT name FROM {$wpdb->prefix}terms WHERE slug = '$slug' ");
-			$cusAttr .= $cust_name.'|'.$cust_val.','; 
+		if(!empty($attlabel)){
+			$cus = explode('|', substr($attlabel, 0, -1));		
+			$cusAttr = "";
+				if(!empty($cus)){
+					foreach ($cus as $cus1) {
+						$name = 'attribute_'.$cus1;
+						$custname = substr($cus1 , 3);
+						$cust_name = $wpdb->get_var("SELECT attribute_label FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = '$custname' ");
+						$slug = WooCommerceExport::$export_instance->data[$id][$name];
+						$cust_val = $wpdb->get_var("SELECT name FROM {$wpdb->prefix}terms WHERE slug = '$slug' ");
+						$cusAttr .= $cust_name.'|'.$cust_val.','; 
+					}
+				}
+				WooCommerceExport::$export_instance->data[$id]['custom_attributes'] = substr($cusAttr, 0, -1);
 		}
-		WooCommerceExport::$export_instance->data[$id]['custom_attributes'] = substr($cusAttr, 0, -1);
 		$query = $wpdb->prepare("SELECT post_id,meta_key,meta_value FROM {$wpdb->prefix}postmeta where post_id = %d", $id);
 		$result = $wpdb->get_results($query);
 		if(!empty($result)){
@@ -515,8 +517,10 @@ class WooCommerceExport extends ExportExtension{
 				if($value->meta_key == '_downloadable_files'){
 					$downfiles = unserialize($value->meta_value);
 					$down_file = '';
-					foreach($downfiles as $dk => $dv){
-						$down_file .= $dv['name'].','.$dv['file'].'|';
+					if(!empty($downfiles)){
+						foreach($downfiles as $dk => $dv){
+							$down_file .= $dv['name'].','.$dv['file'].'|';
+						}
 					}
 					WooCommerceExport::$export_instance->data[$id]['downloadable_files'] = rtrim($down_file,"|");
 				}
