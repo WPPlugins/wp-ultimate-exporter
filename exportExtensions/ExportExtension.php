@@ -62,10 +62,9 @@ class ExportExtension {
 
 	public function totalRecords(){
 		global $wpdb;
-		//$module = 'WooCommerce';
 		$module = sanitize_text_field($_POST['module']);
-		$_POST['optionalType'] = '';
-		$optionalType = sanitize_text_field($_POST['optionalType']);
+		$optionalType = isset($_POST['optionalType'])?sanitize_text_field($_POST['optionalType']):'';
+
 
 		if ($module == 'WooCommerceOrders') {
 			$module = 'shop_order';
