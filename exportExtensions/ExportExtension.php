@@ -62,10 +62,11 @@ class ExportExtension {
 
 	public function totalRecords(){
 		global $wpdb;
+		//$module = 'WooCommerce';
 		$module = sanitize_text_field($_POST['module']);
+		//$_POST['optionalType'] = '';
+	//	$optionalType = sanitize_text_field($_POST['optionalType']);
 		$optionalType = isset($_POST['optionalType'])?sanitize_text_field($_POST['optionalType']):'';
-
-
 		if ($module == 'WooCommerceOrders') {
 			$module = 'shop_order';
 		}
@@ -775,18 +776,20 @@ class ExportExtension {
 				if($taxonomy == 'product_cat' || $taxonomy == 'product_category'){
 					$get_categories = get_the_terms( $id, $taxonomy );
 					if($get_categories){
-						foreach($get_categories as $category){
-							$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy) . ',';
-						}
+						$postCategory = $this->hierarchy_based_term_name($get_categories, $taxonomy) ;
+						// foreach($get_categories as $category){
+						// 	$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy) . ',';
+						// }
 					}
 					$postCategory = substr($postCategory, 0 , -1);
 					$this->data[$id]['product_category'] = $postCategory;
 				}else{
 					$get_categories = get_the_terms( $id, $taxonomy );
 					if($get_categories){
-						foreach($get_categories as $category){
-							$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy) . ',';
-						}
+						$postCategory = $this->hierarchy_based_term_name($get_categories, $taxonomy) ;
+						// foreach($get_categories as $category){
+						// 	$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy) . ',';
+						// }
 					}
 					$postCategory = substr($postCategory, 0 , -1);
 					$this->data[$id][$taxonomy] = $postCategory;
@@ -848,18 +851,20 @@ class ExportExtension {
 				if($taxonomy == 'wpsc_product_category'){
 					$get_categories = wp_get_post_terms( $id, $taxonomy );
 					if($get_categories){
-						foreach($get_categories as $category){
-							$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy).',';
-						}
+						$postCategory = $this->hierarchy_based_term_name($get_categories, $taxonomy);
+						// foreach($get_categories as $category){
+						// 	$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy).',';
+						// }
 					}
 					$postCategory = substr($postCategory, 0 , -1);
 					$this->data[$id]['product_category'] = $postCategory;
 				}else{
 					$get_categories = wp_get_post_terms( $id, $taxonomy );
 					if($get_categories){
-						foreach($get_categories as $category){
-							$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy).',';
-						}
+						$postCategory = $this->hierarchy_based_term_name($get_categories, $taxonomy);
+						// foreach($get_categories as $category){
+						// 	$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy).',';
+						// }
 					}
 					$postCategory = substr($postCategory, 0 , -1);
 					$this->data[$id]['product_category'] = $postCategory;
@@ -869,6 +874,9 @@ class ExportExtension {
 			global $wpdb;
 			$postTags = $postCategory = '';
 			$taxonomyId = $wpdb->get_col($wpdb->prepare("select term_taxonomy_id from {$wpdb->prefix}term_relationships where object_id = %d", $id));
+			foreach($taxonomyId as $taxonomy) {
+				$taxo[] = get_term($taxonomy);
+			}
 			if(!empty($taxonomyId)) {
 				foreach($taxonomyId as $taxonomy) {
 					$taxonomyType = $wpdb->get_col($wpdb->prepare("select taxonomy from {$wpdb->prefix}term_taxonomy where term_taxonomy_id = %d", $taxonomy));
@@ -896,8 +904,9 @@ class ExportExtension {
 											$this->data[$id][$termName] = $taxonomyData[0];
 										}else {
 											$taxonomyID = $wpdb->get_col($wpdb->prepare("select term_id from {$wpdb->prefix}terms where name = %s",$taxonomyData[0]));
-
-											$this->data[$id][$termName] = $get_exist_data . ',' . $this->hierarchy_based_term_name(get_term($taxonomy), $taxanomy_name);
+											$postterm = substr($this->hierarchy_based_term_name($taxo, $taxanomy_name), 0 , -1);
+											$this->data[$id][$termName] = $postterm;
+											//$this->data[$id][$termName] = $get_exist_data . ',' . $this->hierarchy_based_term_name(get_term($taxonomy), $taxanomy_name);
 											//$this->data[$id][$taxanomy_name] = $get_exist_data . '|' . $this->hierarchy_based_term_name(get_term($taxonomy), $taxanomy_name);
 										}
 
@@ -1220,6 +1229,43 @@ class ExportExtension {
 								else if(isset($rowValue['_'.$key])){ // Is wp custom fields
 									$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue['_'.$key], $hKey);
 								}
+								else if($aioseo_field_value= $this->getaioseoFieldValue($rowValue['ID'])){
+									$rowValue['og_title'] = $aioseo_field_value[0]->og_title;
+									$rowValue['og_description']= $aioseo_field_value[0]->og_description;
+									$rowValue['custom_link'] = $aioseo_field_value[0]->canonical_url;
+									$rowValue['og_image_type'] = $aioseo_field_value[0]->og_image_type;
+									$rowValue['og_image_custom_fields'] = $aioseo_field_value[0]->og_image_custom_fields;
+									$rowValue['og_video'] = $aioseo_field_value[0]->og_video;
+									$rowValue['og_object_type'] = $aioseo_field_value[0]->og_object_type;
+									$value=$aioseo_field_value[0]->og_article_tags;
+									$article_tags = json_decode($value);
+									$og_article_tags=$article_tags[0]->value;
+									$rowValue['og_article_tags'] = $og_article_tags;
+									$rowValue['og_article_section'] = $aioseo_field_value[0]->og_article_section;
+									$rowValue['twitter_use_og'] = $aioseo_field_value[0]->twitter_use_og;
+									$rowValue['twitter_card'] = $aioseo_field_value[0]->twitter_card;
+									$rowValue['twitter_image_type'] = $aioseo_field_value[0]->twitter_image_type;
+									$rowValue['twitter_image_custom_fields'] = $aioseo_field_value[0]->twitter_image_custom_fields;
+									$rowValue['twitter_title'] = $aioseo_field_value[0]->twitter_title;
+									$rowValue['twitter_description'] = $aioseo_field_value[0]->twitter_description;
+									$rowValue['robots_default'] = $aioseo_field_value[0]->robots_default;
+									// $rowValue['robots_noindex'] = $aioseo_field_value[0]->robots_noindex;
+									$rowValue['robots_noarchive'] = $aioseo_field_value[0]->robots_noarchive;
+									$rowValue['robots_nosnippet'] = $aioseo_field_value[0]->robots_nosnippet;
+									// $rowValue['robots_nofollow'] = $aioseo_field_value[0]->robots_nofollow;
+									$rowValue['robots_noimageindex'] = $aioseo_field_value[0]->robots_noimageindex;
+									$rowValue['noodp'] = $aioseo_field_value[0]->robots_noodp;
+									$rowValue['robots_notranslate'] = $aioseo_field_value[0]->robots_notranslate;
+									$rowValue['robots_max_snippet'] = $aioseo_field_value[0]->robots_max_snippet;
+									$rowValue['robots_max_videopreview'] = $aioseo_field_value[0]->robots_max_videopreview;
+									$rowValue['robots_max_imagepreview'] = $aioseo_field_value[0]->robots_max_imagepreview;
+									$rowValue['aioseo_title'] = $aioseo_field_value[0]->title;
+									$rowValue['aioseo_description'] = $aioseo_field_value[0]->description;
+									$key=$aioseo_field_value[0]->keyphrases;
+									
+									$key1=json_decode($key);
+									$rowValue['keyphrases'] = $key1->focus->keyphrase;									
+								}
 								else{
 									$rowValue[$key] = isset($rowValue[$key]) ? $rowValue[$key] :'';
 									$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue[$key], $hKey);
@@ -1378,6 +1424,12 @@ class ExportExtension {
 
 				return $fieldname;
 			}
+			public function getaioseoFieldValue($post_id){
+				global $wpdb;
+				$aioseo_slug =$wpdb->get_results("SELECT * FROM {$wpdb->prefix}aioseo_posts WHERE post_id='$post_id' ");
+				return $aioseo_slug;
+
+			}
 
 			public function replace_prefix_pods_from_fieldname($fieldname){
 				if(preg_match('/_pods_/', $fieldname)){
@@ -1513,7 +1565,9 @@ class ExportExtension {
 					foreach($this->headers as $header){
 
 						if($header == 'name'){
-							$single_category[$header] = $this->hierarchy_based_term_name(get_term($category_id), 'category');
+							$cato[] = get_term($category_id);
+							$single_category[$header] = $this->hierarchy_based_term_cat_name($cato, 'category');
+							//$single_category[$header] = $this->hierarchy_based_term_name(get_term($category_id), 'category');
 							continue;
 						}
 
@@ -1577,29 +1631,108 @@ class ExportExtension {
 
 			public function hierarchy_based_term_name($term, $taxanomy_type){
 
-				$temp_hierarchy_terms = [];
-				if(!empty($term->parent)){
-					$temp_hierarchy_terms[] = $term->name;
-					$hierarchy_terms = $this->call_back_to_get_parent($term->parent, $taxanomy_type, $temp_hierarchy_terms);
-					return $this->split_terms_by_arrow($hierarchy_terms);
-
-				}else{
-					return $term->name;
+				$tempo = array();
+				$termo = '';
+				$i=0;
+				foreach($term as $termkey => $terms){
+					$tempo[] = $terms->name;
+					$temp_hierarchy_terms = [];
+					
+					if(!empty($terms->parent)){
+						$temp1 = $terms->name;
+						//$termo = '';
+						$i++;
+						
+						$termexp = explode(',',$termo);
+						
+						
+						$termo = implode(',',$termexp);
+						//$termo = implode(',',$termunset);
+						
+						$temp_hierarchy_terms[] = $terms->name;
+						$hierarchy_terms = $this->call_back_to_get_parent($terms->parent, $taxanomy_type, $tempo, $temp_hierarchy_terms);
+						$termo .= $this->split_terms_by_arrow($hierarchy_terms).',';
+						
+	
+					}else{
+						
+					    //if($terms->parent == 0){
+						if(in_array($terms->name,$tempo)){
+						
+								$termo .= $terms->name.',';
+						
+						}
+					}
 				}
+				return $termo;
+
+				// $temp_hierarchy_terms = [];
+				// if(!empty($term->parent)){
+				// 	$temp_hierarchy_terms[] = $term->name;
+				// 	$hierarchy_terms = $this->call_back_to_get_parent($term->parent, $taxanomy_type, $temp_hierarchy_terms);
+				// 	return $this->split_terms_by_arrow($hierarchy_terms);
+
+				// }else{
+				// 	return $term->name;
+				// }
 			}
 
-			public function call_back_to_get_parent($term_id, $taxanomy_type, $temp_hierarchy_terms = []){
+			public function hierarchy_based_term_cat_name($term, $taxanomy_type){
+				$tempo = array();
+				$termo = '';
+				foreach($term as $terms){
+					$tempo[] = $terms->name;
+					$temp_hierarchy_terms = [];
+					if(!empty($terms->parent)){
+						$temp_hierarchy_terms[] = $terms->name;
+						$hierarchy_terms = $this->call_back_to_get_parent($terms->parent, $taxanomy_type, $tempo, $temp_hierarchy_terms);
+						 
+						 $termo = $this->split_terms_by_arrow($hierarchy_terms);
 
+					}else{
+						$termo = $terms->name;
+						
+					}
+				}
+				return $termo;
+			}
+			public function call_back_to_get_parent($term_id, $taxanomy_type,$tempo, $temp_hierarchy_terms = []){
 				$term = get_term($term_id, $taxanomy_type);
 				if(!empty($term->parent)){
-					$temp_hierarchy_terms[] = $term->name;
-					$temp_hierarchy_terms = $this->call_back_to_get_parent($term->parent, $taxanomy_type, $temp_hierarchy_terms);
+					if(in_array($term->name,$tempo)){
+						
+						$temp_hierarchy_terms[] = $term->name;
+					
+						$temp_hierarchy_terms = $this->call_back_to_get_parent($term->parent, $taxanomy_type,$tempo, $temp_hierarchy_terms);
+					}
+					else{
+						$temp_hierarchy_terms[] = '';
+				
+						$temp_hierarchy_terms = $this->call_back_to_get_parent($term->parent, $taxanomy_type,$tempo, $temp_hierarchy_terms);
+					}
+					
 				}else{
-					$temp_hierarchy_terms[] = $term->name;
+					if(in_array($term->name,$tempo)){
+						$temp_hierarchy_terms[] = $term->name;
+					}
+					else{
+						$temp_hierarchy_terms[] = '';
+					}
 				}
-
 				return $temp_hierarchy_terms;
 			}
+			// public function call_back_to_get_parent($term_id, $taxanomy_type, $temp_hierarchy_terms = []){
+
+			// 	$term = get_term($term_id, $taxanomy_type);
+			// 	if(!empty($term->parent)){
+			// 		$temp_hierarchy_terms[] = $term->name;
+			// 		$temp_hierarchy_terms = $this->call_back_to_get_parent($term->parent, $taxanomy_type, $temp_hierarchy_terms);
+			// 	}else{
+			// 		$temp_hierarchy_terms[] = $term->name;
+			// 	}
+
+			// 	return $temp_hierarchy_terms;
+			// }
 
 			public function split_terms_by_arrow($hierarchy_terms){
 

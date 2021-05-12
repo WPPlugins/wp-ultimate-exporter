@@ -291,6 +291,36 @@ class PostExport extends ExportExtension{
 
 			foreach($result as $key => $value) {
 				$this->getCustomFieldValue($id, $value, $checkRep, $allacf, $typeOftypesField, $alltype, $parent, $typesf, $group_unset , $optionalType , self::$export_instance->allpodsfields);
+					
+				if($value->meta_key == 'rank_math_schema_BlogPosting'){
+					$rank_value=$value->meta_value;	
+					$rank_math=unserialize($rank_value)	;
+					$headline=$rank_math['headline'];
+					$schema_description=$rank_math['description'];
+					$article_type=$rank_math['@type'];
+					$re_id =  $wpdb->get_results("SELECT redirection_id FROM {$wpdb->prefix}rank_math_redirections_cache where object_id='$id'");	
+					$redirect_id=$re_id[0];
+					$redirection_id=$redirect_id->redirection_id;
+					$result =  $wpdb->get_results("SELECT url_to,header_code FROM {$wpdb->prefix}rank_math_redirections where id='$redirection_id'");	
+					$rank_math_redirections=$result[0];
+					$url_to=$rank_math_redirections->url_to;
+					$header_code=$rank_math_redirections->header_code;
+										
+					self::$export_instance->data[$id]['headline'] = $headline;
+					self::$export_instance->data[$id]['schema_description'] = $schema_description;
+					self::$export_instance->data[$id]['article_type'] = $article_type;
+					self::$export_instance->data[$id]['destination_url'] = $url_to;
+					self::$export_instance->data[$id]['redirection_type'] = $header_code;
+				}
+				if($value->meta_key == 'rank_math_advanced_robots'){
+					$rank_robots_value=$value->meta_value;
+					$rank_robots=unserialize($rank_robots_value);
+					$max_snippet=$rank_robots['max-snippet'];
+					$max_video_preview=$rank_robots['max-video-preview'];
+					$max_image_preview=$rank_robots['max-image-preview'];
+					$rank_math_advanced_robots=$max_snippet.','.$max_video_preview.','.$max_image_preview;
+					self::$export_instance->data[$id]['rank_math_advanced_robots'] = $rank_math_advanced_robots;
+				}
 			}
 		}
 
@@ -650,7 +680,7 @@ class PostExport extends ExportExtension{
 	 * @param $optionalType
 	 * @return array
 	 */
-	public function FetchCategories($mode = null,$module,$optionalType) {
+	public function FetchCategories($module,$optionalType,$mode = null) {
 		$headers = self::$export_instance->generateHeaders($module, $optionalType);
 		$get_all_terms = get_categories('hide_empty=0');
 		self::$export_instance->totalRowCount = count($get_all_terms);
@@ -729,7 +759,7 @@ class PostExport extends ExportExtension{
 	 * @param $optionalType
 	 * @return array
 	 */
-	public function FetchTags($mode = null,$module,$optionalType) {
+	public function FetchTags($module,$optionalType,$mode = null) {
 		self::$export_instance->generateHeaders($module, $optionalType);
 		$get_all_terms = get_tags('hide_empty=0');
 		self::$export_instance->totalRowCount = count($get_all_terms);
