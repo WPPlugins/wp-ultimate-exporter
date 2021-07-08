@@ -169,11 +169,11 @@ class ExportExtension {
 			else{
 				$this->optionalType    = $this->getOptionalType($this->module);
 			}
-			$eventExclusions = str_replace("\\" , '' , sanitize_text_field(isset($_POST['eventExclusions']) ? $_POST['eventExclusions'] :''));
+			$eventExclusions = str_replace("\\" , '' , sanitize_text_field(isset($_POST['eventExclusions']) ? sanitize_text_field($_POST['eventExclusions']) :''));
 			$eventExclusions = json_decode($eventExclusions, True);
 			$this->eventExclusions = isset( $eventExclusions ) && ! empty( $eventExclusions ) ? $eventExclusions : array();
 			$this->fileName        = isset( $_POST['fileName'] ) ? sanitize_text_field( $_POST['fileName'] ) : '';
-			if(empty($_POST['offset'] )  || $_POST['offset']== 'undefined'){
+			if(empty($_POST['offset'] )  || sanitize_text_field($_POST['offset']) == 'undefined'){
 				$this->offset = 0 ;
 			}
 			else{
@@ -612,6 +612,9 @@ class ExportExtension {
 			foreach($recordsToBeExport as $postId) {
 				$this->data[$postId] = $this->getPostsDataBasedOnRecordId($postId);
 				$exp_module = $this->module; 
+				if($exp_module == 'Posts' ||  $exp_module == 'CustomPosts' ||$exp_module == 'Pages'||$exp_module == 'WooCommerce'){
+					$this->getPolylangData($postId,$this->optionalType,$exp_module);
+				}	
 				ExportExtension::$post_export->getPostsMetaDataBasedOnRecordId($postId, $this->module, $this->optionalType);
 				$this->getTermsAndTaxonomies($postId, $this->module, $this->optionalType);
 
@@ -979,6 +982,41 @@ class ExportExtension {
 				$this->array_to_xml($value, $subnode);
 			} else {
 				$xml_data->addChild("$key",htmlspecialchars("$value"));
+			}
+		}
+	}
+	public function getPolylangData ($id,$optional_type,$exp_module) {
+		global $wpdb;
+		global $sitepress;
+		$terms=$wpdb->get_results("select term_taxonomy_id from $wpdb->term_relationships where object_id ='{$id}'");
+		$terms_id=json_decode(json_encode($terms),true);
+		foreach($terms_id as $termkey => $termvalue){
+			$termids=$termvalue['term_taxonomy_id'];
+			$check=$wpdb->get_var("select taxonomy from $wpdb->term_taxonomy where term_id ='{$termids}'");
+			if($check == 'category'){
+				$category=$wpdb->get_var("select name from $wpdb->terms where term_id ='{$termids}'");
+				//$this->data[$id]['post_category'] = $category;
+			}
+			elseif($check =='language'){
+				$language=$wpdb->get_var("select description from $wpdb->term_taxonomy where term_id ='{$termids}'");
+				$lang=unserialize($language);
+				$langcode=explode('_',$lang['locale']);
+				$lang_code=$langcode[0];
+				$this->data[$id]['language_code'] = $lang_code;
+			}
+			elseif($check == 'post_translations'){
+				 $description=$wpdb->get_var("select description from $wpdb->term_taxonomy where term_id ='{$termids}'");
+				 $desc=unserialize($description);
+				 $post_id = is_array($desc)? array_values($desc): array(); 
+				 $postid = min($post_id);
+				 
+				 $post_title=$wpdb->get_var("select post_title from $wpdb->posts where ID ='{$postid}'");
+				 $this->data[$id]['translated_post_title'] = $post_title;
+			}
+			elseif($check == 'post_tag'){
+				$tag=$wpdb->get_var("select name from $wpdb->terms where term_id ='{$termids}'");
+				//$this->data[$id]['post_tag'] = $tag;
+				
 			}
 		}
 	}
@@ -1425,9 +1463,12 @@ class ExportExtension {
 				return $fieldname;
 			}
 			public function getaioseoFieldValue($post_id){
-				global $wpdb;
-				$aioseo_slug =$wpdb->get_results("SELECT * FROM {$wpdb->prefix}aioseo_posts WHERE post_id='$post_id' ");
-				return $aioseo_slug;
+				if (is_plugin_active('all-in-one-seo-pack/all_in_one_seo_pack.php') || is_plugin_active('all-in-one-seo-pack-pro/all_in_one_seo_pack.php'))
+				{
+					global $wpdb;
+					$aioseo_slug =$wpdb->get_results("SELECT * FROM {$wpdb->prefix}aioseo_posts WHERE post_id='$post_id' ");
+					return $aioseo_slug;
+				}
 
 			}
 

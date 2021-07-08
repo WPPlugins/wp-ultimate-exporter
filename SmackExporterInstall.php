@@ -38,7 +38,6 @@ class ExpInstall {
 	public static function init() {
 		add_action( 'admin_init', array( __CLASS__, 'check_version' ), 5 );
 		add_action( 'admin_init', array( __CLASS__, 'install_actions' ) );
-		add_filter( 'plugin_action_links_' . plugin_basename(__FILE__), array( __CLASS__, 'smack_uci_action_links' ) );
 		add_filter( 'plugin_row_meta', array( __CLASS__, 'plugin_row_meta' ), 10, 2 );
 	}
 
@@ -56,7 +55,7 @@ class ExpInstall {
 	 * Install actions when a update button is clicked.
 	 */
 	public static function install_actions() {
-		if ( ! empty( $_GET['do_update_sm_uci_pro'] ) ) {
+		if ( ! empty( sanitize_text_field($_GET['do_update_sm_uci_pro'] )) ) {
 			self::update();
 		}
 	}
@@ -67,20 +66,9 @@ class ExpInstall {
 	public static function updated_notice() {
 		?>
 			<div class='notice updated uci-message wc-connect is-dismissible'>
-			<p><?php esc_html__( 'Ultimate CSV Importer PRO data update complete. Thank you for updating to the latest version!', 'wp-ultimate-csv-importer-pro' ); ?></p>
+			<p>Ultimate CSV Importer PRO data update complete. Thank you for updating to the latest version!</p>
 			</div>
 			<?php
-	}
-
-	/**
-	 * @param $links
-	 *
-	 * @return array
-	 */
-	public function smack_uci_action_links( $links ) {
-		$links[] = '<a href="'. esc_url( get_admin_url(null, 'admin.php?page=sm-uci-settings') ) .'">Settings</a>';
-		$links[] = '<a href="http://wp-buddy.com" target="_blank">More plugins by WP-Buddy</a>';
-		return $links;
 	}
 
 	/**

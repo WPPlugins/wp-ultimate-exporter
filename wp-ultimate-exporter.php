@@ -6,11 +6,11 @@
  *
  * @package   Smackcoders\SMEXP
  * @copyright Copyright (C) 2010-2020, Smackcoders Inc - info@smackcoders.com
- * @license   http://www.gnu.org/licenses/gpl-3.0.html GNU General Public License, version 3 or higher
+ * @license   https://www.gnu.org/licenses/gpl-3.0.html GNU General Public License, version 3 or higher
  *
  * @wordpress-plugin
  * Plugin Name: WP Ultimate Exporter
- * Version:     1.6
+ * Version:     1.6.1
  * Plugin URI:  https://www.smackcoders.com/ultimate-exporter.html
  * Description: Backup tool to export all your WordPress data as CSV file. eCommerce data of WooCommerce, MarketPress, eCommerce, eShop, Custom Post and Custom field information along with default WordPress modules.
  * Author:      Smackcoders
@@ -30,7 +30,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 namespace Smackcoders\SMEXP;
@@ -50,7 +50,7 @@ if (is_plugin_active('wp-ultimate-exporter/wp-ultimate-exporter.php')) {
 	$plugin_pages = ['com.smackcoders.csvimporternew.menu'];
 	include __DIR__ . '/wp-exp-hooks.php';
 	global $plugin_ajax_hooks;
-
+	
 	$request_page = isset($_REQUEST['page']) ? $_REQUEST['page'] : '';
 	$request_action = isset($_REQUEST['action']) ? $_REQUEST['action'] : '';
 	if (in_array($request_page, $plugin_pages) || in_array($request_action, $plugin_ajax_hooks)) {
@@ -64,7 +64,7 @@ if (is_plugin_active('wp-ultimate-exporter/wp-ultimate-exporter.php')) {
 class ExpCSVHandler extends ExportExtension{
 
 	protected static $instance = null,$install,$exp_instance;
-	public $version = '1.6';
+	public $version = '1.6.1';
 
 	public function __construct(){ 
 		$this->plugin = Plugin::getInstance();
@@ -97,7 +97,6 @@ class ExpCSVHandler extends ExportExtension{
 ?>
 				    <div class="notice notice-warning is-dismissible" >
 					<p> WP Ultimate Exporter is an addon of <a href="https://wordpress.org/plugins/wp-ultimate-csv-importer" target="blank" style="cursor: pointer;text-decoration:none">WP Ultimate CSV Importer</a> plugin, kindly install it to continue using WP ultimate exporter. </p>
-					<p>
 				    </div>
 <?php 
 		}

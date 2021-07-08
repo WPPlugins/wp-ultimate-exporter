@@ -4,12 +4,12 @@ Contributors: smackcoders
 Donate link: https://www.paypal.me/smackcoders
 Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export, csv export
 Requires at least: 5.0
-Tested up to: 5.7.1
+Tested up to: 5.7.2
 Requires PHP: 5.2.4
-Stable tag: 1.6
-Version: 1.6
+Stable tag: 1.6.1
+Version: 1.6.1
 Author: smackcoders
-Author URI: http://profiles.wordpress.org/smackcoders/
+Author URI: https://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
 
 WP Ultimate Exporter is an addon for ultimate csv importer plugin to download Post, Page and Custom Posts data as CSV.
@@ -102,6 +102,11 @@ Yes, you can export all Custom Post listed in the drop down.
 No, there is no limitation on the records exported.
 
 ## Changelog
+
+### 1.6.1
+
+- Added: Compatibility for WordPress 5.7.2
+- Added: Export support for Polylang & Polylang for WooCommerce plugin.
 
 ### 1.6
 
@@ -217,6 +222,10 @@ No, there is no limitation on the records exported.
 - Initial release version. Tested and found to work well without any issues.
 
 ## Upgrade Notice
+
+### 1.6.1
+
+- Upgrade now for newly added features.
 
 ### 1.6
 
