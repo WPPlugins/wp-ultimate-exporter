@@ -3,10 +3,10 @@ Contributors: smackcoders
 Donate link: https://www.paypal.me/smackcoders
 Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export, csv export
 Requires at least: 5.0
-Tested up to: 5.7.1
+Tested up to: 5.8
 Requires PHP: 5.2.4
-Stable tag: 1.6.1
-Version: 1.6.1
+Stable tag: 1.6.2
+Version: 1.6.2
 Author: smackcoders
 Author URI: https://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -61,7 +61,6 @@ All in One SEO Plugin - .SEO Fields Export.
 WP Customer Reviews – Reviews Export.
 MultiLanguage by Websoft.
 WooCommerce Product Bundles Plugin.
-Polylang Free & Polylang for WooCommerce plugin.
 
 = Other Useful Plugins & Addons By Smackcoders =
 
@@ -106,9 +105,12 @@ Yes, you can export all Custom Post listed in the drop down.
 No, there is no limitation on the records exported. 
 
 == Changelog ==
+= 1.6.2 =
+* Added: Compatibility for WordPress 5.8
+
 = 1.6.1 =
 * Added: Compatibility for WordPress 5.7.2
-* Added: Export support for Polylang Free & Polylang for WooCommerce plugin.
+* Added: Export support for Polylang & Polylang for WooCommerce plugin.
 
 = 1.6 =
 * Added: Compatibility for WordPress 5.7.1
@@ -199,6 +201,9 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 1.6.2 =
+* Upgrade now for newly added features.
+
 = 1.6.1 =
 * Upgrade now for newly added features.
 

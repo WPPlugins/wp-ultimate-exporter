@@ -326,7 +326,7 @@ class ExportExtension {
 			ExportExtension::$review_export->FetchCustomerReviews($this->module,$this->mode, $this->optionalType, $this->conditions,$this->offset,$this->limit);
 			break;
 		case 'Categories':
-			ExportExtension::$post_export->FetchCategories($this->mode,$this->module,$this->optionalType);
+			ExportExtension::$post_export->FetchCategories($this->module,$this->optionalType);
 			break;
 		case 'Tags':
 			ExportExtension::$post_export->FetchTags($this->mode,$this->module,$this->optionalType);
@@ -650,7 +650,17 @@ class ExportExtension {
 				self::$instance->getWidgetData($postId,$this->headers);				
 			}
 		}
-
+		/** Added post format for 'standard' property */
+		if($exp_module == 'Posts' || $exp_module == 'CustomPosts') {
+			foreach($this->data as $id => $records) {
+				if(!array_key_exists('post_format',$records))
+					{
+						$records['post_format'] = 'standard';
+						$this->data[$id] = $records;
+					}
+			}
+		}
+		/** End post format */
 		$result = self::finalDataToExport($this->data, $this->module);
 
 		if($mode == null)
@@ -880,6 +890,12 @@ class ExportExtension {
 			foreach($taxonomyId as $taxonomy) {
 				$taxo[] = get_term($taxonomy);
 			}
+			foreach($taxo as $key=>$taxo_val){
+				if($taxo_val->taxonomy == 'category'){
+					$taxo1[]=$taxo_val;
+					
+				}
+			}
 			if(!empty($taxonomyId)) {
 				foreach($taxonomyId as $taxonomy) {
 					$taxonomyType = $wpdb->get_col($wpdb->prepare("select taxonomy from {$wpdb->prefix}term_taxonomy where term_taxonomy_id = %d", $taxonomy));
@@ -891,8 +907,7 @@ class ExportExtension {
 								$termName = $taxanomy_name;
 							}
 							if(in_array($termName, $this->headers)) {
-								$this->data[$id][$termName] = NULL;
-								if($termName != 'post_tag') {
+								if($termName != 'post_tag' && $termName !='post_category') {
 
 									$taxonomyData = $wpdb->get_col($wpdb->prepare("select name from {$wpdb->prefix}terms where term_id = %d",$taxonomy));
 									if(!empty($taxonomyData)) {
@@ -916,25 +931,33 @@ class ExportExtension {
 									}
 								} else {
 									if(!isset($TermsData['post_tag'])) {
-										$get_tags = wp_get_post_tags($id, array('fields' => 'names'));
-										foreach ($get_tags as $tags) {
-											$postTags .= $tags . ',';
+										if($termName == 'post_tag'){
+											$postTags = '';
+											$get_tags = wp_get_post_tags($id, array('fields' => 'names'));
+											foreach ($get_tags as $tags) {
+												$postTags .= $tags . ',';
+											}
+											$postTags = substr($postTags, 0, -1);
+											if( $this->data[$id][$termName] == '' ) {
+												$this->data[$id][$termName] = $postTags;
+											}
 										}
-										$postTags = substr($postTags, 0, -1);
-										if( $this->data[$id][$termName] == '' ) {
-											$this->data[$id][$termName] = $postTags;
+										if($termName == 'post_category'){
+											$postCategory = '';
+											$get_categories = wp_get_post_categories($id, array('fields' => 'names'));
+											// foreach ($get_categories as $category) {
+											// 	$postCategory .= $category . ',';
+											// }
+											$postterm1= substr($this->hierarchy_based_term_name($taxo1, $taxanomy_name), 0 , -1);
+											$this->data[$id][$termName] = $postterm1;
+											// $postCategory = substr($postCategory, 0, -1);
+											// if( $this->data[$id][$termName] == '' ) {
+											// 	$this->data[$id][$termName] = $postCategory;
+											// }
 										}
+		
 									}
 								}
-								if(!isset($TermsData['category'])){
-									$get_categories = wp_get_post_categories($id, array('fields' => 'names'));
-									foreach ($get_categories as $category) {
-										$postCategory .= $category . ',';
-									}
-									$postCategory = substr($postCategory, 0, -1);
-									$this->data[$id]['category'] = $postCategory;
-								}
-
 							}
 							else{
 								$this->data[$id][$termName] = '';
@@ -1692,7 +1715,8 @@ class ExportExtension {
 						
 						$temp_hierarchy_terms[] = $terms->name;
 						$hierarchy_terms = $this->call_back_to_get_parent($terms->parent, $taxanomy_type, $tempo, $temp_hierarchy_terms);
-						$termo .= $this->split_terms_by_arrow($hierarchy_terms).',';
+						$parent_name=get_term($terms->parent);
+						$termo .= $this->split_terms_by_arrow($hierarchy_terms,$parent_name->name).',';
 						
 	
 					}else{
@@ -1727,8 +1751,8 @@ class ExportExtension {
 					if(!empty($terms->parent)){
 						$temp_hierarchy_terms[] = $terms->name;
 						$hierarchy_terms = $this->call_back_to_get_parent($terms->parent, $taxanomy_type, $tempo, $temp_hierarchy_terms);
-						 
-						 $termo = $this->split_terms_by_arrow($hierarchy_terms);
+						 $parent_name=get_term($terms->parent);
+						 $termo = $this->split_terms_by_arrow($hierarchy_terms,$parent_name->name);
 
 					}else{
 						$termo = $terms->name;
@@ -1775,10 +1799,12 @@ class ExportExtension {
 			// 	return $temp_hierarchy_terms;
 			// }
 
-			public function split_terms_by_arrow($hierarchy_terms){
+			public function split_terms_by_arrow($hierarchy_terms,$termParentName){
 
 				krsort($hierarchy_terms);
-				return implode('>', $hierarchy_terms);
+				$terms_value.=$termParentName.'>'.$hierarchy_terms[0];
+				//return implode('>', $hierarchy_terms);
+				return $terms_value;
 			}
 }
 
