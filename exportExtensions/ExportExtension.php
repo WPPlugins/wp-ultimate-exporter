@@ -890,6 +890,19 @@ class ExportExtension {
 			foreach($taxonomyId as $taxonomy) {
 				$taxo[] = get_term($taxonomy);
 			}
+			foreach($taxonomyId as $taxonomy) {
+				$taxonomytypeid =$wpdb->get_results("SELECT * FROM {$wpdb->prefix}term_taxonomy WHERE term_taxonomy_id='$taxonomy' ");
+				if($taxonomytypeid[0]->taxonomy == 'course_category') {
+					$taxonomyTypeId = $wpdb->get_col($wpdb->prepare("select term_id from {$wpdb->prefix}term_taxonomy where term_taxonomy_id = %d", $taxonomytypeid[0]->term_taxonomy_id));
+					$taxonomy_Type_Id = $taxonomyTypeId[0];
+					$taxo0[] = get_term($taxonomy_Type_Id);
+				}
+				if($taxonomytypeid[0]->taxonomy =='course_tag') {
+					$taxonomyTypeId1 = $wpdb->get_col($wpdb->prepare("select term_id from {$wpdb->prefix}term_taxonomy where term_taxonomy_id = %d", $taxonomytypeid[0]->term_taxonomy_id));
+					$taxonomy_Type_Id1 = $taxonomyTypeId1[0];
+					$taxo2[] = get_term($taxonomy_Type_Id1);
+				}
+			}
 			foreach($taxo as $key=>$taxo_val){
 				if($taxo_val->taxonomy == 'category'){
 					$taxo1[]=$taxo_val;
@@ -922,8 +935,24 @@ class ExportExtension {
 											$this->data[$id][$termName] = $taxonomyData[0];
 										}else {
 											$taxonomyID = $wpdb->get_col($wpdb->prepare("select term_id from {$wpdb->prefix}terms where name = %s",$taxonomyData[0]));
-											$postterm = substr($this->hierarchy_based_term_name($taxo, $taxanomy_name), 0 , -1);
-											$this->data[$id][$termName] = $postterm;
+											if($taxanomy_name =='course_category') {
+												foreach($taxo0 as $taxo_key => $taxo_value){
+													$postterm1 .= $taxo_value->name.',';
+												}
+												//$postterm1 = substr($this->hierarchy_based_term_name($taxo0, $taxanomy_name), 0 , -1);
+												$this->data[$id][$termName] =rtrim($postterm1,',');
+											}
+											elseif($taxanomy_name =='course_tag') {
+												foreach($taxo2 as $taxo_key1 => $taxo_value1){
+													$postterm2 .= $taxo_value1->name.',';
+												}
+												//$postterm2 = substr($this->hierarchy_based_term_name($taxo2, $taxanomy_name), 0 , -1);
+												$this->data[$id][$termName] = rtrim($postterm2,',');
+											}
+											else{
+												$postterm = substr($this->hierarchy_based_term_name($taxo, $taxanomy_name), 0 , -1);
+												$this->data[$id][$termName] = $postterm;
+											}
 											//$this->data[$id][$termName] = $get_exist_data . ',' . $this->hierarchy_based_term_name(get_term($taxonomy), $taxanomy_name);
 											//$this->data[$id][$taxanomy_name] = $get_exist_data . '|' . $this->hierarchy_based_term_name(get_term($taxonomy), $taxanomy_name);
 										}

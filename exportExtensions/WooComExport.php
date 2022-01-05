@@ -814,15 +814,15 @@ class WooCommerceExport extends ExportExtension{
 			$get_question_hint .= $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $question_id AND meta_key = '_lp_hint' ") . ',';	
 			$get_question_type .= $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $question_id AND meta_key = '_lp_type' ") . ',';	
 
-			$get_question_options = $wpdb->get_results("SELECT answer_data FROM {$wpdb->prefix}learnpress_question_answers WHERE question_id = $question_id ", ARRAY_A);
+			$get_question_options = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}learnpress_question_answers WHERE question_id = $question_id ", ARRAY_A);
 			$option_value = '';
-			foreach($get_question_options as $question_options){
-				$get_answer_data = unserialize($question_options['answer_data']);
-				if(empty($get_answer_data['is_true'])){
-					$get_answer_data['is_true'] = 'no';
+			foreach($get_question_options as $question_option){
+				//$get_answer_data = unserialize($question_options['answer_data']);
+				if(empty($question_option['is_true'])){
+					$question_option['is_true'] = 'no';
 				}
 
-				$option_value .= $get_answer_data['text'] .'|'. $get_answer_data['is_true'] . '->';
+				$option_value .= $question_option['title'] .'|'. $question_option['is_true'] . '->';
 			}
 			$get_option_value .=  rtrim($option_value, '->') . ',';
 		}
@@ -841,14 +841,14 @@ class WooCommerceExport extends ExportExtension{
 		global $wpdb;
 		$get_quiz_id = $wpdb->get_var("SELECT quiz_id FROM {$wpdb->prefix}learnpress_quiz_questions WHERE question_id = $id ");
 
-		$get_question_options = $wpdb->get_results("SELECT answer_data FROM {$wpdb->prefix}learnpress_question_answers WHERE question_id = $id ", ARRAY_A);
+		$get_question_options = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}learnpress_question_answers WHERE question_id = $id ", ARRAY_A);
 		$option_value = '';
-		foreach($get_question_options as $question_options){
-			$get_answer_data = unserialize($question_options['answer_data']);
-			if(empty($get_answer_data['is_true'])){
-				$get_answer_data['is_true'] = 'no';
+		foreach($get_question_options as  $question_options){
+			//$get_answer_data = unserialize($question_options['answer_data']);
+			if(empty($question_options['is_true'])){
+				$question_options['is_true'] = 'no';
 			}
-			$option_value .= $get_answer_data['text'] .'|'. $get_answer_data['is_true'] . '->';
+			$option_value .= $question_options['title'] .'|'. $question_options['is_true'] . '->';
 		}
 
 		if(!empty($get_quiz_id)){

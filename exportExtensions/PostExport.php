@@ -429,6 +429,14 @@ class PostExport extends ExportExtension{
 		}elseif($value->meta_key == '_sale_price_dates_from'){
 			self::$export_instance->data[$id]['sale_price_dates_from'] = date('Y-m-d',$value->meta_value);
 		}
+		elseif($value->meta_key == '_lp_faqs'){
+			$faqs=$value->meta_value;
+			$unserialize_faq_value=unserialize($faqs);
+			foreach($unserialize_faq_value as $faq_key=>$faq_value){
+				$faqs_value .= $faq_value[0].','.$faq_value[1].'|';
+			}
+			self::$export_instance->data[$id][ $value->meta_key ] = rtrim($faqs_value,'|');
+		}
 		elseif($value->meta_key == '_sale_price_dates_to'){
 			self::$export_instance->data[$id]['sale_price_dates_to'] = date('Y-m-d',$value->meta_value);
 		}else {
