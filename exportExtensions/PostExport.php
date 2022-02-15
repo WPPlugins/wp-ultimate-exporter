@@ -362,7 +362,7 @@ class PostExport extends ExportExtension{
 				self::$export_instance->data[$id]['downloadable_files'] = rtrim($down_file,"|");
 			}
 		}
-		elseif($value->mta_key == '_downloadable'){
+		elseif($value->meta_key == '_downloadable'){
 			self::$export_instance->data[$id]['downloadable'] =  $value->meta_value;
 		}
 		elseif($value->meta_key == '_upsell_ids'){
@@ -417,6 +417,8 @@ class PostExport extends ExportExtension{
 					$attachment = wp_get_attachment_image_src($v);
 					$attach[$k] = $attachment[0];
 				}
+
+				$gallery_data = '';
 				foreach($attach as $values){
 					$gallery_data .= $values.'|';
 				}
@@ -427,7 +429,11 @@ class PostExport extends ExportExtension{
 				self::$export_instance->data[$id]['product_image_gallery'] = $attachment[0];
 			}
 		}elseif($value->meta_key == '_sale_price_dates_from'){
-			self::$export_instance->data[$id]['sale_price_dates_from'] = date('Y-m-d',$value->meta_value);
+        	$sales_price_date_from_value = '';
+            if(!empty($value->meta_value)){
+            	$sales_price_date_from_value = date('Y-m-d',$value->meta_value);
+            }
+			self::$export_instance->data[$id]['sale_price_dates_from'] = $sales_price_date_from_value;
 		}
 		elseif($value->meta_key == '_lp_faqs'){
 			$faqs=$value->meta_value;
@@ -438,7 +444,11 @@ class PostExport extends ExportExtension{
 			self::$export_instance->data[$id][ $value->meta_key ] = rtrim($faqs_value,'|');
 		}
 		elseif($value->meta_key == '_sale_price_dates_to'){
-			self::$export_instance->data[$id]['sale_price_dates_to'] = date('Y-m-d',$value->meta_value);
+        	$sales_price_dates_value = '';
+        	if(!empty($value->meta_value)){
+            	$sales_price_dates_value = date('Y-m-d',$value->meta_value);
+            }
+			self::$export_instance->data[$id]['sale_price_dates_to'] = $sales_price_dates_value;
 		}else {
 
 			// Mari commented this if statement

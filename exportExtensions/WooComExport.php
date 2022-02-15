@@ -497,7 +497,7 @@ class WooCommerceExport extends ExportExtension{
 		if(!empty($attlabel)){
 			$cus = explode('|', substr($attlabel, 0, -1));		
 			$cusAttr = "";
-				if(!empty($cus)){
+				if(!empty($cus[0])){
 					foreach ($cus as $cus1) {
 						$name = 'attribute_'.$cus1;
 						$custname = substr($cus1 , 3);
@@ -514,10 +514,18 @@ class WooCommerceExport extends ExportExtension{
 		if(!empty($result)){
 			foreach ($result as $key => $value) {
 				if($value->meta_key == '_sale_price_dates_from'){
-					WooCommerceExport::$export_instance->data[$id]['sale_price_dates_from'] =  date('Y-m-d', $value->meta_value);
+                	$woo_sales_price_dates_value = '';
+                    if(!empty($value->meta_value)){
+                    	$woo_sales_price_dates_value = date('Y-m-d', $value->meta_value);
+                    }
+					WooCommerceExport::$export_instance->data[$id]['sale_price_dates_from'] =  $woo_sales_price_dates_value;
 				}
 				if($value->meta_key == '_sale_price_dates_to'){
-					WooCommerceExport::$export_instance->data[$id]['sale_price_dates_to'] =  date('Y-m-d', $value->meta_value);
+               		$woo_sales_price_datesto_value = '';
+                    if(!empty($value->meta_value)){
+                    	$woo_sales_price_datesto_value = date('Y-m-d', $value->meta_value);
+                    }
+					WooCommerceExport::$export_instance->data[$id]['sale_price_dates_to'] = $woo_sales_price_datesto_value;
 				}
 				if($value->meta_key == '_downloadable_files'){
 					$downfiles = unserialize($value->meta_value);
@@ -584,7 +592,7 @@ class WooCommerceExport extends ExportExtension{
 	 * @param $optionalType
 	 * @return array
 	 */
-	public function FetchTaxonomies($mode = null,$module,$optionalType) {
+	public function FetchTaxonomies($module, $optionalType, $mode = null) {
 
 		global $wpdb;
 		$terms_table = $wpdb->prefix."terms";

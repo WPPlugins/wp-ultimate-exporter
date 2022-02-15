@@ -61,6 +61,7 @@ class ExportExtension {
 
 
 	public function totalRecords(){
+		check_ajax_referer('smack-ultimate-csv-importer', 'securekey');
 		global $wpdb;
 		//$module = 'WooCommerce';
 		$module = sanitize_text_field($_POST['module']);
@@ -153,7 +154,7 @@ class ExportExtension {
 	}
 
 	public  function parseData(){
-
+		check_ajax_referer('smack-ultimate-csv-importer', 'securekey');
 		if(!empty($_POST)) {
 
 			$this->module          = sanitize_text_field($_POST['module']);
@@ -323,7 +324,7 @@ class ExportExtension {
 			self::FetchComments();
 			break;
 		case 'CustomerReviews':
-			ExportExtension::$review_export->FetchCustomerReviews($this->module,$this->mode, $this->optionalType, $this->conditions,$this->offset,$this->limit);
+			ExportExtension::$review_export->FetchCustomerReviews($this->module, $this->optionalType, $this->conditions, $this->offset, $this->limit, $this->mode);
 			break;
 		case 'Categories':
 			ExportExtension::$post_export->FetchCategories($this->module,$this->optionalType);
@@ -331,7 +332,7 @@ class ExportExtension {
 		case 'Tags':
 			ExportExtension::$post_export->FetchTags($this->mode,$this->module,$this->optionalType);
 		case 'Taxonomies':
-			ExportExtension::$woocom_export->FetchTaxonomies($this->mode,$this->module,$this->optionalType);
+			ExportExtension::$woocom_export->FetchTaxonomies($this->module, $this->optionalType, $this->mode);
 			break;
 
 		}
@@ -887,6 +888,7 @@ class ExportExtension {
 			global $wpdb;
 			$postTags = $postCategory = '';
 			$taxonomyId = $wpdb->get_col($wpdb->prepare("select term_taxonomy_id from {$wpdb->prefix}term_relationships where object_id = %d", $id));
+			$taxo = [];
 			foreach($taxonomyId as $taxonomy) {
 				$taxo[] = get_term($taxonomy);
 			}
@@ -903,12 +905,15 @@ class ExportExtension {
 					$taxo2[] = get_term($taxonomy_Type_Id1);
 				}
 			}
-			foreach($taxo as $key=>$taxo_val){
-				if($taxo_val->taxonomy == 'category'){
-					$taxo1[]=$taxo_val;
-					
+
+			if(!empty($taxo)){
+				foreach($taxo as $key=>$taxo_val){
+					if($taxo_val->taxonomy == 'category'){
+						$taxo1[]=$taxo_val;
+					}
 				}
 			}
+
 			if(!empty($taxonomyId)) {
 				foreach($taxonomyId as $taxonomy) {
 					$taxonomyType = $wpdb->get_col($wpdb->prepare("select taxonomy from {$wpdb->prefix}term_taxonomy where term_taxonomy_id = %d", $taxonomy));
@@ -967,9 +972,10 @@ class ExportExtension {
 												$postTags .= $tags . ',';
 											}
 											$postTags = substr($postTags, 0, -1);
-											if( $this->data[$id][$termName] == '' ) {
+							
+											//if( $this->data[$id][$termName] == '' ) {
 												$this->data[$id][$termName] = $postTags;
-											}
+											//}
 										}
 										if($termName == 'post_category'){
 											$postCategory = '';
@@ -1319,7 +1325,7 @@ class ExportExtension {
 								else if(isset($rowValue['_'.$key])){ // Is wp custom fields
 									$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue['_'.$key], $hKey);
 								}
-								else if($aioseo_field_value= $this->getaioseoFieldValue($rowValue['ID'])){
+								else if(isset($rowValue['ID']) && $aioseo_field_value = $this->getaioseoFieldValue($rowValue['ID'])){
 									$rowValue['og_title'] = $aioseo_field_value[0]->og_title;
 									$rowValue['og_description']= $aioseo_field_value[0]->og_description;
 									$rowValue['custom_link'] = $aioseo_field_value[0]->canonical_url;
@@ -1831,7 +1837,7 @@ class ExportExtension {
 			public function split_terms_by_arrow($hierarchy_terms,$termParentName){
 
 				krsort($hierarchy_terms);
-				$terms_value.=$termParentName.'>'.$hierarchy_terms[0];
+				$terms_value = $termParentName.'>'.$hierarchy_terms[0];
 				//return implode('>', $hierarchy_terms);
 				return $terms_value;
 			}
