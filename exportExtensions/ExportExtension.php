@@ -104,10 +104,10 @@ class ExportExtension {
 			echo wp_json_encode(count($get_menu_ids));
 			wp_die();
 		}
-		elseif($module == 'CustomPosts' && $optionalType == 'widgets'){
-			echo wp_json_encode(1);
-			wp_die();
-		}
+		// elseif($module == 'CustomPosts' && $optionalType == 'widgets'){
+		// 	echo wp_json_encode(1);
+		// 	wp_die();
+		// }
 		else {
 			$optional_type = NULL;
 			if($module == 'CustomPosts') {

@@ -183,12 +183,28 @@ class PostExport extends ExportExtension{
 		}
 		//WpeCommercecoupons
 		$get_total_row_count = $wpdb->get_col($get_post_ids);
-		self::$export_instance->totalRowCount = count($get_total_row_count);
-		//$offset = self::$export_instance->offset;
-		//$limit = self::$export_instance->limit;
-		$offset_limit = " order by ID asc limit $offset, $limit";
-		$query_with_offset_limit = $get_post_ids . $offset_limit;
-		$result = $wpdb->get_col($query_with_offset_limit);
+		if(!empty($conditions['specific_period']['is_check']) && $conditions['specific_period']['is_check'] == 'true') {
+			if($conditions['specific_period']['from'] == $conditions['specific_period']['to']){
+				$result = array();
+				foreach($get_total_row_count as $result_value){
+					$get_post_date_time = $wpdb->get_results( $wpdb->prepare("SELECT post_date FROM {$wpdb->prefix}posts WHERE id=$result_value") ,ARRAY_A);
+					$get_post_date = date("Y-m-d",strtotime($get_post_date_time[0]['post_date'] ));
+					if($get_post_date == $conditions['specific_period']['from']){
+						$get_post_date_value[] = $result_value;
+					}		
+				}
+				self::$export_instance->totalRowCount = count($get_post_date_value);
+				$result = $get_post_date_value;
+			}
+		}
+		else{
+			self::$export_instance->totalRowCount = count($get_total_row_count);
+			//$offset = self::$export_instance->offset;
+			//$limit = self::$export_instance->limit;
+			$offset_limit = " order by ID asc limit $offset, $limit";
+			$query_with_offset_limit = $get_post_ids . $offset_limit;
+			$result = $wpdb->get_col($query_with_offset_limit);
+		}
 		// Get sticky post alone on the specific post status
 		if(isset($conditions['specific_period']['is_check']) && isset($conditions['specific_status']['is_check']) && $conditions['specific_status']['is_check'] == 'true') {
 			if(isset($conditions['specific_status']['status']) && $conditions['specific_status']['status'] == 'Sticky') {
