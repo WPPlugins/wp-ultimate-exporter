@@ -10,7 +10,9 @@ namespace Smackcoders\SMEXP;
 if ( ! defined( 'ABSPATH' ) )
 	exit; // Exit if accessed directly
 
-class ExportExtension {
+if(class_exists('\Smackcoders\FCSV\MappingExtension')){
+
+class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 
 	public $response = array();
 	public  $headers = array();
@@ -568,13 +570,12 @@ class ExportExtension {
 	 * @param $module       - Module to be export
 	 * @param $optionalType - Exclusions
 	 */
-	public function generateHeaders ($module, $optionalType) {
-		global $csv_class;
+	public function generateHeaders ($module, $optionalType) {		
 		if($module == 'CustomPosts' || $module == 'Taxonomies'){
-			$default = $csv_class->get_fields($optionalType);
+			$default = $this->get_fields($optionalType); // Call the super class function
 		}
 		else{
-			$default = $csv_class->get_fields($module);
+			$default = $this->get_fields($module);
 		}
 
 		$headers = [];
@@ -1844,3 +1845,4 @@ class ExportExtension {
 }
 
 return new exportExtension();
+}
