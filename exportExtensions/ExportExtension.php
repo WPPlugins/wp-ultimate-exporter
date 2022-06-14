@@ -355,13 +355,38 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 			if($this->conditions['specific_period']['from'] == $this->conditions['specific_period']['to']){
 				$get_available_user_ids .= " where u.user_registered >= '" . $this->conditions['specific_period']['from'] . "'";
 			}else{
-				$get_available_user_ids .= " where u.user_registered >= '" . $this->conditions['specific_period']['from'] . "' and u.user_registered <= '" . $this->conditions['specific_period']['to'] . "'";
+				$get_available_user_ids .= " where u.user_registered >= '" . $this->conditions['specific_period']['from'] . "' and u.user_registered <= '" . $this->conditions['specific_period']['to'] . " 23:00:00'";
 			}
 		}
 		$availableUsers = $wpdb->get_col($get_available_user_ids);
-		$this->totalRowCount = count($availableUsers);
-		$get_available_user_ids .= " order by ID asc limit $this->offset, $this->limit";
-		$availableUserss = $wpdb->get_col($get_available_user_ids);
+	
+		if(!empty($this->conditions['specific_period']['is_check']) && $this->conditions['specific_period']['is_check'] == 'true') {
+			if($this->conditions['specific_period']['from'] == $this->conditions['specific_period']['to']){
+				$availableUserss= array();
+				foreach($availableUsers as $user_value){
+					$get_user_date_time = $wpdb->get_results( $wpdb->prepare("SELECT user_registered FROM {$wpdb->prefix}users WHERE ID=$user_value") ,ARRAY_A);
+					$get_user_date = date("Y-m-d",strtotime($get_user_date_time[0]['user_registered'] ));
+					if($get_user_date == $this->conditions['specific_period']['from']){
+						$get_user_id_value[] = $user_value;
+					}		
+	
+				} 
+				$this->totalRowCount = count($get_user_id_value);
+				$availableUserss = $get_user_id_value;
+			}
+			else{
+				$this->totalRowCount = count($availableUsers);
+				$get_available_user_ids .= " order by ID asc limit $this->offset, $this->limit";
+				$availableUserss = $wpdb->get_col($get_available_user_ids);
+			}
+		}
+		else{
+			$this->totalRowCount = count($availableUsers);
+			$get_available_user_ids .= " order by ID asc limit $this->offset, $this->limit";
+			$availableUserss = $wpdb->get_col($get_available_user_ids);
+		}
+
+
 		if(!empty($availableUserss)) {
 			$whereCondition = '';
 			foreach($availableUserss as $userId) {
@@ -527,7 +552,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 			if($this->conditions['specific_period']['from'] == $this->conditions['specific_period']['to']){
 				$get_comments .= " and comment_date >= '" . $this->conditions['specific_period']['from'] . "'";
 			}else{
-				$get_comments .= " and comment_date >= '" . $this->conditions['specific_period']['from'] . "' and comment_date <= '" . $this->conditions['specific_period']['to'] . "'";
+				$get_comments .= " and comment_date >= '" . $this->conditions['specific_period']['from'] . "' and comment_date <= '" . $this->conditions['specific_period']['to'] . " 23:00:00'";
 			}
 		}
 		// Check for specific authors
@@ -537,9 +562,33 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 			}
 		}
 		$comments = $wpdb->get_results( $get_comments );
-		$this->totalRowCount = count($comments);
-		$get_comments .= " order by comment_ID asc limit $this->offset, $this->limit";
-		$limited_comments = $wpdb->get_results( $get_comments );
+		if(!empty($this->conditions['specific_period']['is_check']) && $this->conditions['specific_period']['is_check'] == 'true') {
+			if($this->conditions['specific_period']['from'] == $this->conditions['specific_period']['to']){
+				$limited_comments = array();
+				foreach($comments as $comments_value){
+					$get_comment_date_time = $wpdb->get_results( $wpdb->prepare("SELECT comment_date FROM {$wpdb->prefix}comments WHERE comment_id=$comments_value->comment_ID") ,ARRAY_A);
+					$get_comment_date = date("Y-m-d",strtotime($get_comment_date_time[0]['comment_date'] ));
+					if($get_comment_date == $this->conditions['specific_period']['from']){
+						$get_comment_date_value[] = $comments_value;
+					}		
+
+				}
+				$this->totalRowCount = count($get_comment_date_value);
+				$limited_comments = $get_comment_date_value;
+			}
+			else{
+				$this->totalRowCount = count($comments);
+				$get_comments .= " order by comment_ID asc limit $this->offset, $this->limit";
+				$limited_comments = $wpdb->get_results( $get_comments );
+			}
+		}
+		else{
+			$this->totalRowCount = count($comments);
+			$get_comments .= " order by comment_ID asc limit $this->offset, $this->limit";
+			$limited_comments = $wpdb->get_results( $get_comments );
+		}
+
+
 		if(!empty($limited_comments)) {
 			foreach($limited_comments as $commentInfo) {
 				$user_id=$commentInfo->user_id;

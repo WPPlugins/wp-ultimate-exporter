@@ -159,7 +159,7 @@ class PostExport extends ExportExtension{
 			if($conditions['specific_period']['from'] == $conditions['specific_period']['to']){
 				$get_post_ids .= " and post_date >= '" . $conditions['specific_period']['from'] . "'";
 			}else{
-				$get_post_ids .= " and post_date >= '" . $conditions['specific_period']['from'] . "' and post_date <= '" . $conditions['specific_period']['to'] . "'";
+				$get_post_ids .= " and post_date >= '" . $conditions['specific_period']['from'] . "' and post_date <= '" . $conditions['specific_period']['to'] . " 23:00:00'";
 			}
 		}
 		if($module == 'eshop')
@@ -195,6 +195,12 @@ class PostExport extends ExportExtension{
 				}
 				self::$export_instance->totalRowCount = count($get_post_date_value);
 				$result = $get_post_date_value;
+			}
+			else{
+				self::$export_instance->totalRowCount = count($get_total_row_count);
+				$offset_limit = " order by ID asc limit $offset, $limit";
+				$query_with_offset_limit = $get_post_ids . $offset_limit;
+				$result = $wpdb->get_col($query_with_offset_limit);
 			}
 		}
 		else{
