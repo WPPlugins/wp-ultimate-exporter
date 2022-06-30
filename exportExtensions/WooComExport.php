@@ -661,6 +661,8 @@ class WooCommerceExport extends ExportExtension{
 				self::$export_instance->data[$termID]['description'] = $termDesc;
 				self::$export_instance->data[$termID]['TERMID'] = $termID;
 				self::$export_instance->data[$termID]['parent'] = $termParent;
+				self::$export_instance->getWPMLData($termID,$optionalType,$module);
+
 				WooCommerceExport::$post_export->getPostsMetaDataBasedOnRecordId($termID, $module, $optionalType);
 
 				if(in_array('wordpress-seo/wp-seo.php', self::$export_instance->get_active_plugins())) {

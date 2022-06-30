@@ -359,7 +359,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 			}
 		}
 		$availableUsers = $wpdb->get_col($get_available_user_ids);
-	
+		
 		if(!empty($this->conditions['specific_period']['is_check']) && $this->conditions['specific_period']['is_check'] == 'true') {
 			if($this->conditions['specific_period']['from'] == $this->conditions['specific_period']['to']){
 				$availableUserss= array();
@@ -385,7 +385,6 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 			$get_available_user_ids .= " order by ID asc limit $this->offset, $this->limit";
 			$availableUserss = $wpdb->get_col($get_available_user_ids);
 		}
-
 
 		if(!empty($availableUserss)) {
 			$whereCondition = '';
@@ -562,6 +561,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 			}
 		}
 		$comments = $wpdb->get_results( $get_comments );
+		
 		if(!empty($this->conditions['specific_period']['is_check']) && $this->conditions['specific_period']['is_check'] == 'true') {
 			if($this->conditions['specific_period']['from'] == $this->conditions['specific_period']['to']){
 				$limited_comments = array();
@@ -587,7 +587,6 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 			$get_comments .= " order by comment_ID asc limit $this->offset, $this->limit";
 			$limited_comments = $wpdb->get_results( $get_comments );
 		}
-
 
 		if(!empty($limited_comments)) {
 			foreach($limited_comments as $commentInfo) {
@@ -663,6 +662,11 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 			foreach($recordsToBeExport as $postId) {
 				$this->data[$postId] = $this->getPostsDataBasedOnRecordId($postId);
 				$exp_module = $this->module; 
+
+				if($exp_module == 'Posts' || $exp_module =='WooCommerce' || $exp_module == 'CustomPosts' || $exp_module == 'Categories' || $exp_module == 'Tags' || $exp_module == 'Taxonomies' || $exp_module == 'Pages'){
+					$this->getWPMLData($postId,$this->optionalType,$exp_module);
+				}
+
 				if($exp_module == 'Posts' ||  $exp_module == 'CustomPosts' ||$exp_module == 'Pages'||$exp_module == 'WooCommerce'){
 					$this->getPolylangData($postId,$this->optionalType,$exp_module);
 				}	
@@ -1286,6 +1290,50 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 				}
 
 				return $PostData;
+			}
+
+			public function getWPMLData ($id,$optional_type,$exp_module) {
+				global $wpdb;
+				global $sitepress;
+				if($sitepress != null && is_plugin_active('wpml-ultimate-importer/wpml-ultimate-importer.php')) {
+					$icl_translation_table = $wpdb->prefix.'icl_translations';
+					if($exp_module == 'Categories' || $exp_module == 'Tags' || $exp_module == 'Taxonomies'){
+						$get_element_type = 'tax_'.$optional_type;
+					}
+					else{
+						$get_element_type = 'post_'.$optional_type;
+					}
+					$args = array('element_id' => $id ,'element_type' => $get_element_type);
+					$get_language_code = apply_filters( 'wpml_element_language_code', null, $args );
+					// $code = apply_filters( 'wpml_post_language_details', null,  $id );
+					// $get_language_code = $code['language_code'];
+					//$get_language_code = $wpdb->get_var("select language_code from {$icl_translation_table} where element_id ='{$id}'");
+					$get_source_language = $wpdb->get_var("select source_language_code from {$icl_translation_table} where element_id ='{$id}' and language_code ='{$get_language_code}'");
+					//$get_trid = $wpdb->get_var("select trid from {$icl_translation_table} where element_id ='{$id}'");
+					 
+					$get_trid = apply_filters( 'wpml_element_trid', NULL, $id,$get_element_type );
+					if(!empty($get_source_language)){
+						$original_element_id_prepared = $wpdb->prepare(
+							"SELECT element_id
+							FROM {$wpdb->prefix}icl_translations
+							WHERE trid=%d
+							AND source_language_code IS NULL
+							LIMIT 1",$get_trid
+						);
+
+						$element_id = $wpdb->get_var( $original_element_id_prepared );
+						if($exp_module == 'Posts' || $exp_module == 'WooCommerce' || $exp_module == 'CustomPosts' || $exp_module == 'Pages'){
+							$element_title = get_the_title( $element_id );
+							$this->data[$id]['translated_post_title'] = $element_title;
+						}
+						else{
+							$element_title =  $wpdb->get_var("select name from $wpdb->terms where term_id ='{$element_id}'");
+							$this->data[$id]['translated_taxonomy_title'] = $element_title;
+						}
+					}
+					$this->data[$id]['language_code'] = $get_language_code;
+					return $this->data[$id];
+				}	
 			}
 
 			public function getAttachment($id)

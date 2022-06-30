@@ -309,10 +309,19 @@ class PostExport extends ExportExtension{
 
 		$result = $wpdb->get_results($query);
 
+		//added for metabox plugin fields
+		if(is_plugin_active('meta-box/meta-box.php')){
+			$metabox_import_type = self::import_post_types($module, $optionalType);
+			$metabox_fields = \rwmb_get_object_fields( $metabox_import_type ); 
+		}
+		else{
+			$metabox_fields = [];
+		}
+
 		if(!empty($result)) {
 
 			foreach($result as $key => $value) {
-				$this->getCustomFieldValue($id, $value, $checkRep, $allacf, $typeOftypesField, $alltype, $parent, $typesf, $group_unset , $optionalType , self::$export_instance->allpodsfields);
+				$this->getCustomFieldValue($id, $value, $checkRep, $allacf, $typeOftypesField, $alltype, $parent, $typesf, $group_unset , $optionalType , self::$export_instance->allpodsfields ,$metabox_fields, $module);
 					
 				if($value->meta_key == 'rank_math_schema_BlogPosting'){
 					$rank_value=$value->meta_value;	
@@ -362,7 +371,7 @@ class PostExport extends ExportExtension{
 		return $pods_fields;
 	}
 
-	public function getCustomFieldValue($id, $value, $checkRep, $allacf, $typeOftypesField, $alltype, $parent, $typesf, $group_unset , $optionalType , $pods_type){
+	public function getCustomFieldValue($id, $value, $checkRep, $allacf, $typeOftypesField, $alltype, $parent, $typesf, $group_unset , $optionalType , $pods_type, $metabox_fields, $module){
 
 		global $wpdb;
 		$taxonomies = get_taxonomies();
@@ -684,14 +693,73 @@ class PostExport extends ExportExtension{
 				}
 			}
 
+			elseif(is_array($metabox_fields) && array_key_exists($value->meta_key, $metabox_fields)){
+				$get_metabox_fieldtype = $metabox_fields[$value->meta_key]['type'];
+				
+				if($get_metabox_fieldtype == 'select' || $get_metabox_fieldtype == 'select_advanced' || $get_metabox_fieldtype == 'checkbox_list' || $get_metabox_fieldtype == 'text_list' || $get_metabox_fieldtype == 'file_advanced'){
+					
+					$metabox_metakey = $value->meta_key;
+					if($module == 'Users'){
+						$get_metabox_values = $wpdb->get_results("SELECT meta_value FROM {$wpdb->prefix}usermeta WHERE meta_key = '$metabox_metakey' AND user_id = $id ", ARRAY_A);
+					}else if($module == 'Categories' || $module == 'Taxonomies' || $module == 'Tags'){
+						$get_metabox_values = $wpdb->get_results("SELECT meta_value FROM {$wpdb->prefix}termmeta WHERE meta_key = '$metabox_metakey' AND term_id = $id ", ARRAY_A);
+					}else{	
+						$get_metabox_values = $wpdb->get_results("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE meta_key = '$metabox_metakey' AND post_id = $id ", ARRAY_A);
+					}
+			
+					$metabox_values = array_column($get_metabox_values, 'meta_value');
+					if($get_metabox_fieldtype == 'file_advanced' || $get_metabox_fieldtype == 'image_advanced'){
+						$get_metabox_file_url = [];
+						foreach($metabox_values as $metavalue){
+							$get_metabox_file_url[] = $wpdb->get_var("SELECT guid FROM {$wpdb->prefix}posts WHERE ID = $metavalue AND post_type = 'attachment' ");
+						}
+	
+						$metabox_file_value = implode(',', $get_metabox_file_url);
+						self::$export_instance->data[$id][ $value->meta_key ] = $metabox_file_value;
+					}
+					else{
+						$metabox_value = implode(',', $metabox_values);
+						self::$export_instance->data[$id][ $value->meta_key ] = $metabox_value;
+					}
+				}
+
+				elseif($get_metabox_fieldtype == 'fieldset_text'){
+					$fieldset_values = unserialize($value->meta_value);
+					$fieldset_value = implode(',', array_values($fieldset_values));
+					self::$export_instance->data[$id][ $value->meta_key ] = $fieldset_value;
+				}
+
+				elseif($get_metabox_fieldtype == 'post' || $get_metabox_fieldtype == 'taxonomy' || $get_metabox_fieldtype == 'user'){
+					if($get_metabox_fieldtype == 'post'){
+						$get_metabox_titles = $wpdb->get_var("SELECT post_title FROM {$wpdb->prefix}posts WHERE ID = $value->meta_value ");
+					}
+					elseif($get_metabox_fieldtype == 'taxonomy' || $get_metabox_fieldtype == 'taxonomy_advanced'){
+						$get_metabox_titles = $wpdb->get_var("SELECT name FROM {$wpdb->prefix}terms WHERE term_id = $value->meta_value ");
+					}
+					elseif($get_metabox_fieldtype == 'user'){
+						$get_metabox_titles = $wpdb->get_var("SELECT user_login FROM {$wpdb->prefix}users WHERE ID = $value->meta_value ");
+					}
+					self::$export_instance->data[$id][ $value->meta_key ] = $get_metabox_titles;
+				}
+
+				elseif($get_metabox_fieldtype == 'image' || $get_metabox_fieldtype == 'file'){
+					$upload_values = $value->meta_value;
+					$upload_value = $wpdb->get_var("SELECT guid FROM {$wpdb->prefix}posts WHERE ID = $upload_values AND post_type = 'attachment' ");
+					self::$export_instance->data[$id][ $value->meta_key ] = $upload_value;
+				}
+				else{
+					self::$export_instance->data[$id][ $value->meta_key ] = $value->meta_value;
+				}
+			}
+
 			else{
 				self::$export_instance->data[$id][ $value->meta_key ] = $value->meta_value;
 			}
 
-			if(preg_match('/wpcf-/',$value->meta_key)){
-				$value->meta_key = preg_replace('/wpcf-/','', $value->meta_key );
-				self::$export_instance->data[$id][ $value->meta_key ] = $value->meta_value;
-			}
+			// if(preg_match('/wpcf-/',$value->meta_key)){
+			// 	$value->meta_key = preg_replace('/wpcf-/','', $value->meta_key );
+			// 	self::$export_instance->data[$id][ $value->meta_key ] = $value->meta_value;
+			// }
 		}
 	}
 
@@ -755,6 +823,8 @@ class PostExport extends ExportExtension{
 				self::$export_instance->data[$termID]['description'] = $termDesc;
 				self::$export_instance->data[$termID]['parent'] = $termParent;
 				self::$export_instance->data[$termID]['TERMID'] = $termID;
+
+				self::$export_instance->getWPMLData($termID,$optionalType,$module);
 
 				$this->getPostsMetaDataBasedOnRecordId ($termID, $module, $optionalType);
 
@@ -828,7 +898,7 @@ class PostExport extends ExportExtension{
 				self::$export_instance->data[$termID]['description'] = $termDesc;
 
 				$this->getPostsMetaDataBasedOnRecordId ($termID, $module, $optionalType);
-
+				self::$export_instance->getWPMLData($termID,$optionalType,$module);
 				if(in_array('wordpress-seo/wp-seo.php', self::$export_instance->get_active_plugins())) {
 					$seo_yoast_taxonomies = get_option( 'wpseo_taxonomy_meta' );
 					if ( isset( $seo_yoast_taxonomies['post_tag'] ) ) {
