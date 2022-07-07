@@ -5,8 +5,8 @@ Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export, csv ex
 Requires at least: 5.0
 Tested up to: 6.0
 Requires PHP: 5.2.4
-Stable tag: 1.7.5
-Version: 1.7.5
+Stable tag: 1.7.6
+Version: 1.7.6
 Author: smackcoders
 Author URI: https://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -62,6 +62,7 @@ WP Customer Reviews – Reviews Export.
 MultiLanguage by Websoft.
 WooCommerce Product Bundles Plugin.
 Meta Box Plugin - Basic & Limited Advanced fields export.
+Pods - CPT along with All fields export
 
 = Other Useful Plugins & Addons By Smackcoders =
 
@@ -106,6 +107,9 @@ Yes, you can export all Custom Post listed in the drop down.
 No, there is no limitation on the records exported. 
 
 == Changelog ==
+= 1.7.6 =
+* Added: Export support for Meta Box plugin
+
 = 1.7.5 =
 * Added: Export support for Meta Box plugin
 
@@ -224,6 +228,9 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 1.7.6 =
+* Upgrade now for newly added features.
+
 = 1.7.5 =
 * Upgrade now for newly added features.
 

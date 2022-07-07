@@ -1261,6 +1261,26 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 				$result_query1 = $wpdb->get_results($query1);
 				if (!empty($result_query1)) {
 					foreach ($result_query1 as $posts) {
+
+						//pods export 
+						$post_type=isset($posts->post_type)?$posts->post_type:'';
+						$p_type=$post_type;
+						$posid = $wpdb->get_results("SELECT ID FROM {$wpdb->prefix}posts  where post_name='$p_type' and post_type='_pods_pod'");
+						foreach($posid as $podid){
+							$pods_id = $podid->ID;
+							$storage = $wpdb->get_results("SELECT meta_value FROM {$wpdb->prefix}postmeta  where post_id=$pods_id AND meta_key='storage'");
+							foreach($storage as $pod_storage){
+								$pod_stype = $pod_storage->meta_value;
+							}
+						}
+						if(isset($pod_stype) && $pod_stype=='table'){
+							$tab='pods_'.$p_type;
+							$tab_val = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}$tab where id=$id");
+							foreach($tab_val as $table_key =>$table_val ){
+								$posts = array_merge((array)$posts,(array)$table_val);
+							}
+						}
+
 						foreach ($posts as $post_key => $post_value) {
 							if ($post_key == 'post_status') {
 								if (is_sticky($id)) {

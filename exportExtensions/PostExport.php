@@ -680,10 +680,29 @@ class PostExport extends ExportExtension{
 					}
 
 					$pods_value = '';
-					foreach($pods_file_data as $pods_file_value){	
+					foreach($pods_file_data as $pods_file_value){
 						if(!empty($pods_file_value)){
 							if(is_array($pods_file_value)){
-								$pods_value .= $pods_file_value['guid'] . ',';
+								$pods_file_value['post_type']=isset($pods_file_value['post_type'])?$pods_file_value['post_type']:'';
+								$posts_type=$pods_file_value['post_type'];
+								if($posts_type=='attachment'){
+									$pods_value .= $pods_file_value['guid'] . ',';
+								}
+								elseif($posts_type!=='attachment'){
+									$pods_file_value['guid']=isset($pods_file_value['guid'])?$pods_file_value['guid']:'';
+									$p_guid=$pods_file_value['guid'];
+									$pod_tit =  $wpdb->get_results("SELECT post_title FROM {$wpdb->prefix}posts where guid='$p_guid'");	
+									if(!empty($pod_tit)){
+										foreach($pod_tit as $pods_title){
+											$pods_title_value=$pods_title->post_title;
+											$pods_value .= $pods_title_value . ',';
+										}
+									}
+									else{
+										$podstaxval = $pods_file_value['name'];
+									  $pods_value .= $podstaxval. ',';
+									}
+								}
 							}else{
 								$pods_value .= $pods_file_value . ',';
 							}
