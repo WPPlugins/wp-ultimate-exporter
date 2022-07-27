@@ -3,10 +3,10 @@ Contributors: smackcoders
 Donate link: https://www.paypal.me/smackcoders
 Tags: WordPress exporter, wp exporter, CSV, exporter, all export, export, csv export
 Requires at least: 5.0
-Tested up to: 6.0
+Tested up to: 6.0.1
 Requires PHP: 5.2.4
-Stable tag: 1.7.6
-Version: 1.7.6
+Stable tag: 1.7.7
+Version: 1.7.7
 Author: smackcoders
 Author URI: https://profiles.wordpress.org/smackcoders/
 License: GPLv2 or later
@@ -63,6 +63,7 @@ MultiLanguage by Websoft.
 WooCommerce Product Bundles Plugin.
 Meta Box Plugin - Basic & Limited Advanced fields export.
 Pods - CPT along with All fields export
+JetEngine - Basic custom fields export
 
 = Other Useful Plugins & Addons By Smackcoders =
 
@@ -107,6 +108,9 @@ Yes, you can export all Custom Post listed in the drop down.
 No, there is no limitation on the records exported. 
 
 == Changelog ==
+= 1.7.7 =
+* Added: Export support for JetEngine Metabox - Basic Fields
+
 = 1.7.6 =
 * Added: Export support for Meta Box plugin
 
@@ -228,6 +232,9 @@ No, there is no limitation on the records exported.
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 1.7.7 =
+* Upgrade now to get JetEngine custom field's export feature
+
 = 1.7.6 =
 * Upgrade now for newly added features.
 
