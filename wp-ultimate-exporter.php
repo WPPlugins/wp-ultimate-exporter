@@ -10,7 +10,7 @@
  *
  * @wordpress-plugin
  * Plugin Name: WP Ultimate Exporter
- * Version:     1.7.7
+ * Version:     1.7.8
  * Plugin URI:  https://www.smackcoders.com/ultimate-exporter.html
  * Description: Backup tool to export all your WordPress data as CSV file. eCommerce data of WooCommerce, MarketPress, eCommerce, eShop, Custom Post and Custom field information along with default WordPress modules.
  * Author:      Smackcoders
@@ -63,12 +63,15 @@ if (is_plugin_active('wp-ultimate-exporter/wp-ultimate-exporter.php')) {
 
 if(! class_exists('Smackcoders\SMEXP\ExportExtension')){
 	deactivate_plugins(plugin_basename(__FILE__));
+	if(isset($_GET['activate']))
+		unset($_GET['activate']);
+	add_action( 'admin_notices', 'Smackcoders\\SMEXP\\Notice_msg_exporter_free' );
 }
 else {
 class ExpCSVHandler extends ExportExtension{
 
 	protected static $instance = null,$install,$exp_instance;
-	public $version = '1.7.7';
+	public $version = '1.7.8';
 
 	public function __construct(){ 
 		$this->plugin = Plugin::getInstance();
@@ -80,31 +83,12 @@ class ExpCSVHandler extends ExportExtension{
 			ExpCSVHandler::$install = ExpInstall::getInstance();
 			ExpCSVHandler::$exp_instance = ExportExtension::getInstance();
 			add_filter( 'plugin_row_meta' . plugin_basename( __FILE__ ),  array(ExpCSVHandler::$install, 'plugin_row_meta'), 10, 2 );
-			add_action('plugin_action_links_' . plugin_basename( __FILE__ ), array(ExpCSVHandler::$install, 'plugin_row_meta'), 10, 3);
-
-			self::init_hooks();
+			add_action('plugin_action_links_' . plugin_basename( __FILE__ ), array(ExpCSVHandler::$install, 'plugin_row_meta'), 10, 3);			
 
 			return ExpCSVHandler::$instance;
 		}
 		return ExpCSVHandler::$instance;
-	}
-
-	public static function init_hooks() {
-
-		add_action( 'admin_notices', array(ExpCSVHandler::$instance,'admin_notice_exporter_free'));
-	}
-
-	public static function admin_notice_exporter_free() {
-		global $pagenow;
-		$active_plugins = get_option( "active_plugins" );
-		if ( $pagenow == 'plugins.php' && !in_array('wp-ultimate-csv-importer/wp-ultimate-csv-importer.php', $active_plugins) ) {
-?>
-				    <div class="notice notice-warning is-dismissible" >
-					<p> WP Ultimate Exporter is an addon of <a href="https://wordpress.org/plugins/wp-ultimate-csv-importer" target="blank" style="cursor: pointer;text-decoration:none">WP Ultimate CSV Importer</a> plugin, kindly install it to continue using WP ultimate exporter. </p>
-				    </div>
-<?php 
-		}
-	}
+	}	
 
 	/**
 	 * Init UserSmCSVHandlerPro when WordPress Initialises.
@@ -143,3 +127,13 @@ if (in_array($request_page, $plugin_pages) || in_array($request_action, $plugin_
 	global $export_class;
 	$export_class = new ExpCSVHandler();
 }
+
+function Notice_msg_exporter_free() {
+	
+?>
+				<div class="notice notice-warning is-dismissible" >
+				<p> WP Ultimate Exporter is an addon of <a href="https://wordpress.org/plugins/wp-ultimate-csv-importer" target="blank" style="cursor: pointer;text-decoration:none">WP Ultimate CSV Importer</a> plugin, kindly install it to continue using WP ultimate exporter. </p>
+				</div>
+<?php 
+	
+}?>
