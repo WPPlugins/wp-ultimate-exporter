@@ -264,7 +264,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 		elseif($module == 'CustomerReviews'){
 			$optionalType = 'wpcr3_review';
 		}
-		elseif($module == 'WooCommerce' || $module == 'WooCommerceOrders' || $module == 'WooCommerceCoupons' || $module == 'WooCommerceRefunds' || $module == 'WooCommerceVariations' || $module == 'Marketpress' ){
+		elseif($module == 'WooCommerce' || $module == 'WooCommerceOrders' || $module == 'WooCommerceCoupons' || $module == 'WooCommerceRefunds' || $module == 'WooCommerceVariations'){
 			$optionalType = 'product';
 		}
 		elseif($module == 'WooCommerce'){
@@ -309,14 +309,12 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 		case 'Pages':
 		case 'CustomPosts':
 		case 'WooCommerce':
-		case 'Marketpress':
 		case 'WooCommerceVariations':
 		case 'WooCommerceOrders':
 		case 'WooCommerceCoupons':
 		case 'WooCommerceRefunds':
 		case 'WPeCommerce':
 		case 'WPeCommerceCoupons':
-		case 'eShop':
 			self::FetchDataByPostTypes();
 			break;
 		case 'Users':
@@ -827,7 +825,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 	public function getTermsAndTaxonomies ($id, $type, $optionalType) {
 		$TermsData = array();
 
-		if($type == 'WooCommerce' || $type == 'Marketpress' || ($type == 'CustomPosts' && $type == 'WooCommerce')) {
+		if($type == 'WooCommerce' || ($type == 'CustomPosts' && $type == 'WooCommerce')) {
 			$type = 'product';
 			$postTags = '';
 			$taxonomies = get_object_taxonomies($type);
@@ -863,7 +861,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 					$this->data[$id][$taxonomy] = $postCategory;
 				}
 			}
-			if(($type == 'WooCommerce' && $type != 'CustomPosts') || $type == 'Marketpress' ) {
+			if($type == 'WooCommerce' && $type != 'CustomPosts') {
 				$product = wc_get_product	($id);
 				$pro_type = $product->get_type();
 				switch ($pro_type) {

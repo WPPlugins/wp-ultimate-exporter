@@ -60,9 +60,6 @@ class PostExport extends ExportExtension{
 		} elseif ($module == 'WooCommerceOrders') {
 			$module = 'shop_order';
 		}
-		elseif ($module == 'Marketpress') {
-			$module = 'product';
-		}
 		elseif ($module == 'WooCommerceCoupons') {
 			$module = 'shop_coupon';
 		}
@@ -162,12 +159,9 @@ class PostExport extends ExportExtension{
 				$get_post_ids .= " and post_date >= '" . $conditions['specific_period']['from'] . "' and post_date <= '" . $conditions['specific_period']['to'] . " 23:00:00'";
 			}
 		}
-		if($module == 'eshop')
-			$get_post_ids .= " and pm.meta_key = '_eshop_product'";
 		if($module == 'woocommerce')
 			$get_post_ids .= " and pm.meta_key = '_sku'";
-		// if($module == 'marketpress')
-		// 	$get_post_ids .= " and pm.meta_key = 'mp_sku'";
+		
 		if($module == 'wpcommerce')
 			$get_post_ids .= " and pm.meta_key = '_wpsc_sku'";
 
@@ -227,7 +221,7 @@ class PostExport extends ExportExtension{
 
 	public function import_post_types($import_type, $importAs = null) {	
 		$import_type = trim($import_type);
-		$module = array('Posts' => 'post', 'Pages' => 'page', 'Users' => 'user', 'Comments' => 'comments', 'Taxonomies' => $importAs, 'CustomerReviews' =>'wpcr3_review', 'Categories' => 'categories', 'Tags' => 'tags', 'eShop' => 'post', 'WooCommerce' => 'product', 'WPeCommerce' => 'wpsc-product','WPeCommerceCoupons' => 'wpsc-product', 'Marketpress' => 'product', 'MarketPressVariations' => 'mp_product_variation','WooCommerceVariations' => 'product', 'WooCommerceOrders' => 'product', 'WooCommerceCoupons' => 'product', 'WooCommerceRefunds' => 'product', 'CustomPosts' => $importAs);
+		$module = array('Posts' => 'post', 'Pages' => 'page', 'Users' => 'user', 'Comments' => 'comments', 'Taxonomies' => $importAs, 'CustomerReviews' =>'wpcr3_review', 'Categories' => 'categories', 'Tags' => 'tags', 'WooCommerce' => 'product', 'WPeCommerce' => 'wpsc-product','WPeCommerceCoupons' => 'wpsc-product','WooCommerceVariations' => 'product', 'WooCommerceOrders' => 'product', 'WooCommerceCoupons' => 'product', 'WooCommerceRefunds' => 'product', 'CustomPosts' => $importAs);
 		foreach (get_taxonomies() as $key => $taxonomy) {
 			$module[$taxonomy] = $taxonomy;
 		}

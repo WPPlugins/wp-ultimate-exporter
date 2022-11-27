@@ -10,9 +10,9 @@
  *
  * @wordpress-plugin
  * Plugin Name: WP Ultimate Exporter
- * Version:     1.7.8
+ * Version:     1.7.9
  * Plugin URI:  https://www.smackcoders.com/ultimate-exporter.html
- * Description: Backup tool to export all your WordPress data as CSV file. eCommerce data of WooCommerce, MarketPress, eCommerce, eShop, Custom Post and Custom field information along with default WordPress modules.
+ * Description: Backup tool to export all your WordPress data as CSV file. eCommerce data of WooCommerce, eCommerce, Custom Post and Custom field information along with default WordPress modules.
  * Author:      Smackcoders
  * Author URI:  https://www.smackcoders.com/wordpress.html
  * Text Domain: wp-ultimate-exporter
@@ -61,17 +61,15 @@ if (is_plugin_active('wp-ultimate-exporter/wp-ultimate-exporter.php')) {
 	}
 }
 
-if(! class_exists('Smackcoders\SMEXP\ExportExtension')){
-	deactivate_plugins(plugin_basename(__FILE__));
-	if(isset($_GET['activate']))
-		unset($_GET['activate']);
+if(! class_exists('Smackcoders\SMEXP\ExportExtension')){	
+	ExpInstall::init(plugin_basename( __FILE__ ));	
 	add_action( 'admin_notices', 'Smackcoders\\SMEXP\\Notice_msg_exporter_free' );
 }
 else {
 class ExpCSVHandler extends ExportExtension{
 
 	protected static $instance = null,$install,$exp_instance;
-	public $version = '1.7.8';
+	public $version = '1.7.9';
 
 	public function __construct(){ 
 		$this->plugin = Plugin::getInstance();
@@ -82,9 +80,7 @@ class ExpCSVHandler extends ExportExtension{
 			ExpCSVHandler::$instance = new ExpCSVHandler;	
 			ExpCSVHandler::$install = ExpInstall::getInstance();
 			ExpCSVHandler::$exp_instance = ExportExtension::getInstance();
-			add_filter( 'plugin_row_meta' . plugin_basename( __FILE__ ),  array(ExpCSVHandler::$install, 'plugin_row_meta'), 10, 2 );
-			add_action('plugin_action_links_' . plugin_basename( __FILE__ ), array(ExpCSVHandler::$install, 'plugin_row_meta'), 10, 3);			
-
+			
 			return ExpCSVHandler::$instance;
 		}
 		return ExpCSVHandler::$instance;
@@ -113,19 +109,8 @@ function onpluginsload(){
 	$request_page = isset($_REQUEST['page']) ? $_REQUEST['page'] : '';
 	$request_action = isset($_REQUEST['action']) ? $_REQUEST['action'] : '';
 	if (in_array($request_page, $plugin_pages) || in_array($request_action, $plugin_ajax_hooks)) {
-		$plugin = ExpCSVHandler::getInstance();
+		$plugin = ExpCSVHandler::getInstance();						
 	}
-}
-
-$plugin_pages = ['com.smackcoders.csvimporternew.menu'];
-include __DIR__ . '/wp-exp-hooks.php';
-global $plugin_ajax_hooks;
-
-$request_page = isset($_REQUEST['page']) ? $_REQUEST['page'] : '';
-$request_action = isset($_REQUEST['action']) ? $_REQUEST['action'] : '';
-if (in_array($request_page, $plugin_pages) || in_array($request_action, $plugin_ajax_hooks)) {
-	global $export_class;
-	$export_class = new ExpCSVHandler();
 }
 
 function Notice_msg_exporter_free() {
