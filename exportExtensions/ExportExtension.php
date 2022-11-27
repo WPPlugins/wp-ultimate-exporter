@@ -32,7 +32,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 	public $export_mode;
 	public $export_log = array();
 	public $limit;
-	protected static $instance = null,$mapping_instance,$export_handler,$post_export,$woocom_export,$review_export,$ecom_export;
+	protected static $instance = null,$mapping_instance,$metabox_export,$jetengine_export,$export_handler,$post_export,$woocom_export,$review_export,$ecom_export,$learnpress_export;
 	protected $plugin,$activateCrm,$crmFunctionInstance;
 	public $plugisnScreenHookSuffix=null;
 
@@ -43,6 +43,9 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 			ExportExtension::$post_export = PostExport::getInstance();
 			ExportExtension::$woocom_export = WooCommerceExport::getInstance();
 			ExportExtension::$review_export = CustomerReviewExport::getInstance();
+			ExportExtension::$learnpress_export = LearnPressExport::getInstance();
+			ExportExtension::$jetengine_export = JetEngineExport::getInstance();
+			ExportExtension::$metabox_export = metabox::getInstance();
 			self::$instance->doHooks();
 		}
 		return self::$instance;
@@ -685,15 +688,15 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 					ExportExtension::$ecom_export->getEcomCouponData($postId, $this->module, $this->optionalType);
 
 				if($this->optionalType == 'lp_course')
-					ExportExtension::$woocom_export->getCourseData($postId);
+					ExportExtension::$learnpress_export->getCourseData($postId);
 				if($this->optionalType == 'lp_lesson')
-					ExportExtension::$woocom_export->getLessonData($postId);
+					ExportExtension::$learnpress_export->getLessonData($postId);
 				if($this->optionalType == 'lp_quiz')
-					ExportExtension::$woocom_export->getQuizData($postId);
+					ExportExtension::$learnpress_export->getQuizData($postId);
 				if($this->optionalType == 'lp_question')
-					ExportExtension::$woocom_export->getQuestionData($postId);
+					ExportExtension::$learnpress_export->getQuestionData($postId);
 				if($this->optionalType == 'lp_order')
-					ExportExtension::$woocom_export->getOrderData($postId);
+					ExportExtension::$learnpress_export->getOrderData($postId);
 
 				
 				if($this->optionalType == 'nav_menu_item')
@@ -713,6 +716,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 					}
 			}
 		}
+		
 		/** End post format */
 		$result = self::finalDataToExport($this->data, $this->module);
 
@@ -918,9 +922,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 					$get_categories = wp_get_post_terms( $id, $taxonomy );
 					if($get_categories){
 						$postCategory = $this->hierarchy_based_term_name($get_categories, $taxonomy);
-						// foreach($get_categories as $category){
-						// 	$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy).',';
-						// }
+						
 					}
 					$postCategory = substr($postCategory, 0 , -1);
 					$this->data[$id]['product_category'] = $postCategory;
@@ -928,9 +930,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 					$get_categories = wp_get_post_terms( $id, $taxonomy );
 					if($get_categories){
 						$postCategory = $this->hierarchy_based_term_name($get_categories, $taxonomy);
-						// foreach($get_categories as $category){
-						// 	$postCategory .= $this->hierarchy_based_term_name($category, $taxonomy).',';
-						// }
+					
 					}
 					$postCategory = substr($postCategory, 0 , -1);
 					$this->data[$id]['product_category'] = $postCategory;
@@ -1032,15 +1032,10 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 										if($termName == 'post_category'){
 											$postCategory = '';
 											$get_categories = wp_get_post_categories($id, array('fields' => 'names'));
-											// foreach ($get_categories as $category) {
-											// 	$postCategory .= $category . ',';
-											// }
+											
 											$postterm1= substr($this->hierarchy_based_term_name($taxo1, $taxanomy_name), 0 , -1);
 											$this->data[$id][$termName] = $postterm1;
-											// $postCategory = substr($postCategory, 0, -1);
-											// if( $this->data[$id][$termName] == '' ) {
-											// 	$this->data[$id][$termName] = $postCategory;
-											// }
+										
 										}
 		
 									}
@@ -1105,7 +1100,6 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 			$check=$wpdb->get_var("select taxonomy from $wpdb->term_taxonomy where term_id ='{$termids}'");
 			if($check == 'category'){
 				$category=$wpdb->get_var("select name from $wpdb->terms where term_id ='{$termids}'");
-				//$this->data[$id]['post_category'] = $category;
 			}
 			elseif($check =='language'){
 				$language=$wpdb->get_var("select description from $wpdb->term_taxonomy where term_id ='{$termids}'");
@@ -1125,7 +1119,6 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 			}
 			elseif($check == 'post_tag'){
 				$tag=$wpdb->get_var("select name from $wpdb->terms where term_id ='{$termids}'");
-				//$this->data[$id]['post_tag'] = $tag;
 				
 			}
 		}
@@ -1189,7 +1182,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 				try {
 
 					file_put_contents( $file, $csvData, FILE_APPEND | LOCK_EX );
-					//$this->splitCSV($file, $ex, $spsize, $this->exportType);
+					
 			} catch (\Exception $e) {
 				// TODO - write exception in log
 			}
@@ -1323,12 +1316,9 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 					}
 					$args = array('element_id' => $id ,'element_type' => $get_element_type);
 					$get_language_code = apply_filters( 'wpml_element_language_code', null, $args );
-					// $code = apply_filters( 'wpml_post_language_details', null,  $id );
-					// $get_language_code = $code['language_code'];
-					//$get_language_code = $wpdb->get_var("select language_code from {$icl_translation_table} where element_id ='{$id}'");
+				
 					$get_source_language = $wpdb->get_var("select source_language_code from {$icl_translation_table} where element_id ='{$id}' and language_code ='{$get_language_code}'");
-					//$get_trid = $wpdb->get_var("select trid from {$icl_translation_table} where element_id ='{$id}'");
-					 
+					
 					$get_trid = apply_filters( 'wpml_element_trid', NULL, $id,$get_element_type );
 					if(!empty($get_source_language)){
 						$original_element_id_prepared = $wpdb->prepare(
@@ -1418,7 +1408,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 						}
 						else{
 							$key = $hKey;
-							$rowValue['post_type'] = '';
+							//$rowValue['post_type'] = '';
 							// Replace the third party plugin name from the fieldname
 							$key = $this->replace_prefix_aioseop_from_fieldname($key);
 							$key = $this->replace_prefix_yoast_wpseo_from_fieldname($key);
@@ -1441,6 +1431,9 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 								else if(isset($rowValue['_'.$key])){ // Is wp custom fields
 									$rowValue[$key] = $this->returnMetaValueAsCustomerInput($rowValue['_'.$key], $hKey);
 								}
+								else if($fieldvalue = $this->getWoocommerceMetaValue($key, $rowValue['post_type'], $rowValue)){
+									$rowValue[$key] = $fieldvalue;
+								}	
 								else if(isset($rowValue['ID']) && $aioseo_field_value = $this->getaioseoFieldValue($rowValue['ID'])){
 									$rowValue['og_title'] = $aioseo_field_value[0]->og_title;
 									$rowValue['og_description']= $aioseo_field_value[0]->og_description;
@@ -1872,7 +1865,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 	
 					}else{
 						
-					    //if($terms->parent == 0){
+					   
 						if(in_array($terms->name,$tempo)){
 						
 								$termo .= $terms->name.',';
@@ -1882,15 +1875,8 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 				}
 				return $termo;
 
-				// $temp_hierarchy_terms = [];
-				// if(!empty($term->parent)){
-				// 	$temp_hierarchy_terms[] = $term->name;
-				// 	$hierarchy_terms = $this->call_back_to_get_parent($term->parent, $taxanomy_type, $temp_hierarchy_terms);
-				// 	return $this->split_terms_by_arrow($hierarchy_terms);
-
-				// }else{
-				// 	return $term->name;
-				// }
+				
+		
 			}
 
 			public function hierarchy_based_term_cat_name($term, $taxanomy_type){
@@ -1957,6 +1943,65 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 				//return implode('>', $hierarchy_terms);
 				return $terms_value;
 			}
+
+			public function getWoocommerceMetaValue($fieldname, $post_type, $post){
+				$post_type=isset($post_type)?$post_type:'';
+				if($post_type == 'shop_order_refund'){
+					switch ($fieldname) {
+					case 'REFUNDID':
+						return $post['ID'];
+					default:
+						return $post[$fieldname];
+					}
+				}else if($post_type == 'shop_order'){
+					switch ($fieldname) {
+					case 'ORDERID':
+						return $post['ID'];
+					case 'order_status':
+						return $post['post_status'];
+					case 'customer_note':
+						return $post['post_excerpt'];
+					case 'order_date':
+						return $post['post_date'];
+					default:
+						return $post[$fieldname];
+					}
+				}else if($post_type == 'shop_coupon'){
+					switch ($fieldname) {
+					case 'COUPONID':
+						return $post['ID'];
+					case 'coupon_status':
+						return $post['post_status'];
+					case 'description':
+						return $post['post_excerpt'];
+					case 'coupon_date':
+						return $post['post_date'];
+					case 'coupon_code':
+						return $post['post_title'];
+					case 'expiry_date':
+						if(isset($post['date_expires'])){
+						$timeinfo=date('m/d/Y',$post['date_expires']);
+						}
+						$timeinfo=isset($timeinfo)?$timeinfo:'';
+						return $timeinfo;		
+					default:
+						return $post[$fieldname];
+					}
+				}else if($post_type == 'product_variation'){
+					switch ($fieldname) {
+					case 'VARIATIONID':
+						return $post['ID'];
+					case 'PRODUCTID':
+						return $post['post_parent'];
+					case 'VARIATIONSKU':
+						return $post['sku'];
+					default:
+						return $post[$fieldname];
+					}
+				}
+				return false;
+			}
+
 }
 
 return new exportExtension();
