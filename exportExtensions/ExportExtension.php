@@ -70,8 +70,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 		global $wpdb;
 		//$module = 'WooCommerce';
 		$module = sanitize_text_field($_POST['module']);
-		//$_POST['optionalType'] = '';
-	//	$optionalType = sanitize_text_field($_POST['optionalType']);
+		
 		$optionalType = isset($_POST['optionalType'])?sanitize_text_field($_POST['optionalType']):'';
 		if ($module == 'WooCommerceOrders') {
 			$module = 'shop_order';
@@ -307,6 +306,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 	 * Export records based on the requested module
 	 */
 	public function exportData( ) {
+		$this->mode=isset($this->mode)?$this->mode:'';
 		switch ($this->module) {
 		case 'Posts':
 		case 'Pages':
@@ -335,7 +335,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 		case 'Tags':
 			ExportExtension::$post_export->FetchTags($this->mode,$this->module,$this->optionalType);
 		case 'Taxonomies':
-			ExportExtension::$woocom_export->FetchTaxonomies($this->module, $this->optionalType, $this->mode);
+			ExportExtension::$woocom_export->FetchTaxonomies($this->module, $this->optionalType);
 			break;
 
 		}
@@ -1023,11 +1023,8 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 											foreach ($get_tags as $tags) {
 												$postTags .= $tags . ',';
 											}
-											$postTags = substr($postTags, 0, -1);
-							
-											//if( $this->data[$id][$termName] == '' ) {
-												$this->data[$id][$termName] = $postTags;
-											//}
+											$postTags = substr($postTags, 0, -1);																		
+											$this->data[$id][$termName] = $postTags;											
 										}
 										if($termName == 'post_category'){
 											$postCategory = '';
@@ -1408,7 +1405,7 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 						}
 						else{
 							$key = $hKey;
-							//$rowValue['post_type'] = '';
+							$rowValue['post_type'] = isset($rowValue['post_type']) ? $rowValue['post_type'] : '';
 							// Replace the third party plugin name from the fieldname
 							$key = $this->replace_prefix_aioseop_from_fieldname($key);
 							$key = $this->replace_prefix_yoast_wpseo_from_fieldname($key);

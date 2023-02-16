@@ -64,17 +64,7 @@ class CustomerReviewExport extends ExportExtension{
 			$get_customer_reviews .= " and post_status in ('publish','draft','future','private','pending')";
 		}
 
-		/**
-		 * Check for specific period
-		 */
-
-		// if($conditions['specific_period']['from'] == $conditions['specific_period']['to']){
-		// 	$get_customer_reviews .= " and c.comment_date >= '" . $conditions['specific_period']['from'] . "'";
-		// 	}
-		// else{
-		// 	$get_customer_reviews .= " and c.comment_date >= '" . $conditions['specific_period']['from'] . "' and c.comment_date <= '" . $conditions['specific_period']['to'] . "'";
-		// 	}
-
+		
 		/**
 		 * Check for specific authors
 		 */
@@ -104,35 +94,28 @@ class CustomerReviewExport extends ExportExtension{
 						foreach ($posts as $post_key => $post_value) {
 							$post_key = CustomerReviewExport::$export_instance->change_fieldname_depends_on_post_type('wpcr3_review', $post_key);
 							if ($post_key == 'post_status') {
-								if (is_sticky($reviewId)) {
-							//		$headers[] = $post_key;
+								if (is_sticky($reviewId)) {							
 									CustomerReviewExport::$export_instance->data[$reviewId][$post_key] = 'Sticky';
 									$post_status = 'Sticky';
-								} else {
-							//		$headers[] = $post_key;
+								} else {							
 									CustomerReviewExport::$export_instance->data[$reviewId][$post_key] = $post_value;
 									$post_status = $post_value;
 								}
-							} else {
-								//	$headers[] = $post_key;
+							} else {								
 								CustomerReviewExport::$export_instance->data[$reviewId][$post_key] = $post_value;
 							}
 							if ($post_key == 'post_password') {
-								if ($post_value) {
-							//		$headers[] = $post_key;
+								if ($post_value) {							
 									CustomerReviewExport::$export_instance->data[$reviewId]['post_status'] = "{" . $post_value . "}";
-								} else {
-							//		$headers[] = $post_key;
+								} else {							
 									CustomerReviewExport::$export_instance->data[$reviewId]['post_status'] = $post_status;
 								}
 							}
 							if ($post_key == 'comment_status') {
-								if ($post_value == 'closed') {
-							//		$headers[] = $post_key;
+								if ($post_value == 'closed') {							
 									CustomerReviewExport::$export_instance->data[$reviewId]['comment_status'] = 0;
 								}
-								if ($post_value == 'open') {
-							//		$headers[] = $post_key;
+								if ($post_value == 'open') {							
 									CustomerReviewExport::$export_instance->data[$reviewId]['comment_status'] = 1;
 								}
 							}
@@ -158,8 +141,7 @@ class CustomerReviewExport extends ExportExtension{
 							$value->meta_key = 'featured_image';
 							CustomerReviewExport::$export_instance->data[$reviewId][$value->meta_key] = $attachment_file;
 						} else {
-							CustomerReviewExport::$export_instance->data[$reviewId][$value->meta_key] = $value->meta_value;
-						//	$headers[] = $value->meta_key;
+							CustomerReviewExport::$export_instance->data[$reviewId][$value->meta_key] = $value->meta_value;						
 						}
 				endforeach;
 				endif;

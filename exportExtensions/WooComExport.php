@@ -686,6 +686,7 @@ class WooCommerceExport extends ExportExtension{
 				}
 			}
 		}
+		
 		$result = self::$export_instance->finalDataToExport(self::$export_instance->data , $module);
 		if($mode == null)
 			self::$export_instance->proceedExport($result);

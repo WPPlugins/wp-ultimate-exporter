@@ -5,8 +5,8 @@ Tags: exporter, product export, migration, csv, XML, export, csv export, order e
 Requires at least: 5.0
 Tested up to: 6.1.1
 Requires PHP: 5.2.4
-Stable tag: 2.0
-Version: 2.0
+Stable tag: 2.1
+Version: 2.1
 Author: smackcoders
 Plugin URI: https://wordpress.org/plugins/wp-ultimate-csv-importer
 Author URI: https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html
@@ -396,6 +396,9 @@ In the case of WooCommerce customers below listed user meta is exported
 - shipping_country
 
 == Changelog ==
+= 2.0.1 =
+* Fixed: Minor bug fixes 
+* Fixed: WooCommerce Orders export
 
 = 2.0 =
 * Added: support for WooCommerce Orders export
@@ -540,6 +543,8 @@ In the case of WooCommerce customers below listed user meta is exported
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 2.0.1 =
+* Upgrade now to get the latest updates
 
 = 2.0 =
 * Must upgrade now for WooCommerce Orders, Coupons, and Refunds Export. And XLS, XML, JSON export file formats with improved UX and bug fixes

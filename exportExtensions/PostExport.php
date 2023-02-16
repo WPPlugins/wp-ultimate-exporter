@@ -909,19 +909,22 @@ class PostExport extends ExportExtension{
 					self::$export_instance->data[$id][ $value->meta_key ] = substr($typedata, 0, -1);
 				}
 				elseif ($typeoftype == 'date') {
-					self::$export_instance->data[$id][ $value->meta_key ] = date('Y-m-d', $value->meta_value);
+					if(!empty($value->meta_value))
+						self::$export_instance->data[$id][ $value->meta_key ] = date('Y-m-d', $value->meta_value);
+					else
+						self::$export_instance->data[$id][ $value->meta_key ] = $value->meta_value;
 				}
 				else{
 					self::$export_instance->data[$id][ $value->meta_key ] = $value->meta_value;
 				}
 				//TYPES Allow multiple-instances of this field
 				$multi_row = '_'.$value->meta_key.'-sort-order';
-				$multi_data = get_post_meta($id,$multi_row);
-				$multi_data = $multi_data[0];
+				$multi_data = get_post_meta($id,$multi_row);				
+				$multi_data = isset($multi_data[0]) ? $multi_data[0] : $multi_data;
 				if(is_array($multi_data)){
 					foreach($multi_data as $k => $mid){
 						$m_data = $this->get_common_post_metadata($mid);
-						if($typeoftype == 'date')
+						if($typeoftype == 'date' && !empty($m_data['meta_value']) )
 							$multi_data[$k] = date('Y-m-d H:i:s',$m_data['meta_value']);
 						else
 							$multi_data[$k] = $m_data['meta_value'];			                                      				       }
