@@ -3,7 +3,7 @@ Contributors: smackcoders
 Donate link: https://www.paypal.me/smackcoders
 Tags: exporter, product export, migration, csv, XML, export, csv export, order export, users, export users, woocommerce, orders, refunds, customers 
 Requires at least: 5.0
-Tested up to: 6.1.1
+Tested up to: 6.2
 Requires PHP: 5.2.4
 Stable tag: 2.1
 Version: 2.1
@@ -396,6 +396,10 @@ In the case of WooCommerce customers below listed user meta is exported
 - shipping_country
 
 == Changelog ==
+= 2.1 = 
+* Added: LifterLMS and MasterStudy LMS export support
+* Checked: 6.2 version compatibility
+
 = 2.0.1 =
 * Fixed: Minor bug fixes 
 * Fixed: WooCommerce Orders export
@@ -543,6 +547,9 @@ In the case of WooCommerce customers below listed user meta is exported
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 2.1 =
+* Upgrade now to get LifterLMS and MasterStudy LMS Support.
+
 = 2.0.1 =
 * Upgrade now to get the latest updates
 
