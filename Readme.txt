@@ -1,14 +1,14 @@
-	=== Export All Posts, Products, Orders, Refunds & Users ===
+		=== Export All Posts, Products, Orders, Refunds & Users ===
 Contributors: smackcoders
 Donate link: https://www.paypal.me/smackcoders
-Tags: exporter, product export, migration, csv, XML, export, csv export, order export, users, export users, woocommerce, orders, refunds, customers 
+Tags: product export, migration, csv export, order export, users export, woocommerce, orders, refunds, customers, export data, export, wordpress export
 Requires at least: 5.0
-Tested up to: 6.2
+Tested up to: 6.2.2
 Requires PHP: 5.2.4
-Stable tag: 2.1
-Version: 2.1
+Stable tag: 2.1.1
+Version: 2.1.1
 Author: smackcoders
-Plugin URI: https://wordpress.org/plugins/wp-ultimate-csv-importer
+Plugin URI: https://wordpress.org/plugins/wp-ultimate-exporter
 Author URI: https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html
 License: GPLv2 or later
 
@@ -18,9 +18,9 @@ Export Any Content Easily with This Popular WordPress Plugin!
 
 **Unlock Seamless Import-Export with WP CSV Ultimate Importer & Exporter Plugins Now!**
 
-WordPress export is a process to export all your content, structure, and assets from a WordPress site. This can be imported back or restored when needed with all the required details. 
+WordPress export is a process of exporting all your content, structure, and assets from a WordPress site. This can be imported back or restored when needed with all the required details. 
 
-This process is often required when you want to move the site content from 
+This process is often required when you want to move the site content from
 
 * one WordPress site to another,
 * to a different server or hosting, 
@@ -28,62 +28,68 @@ This process is often required when you want to move the site content from
 
 Exporting the content going to be simple with this plugin. There are several options to export all your content or certain types of content. If want to trim your content, you can use advanced filters to exclude unwanted and unused items.
 
-Note that WP ultimate exporter plugin is an add-on to the WP Ultimate CSV Importer. It helps to export the WordPress 
+Please note that the WP Ultimate Exporter plugin is an add-on to the WP Ultimate CSV Importer. It extends the functionality of the import plugin and enables the export of various WordPress elements such as 
 
 - Posts
 - Pages
 - Custom Posts
-- Post tags
+- Post Tags
 - Post Categories
 - Users & WooCommerce Customers
-- Taxonomies (New)
+- Taxonomies
 - WooCommerce Products
-- WooCommerce Variations (coming soon)
-- WooCommerce Orders (New)
-- WooCommerce Refunds (New)
-- WooCommerce Coupons (New)
+- WooCommerce Variations
+- WooCommerce Orders
+- WooCommerce Refunds
+- WooCommerce Coupons
 - Comments
 - Customer Reviews
 
-as WordPress export file formats like CSV or XML files. The advanced filter options will ease up the whole process. It helps to export only the data required without many complications. Also filters for author, delimiters, status, and time range are available.
+The plugin supports export file formats like CSV or XML. The advanced filter options will ease up the whole process. It helps to export only the data required without many complications. Also, filters for author, delimiters, status, and time range are available.
 
-**Imp. Note: This plugin is an add-on. To install the [WP Ultimate CSV Importer](https://wordpress.org/plugins/wp-ultimate-csv-importer/) plugin first proceed.**
+**Imp. Note: This plugin is an add-on. Therefore, before proceeding with the export, please install the [WP Ultimate CSV Importer](https://wordpress.org/plugins/wp-ultimate-csv-importer/) plugin first.**
 
-= Try it in action =
-Use one of our demo sites
 
-* [Free plugin demo site](https://demo.smackcoders.com/ultimatecsvimporter/wp-admin/admin.php?page=com.smackcoders.csvimporternew.menu).
-* [ Pro Plugin demo site](https://demo.smackcoders.com/wordpress/wp-admin/admin.php?page=sm-uci-dashboard).
-
-Please show your support by giving it a [rating](https://wordpress.org/support/view/plugin-reviews/wp-ultimate-exporter?rate=5#postform) :)
-
-= Highlights =
+= Key Features =
 * Easy export in two simple steps
 * Support for Post, Page, and Custom Post types
 * Export any custom fields along with post types 
 * Auto delimiters and forced quotes to avoid conflicts 
 * Date filter for a specific time range limit 
 * Filter data based on different post status 
-* Filter post data by authors name filter
+* Filter post data by author's name
+
 
 = Supported Modules To Export =
-* Core Module - Post, Page, Custom Post, Category, Tags, Users, Customer Reviews.
-* eCommerce Products – WooCommerce, MarketPress, WP e-Commerce.
-* SEO field - All-in-One SEO and Yoast SEO.
-* Custom fields – Toolset Types, ACF, CMB2, CustomPress, Custom Fields Suite, Pods, CCTM.
-* Custom Post – Types, CMB2, CustomPress, Pods, CPT UI, CCTM.
+* Core Module: Post, Page, Custom Post, Category, Tags, Users, Customer Reviews
+* eCommerce Products: WooCommerce, MarketPress, WP e-Commerce
+* SEO fields: All-in-One SEO and Yoast SEO
+* Custom fields: Toolset Types, ACF, CMB2, CustomPress, Custom Fields Suite, Pods, CCTM
+* Custom Post: Types, CMB2, CustomPress, Pods, CPT UI, CCTM
 
+
+= Try it in action =
+You can explore the functionality of the plugin through our demo sites:
+
+* [Free plugin demo site](https://demo.smackcoders.com/ultimatecsvimporter/wp-admin/admin.php?page=com.smackcoders.csvimporternew.menu&utm_source=WpOrg&utm_medium=Readme&utm_campaign=free_exporter).
+* [Pro plugin demo site](https://demo.smackcoders.com/wordpress/wp-admin/admin.php?page=sm-uci-dashboard&utm_source=WpOrg&utm_medium=Readme&utm_campaign=free_exporter).
+
+We appreciate your support! If you find the plugin useful, please consider giving it a [rating](https://wordpress.org/support/view/plugin-reviews/wp-ultimate-exporter?rate=5#postform) :)
 
 If you need a WordPress import & export tool, you can check on our [WP Ultimate CSV Importer](https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html?utm_source=WpOrg&utm_medium=Readme&utm_campaign=ListingTraffic) for advanced features.
 
-== How to export ==
-**Step-1: Module Selection**
-* Go to the export tab
-* Click on 'Proceed' to export.
 
-**Step-2: Advanced Filters**
-* To export the data based on filters, select export filters and specify the values.
-* Provide the filename and click 'Export', the exported file will be in CSV format.
+== How to Export ==
+**Step 1: Module Selection**
+* Go to the Export tab in the plugin.
+* Choose one module.
+* Click on 'Continue' to move next to export.
+
+**Step 2: Advanced Settings & Filters**
+* Provide the filename and file type.
+* To export the data based on filters, select any desired export filters and specify the values.
+* Click 'Export' and download the exported file in the configured file format.
+
 
 == Export Pages from WordPress ==
 
@@ -101,29 +107,28 @@ Once you have installed and activated the plugin, you can find it under the WP U
 
 
 **Export All Posts from WordPress with Images**
-Exporting your WordPress posts is a simple process that can be done in just a few minutes. There are advanced ways to export your WordPress posts. If you want to export your posts without any hassle with more control, then we recommend using Advanced filters to export as a CSV or XML file. 
+Exporting your WordPress posts is a simple process that can be done in just a few minutes. There are advanced ways to export your WordPress posts. If you want to export your posts without any hassle with more control, then we recommend using Advanced filters to export as a CSV or XML file.
 
 To export your WordPress posts, follow these steps:
 
 1. Install and activate both the WP Ultimate Importer plugin and the WP Ultimate Exporter plugin. 
 2. Upon activation, the plugin will add a new menu item labeled ‘Ultimate CSV Importer"
-
-When you're ready to export your WordPress posts, there are a few things to keep in mind. If you want to export your posts with featured images, make sure to select the "Include Featured Images" option in the Export tool.
+3. Please refer to the section above titled "How to Export" for further instructions.
 
 If you have any other questions, check our documentation or contact our support. 
 
 == Export WooCommerce ==
-Assuming you have a WooCommerce store up and running, use one of the options from the plugin export tab. Once you've made your selections name your file, choose the file format, and apply the advanced option to the Export.
+If you have a WooCommerce store that is operational, navigate to the export tab of the plugin and select one of the available options. Once you've made your selections name your file, choose the file format, and apply the advanced option to the Export.
 
-- WooCommerce Products: You can Export all Woocommerce products along with their images, containing all of the products and product data that you selected as a CSV file. 
-- WooCommerce Variations (New - will be added in V2.1): Do you have woocommerce product variations? just like products you can get variations that can be exported, manipulated, and imported back if needed.
-- WooCommerce Orders (New): exporting orders with status can help you prepare periodic reports, analyses, and studies.
-- WooCommerce Refunds (New): export refunds to calculate the percentage along with your sales and marketing reports. 
-- WooCommerce Coupons (New): the export can help you find the effectiveness of coupon offers and plan your future promotions
+- WooCommerce Products: You can Export all WooCommerce products along with their images, containing all of the products and product data that you selected as a CSV or any supported file. 
+- WooCommerce Variations: Do you have WooCommerce product variations? just like products you can get variations that can be exported, manipulated, and imported back if needed.
+- WooCommerce Orders: Exporting orders with status can help you prepare periodic reports, analyses, and studies.
+- WooCommerce Refunds: Export refunds to calculate the percentage along with your sales and marketing reports. 
+- WooCommerce Coupons: The export can help you find the effectiveness of coupon offers and plan your future promotions.
 
-This is useful if you need to export your products, variations, orders, and refund to a spreadsheet for further analysis or manipulation to import back. This file can be imported into another WooCommerce installation or store setup
+This is useful if you need to export your products, variations, orders, and refund to a spreadsheet for further analysis or manipulation to import back. This file can be imported into another WooCommerce installation or store setup.
 
-== Export Categories, Tags, and Taxonomies (New) ==
+== Export Categories, Tags, and Taxonomies ==
 
 Taxonomies in WordPress are a way to classify and organize posts and pages into different categories. These categories can be hierarchical, meaning one category is a parent of other child categories, or they can be "flat" without any hierarchy. Taxonomies make it easier to find related content by filtering out unrelated content. 
 
@@ -135,10 +140,10 @@ For example, if you had a blog about cars, you might create the following taxono
 
 If someone wanted to read your blog post about the 2020 Honda Accord, they could easily search for that specific make/model/year combination and find it quickly. 
 
-If you ever need to export your WordPress taxonomies, you can do so in either CSV or XML formats. To export them go to the  “Export” page, and choose from Post tags, Post Categories, or Taxonomies for custom taxonomies. Next, provide a file name and select the file format from CSV, XLS, XML, or JSON formats. Now apply advanced options and click to export and Download Export File.
+If you ever need to export your WordPress taxonomies, you can do so in either CSV or XML formats. To export them go to the  “Export” page, and choose from Post Tags, Post Categories, or Taxonomies for custom taxonomies. Next, provide a file name and select the file format from CSV, XLS, XML, or JSON formats. Now apply advanced options and click to export and Download the Export File.
 
 
-== Export users ==
+== Export Users ==
 
 There are a few different ways that you can export users in WordPress. 
 
@@ -150,17 +155,21 @@ Another way is to export users through this plugin to export all user data, incl
 
 Once you have exported your users into a CSV file, you can then import them into another WordPress site. This is how you can migrate your users to import all their data, including metadata, to a new server, hosting, or website from the CSV file.
 
+
 == Export Menus ==
-Click to load the plugin's export screen where you can select what you want to export i.e. menus here. Select "menu" from the list of options you want to export and then click on the Export Selected button. Name the file to process and download the file to your computer.
+
+Click 'Export' to load the plugin's export screen where you can select what you want to export i.e. menus here. Select "Custom Posts" >> choose "nav_menu_item" from the list of options from the dropdown you want to export and then click on the Continue button. Name the file to process, hit export and download the file to your computer.
 
 You can now upload this file to another WordPress site (same or different domain) by going to the plugin > Import tab in the WordPress admin. That's all there is to it!
+
+Watch this informative video tutorial on the WP Ultimate Exporter plugin including various third-party plugins data export.
+[youtube https://www.youtube.com/watch?v=vEt4MNzPIvY&list=PL2k3Ck1bFtbR9UJfZQNT2KHa44YdbVOnF&index=1&utm_source=WpOrg&utm_medium=Readme&utm_campaign=free_exporter]
 
 
 **More to Come**
 - One-click Website Export & Migrate
 - One Click All Import
 - Validation for advanced options and filters 
-- Download option for all 4 formats
 - WooCommerce reports & inventory manager
 - Improved log
 - Periodic Space cleanup 
@@ -168,7 +177,7 @@ You can now upload this file to another WordPress site (same or different domain
 = Supported 3rd Party Plugins = 
 * BBPress Plugin - Topic, Reply, and Forum Export.
 * LearnPress Plugin - Courses, Lessons, Quizzes, Orders, and Questions Export.
-* WooCommerce - Products with categories, attributes, tags, and Images exported.
+* WooCommerce - Products with categories, attributes, tags, and Images exported. Orders, Refunds, Variations, and Coupons can be exported.
 * All-in-One SEO Plugin - SEO Fields Export.
 * WP Customer Reviews – Reviews Export.
 * Multilanguage by Websoft.
@@ -186,20 +195,20 @@ Read the blog to know about our [latest WordPress add-on](https://www.smackcoder
 2. Activate the plugin in the WordPress plugin list.
 
 == Screenshots ==
-1. Module selection view.
-2. Export with specific delimiters.
-3. Export data uploaded in a specific period.
-4. Status-based CSV export.
-5. Export files published by a particular author
-6. Export only selected fields of any Post type.
+1. Module selection view in the Exporter Plugin.
+2. Export data with specific delimiters.
+3. Export data uploaded within a specific period.
+4. Perform Status-based CSV export.
+5. Export files published by a particular author.
+6. Select and export specific fields of any Post type.
 
 == Frequently Asked Questions ==
 
-= 1. How to export from WordPress =
+= 1. How can I export content from WordPress? =
 
 There are two ways to export your content: 
-1. through the WordPress admin panel 
-2. or by using an export plugin. 
+1. Through the WordPress admin panel.
+2. By using an export plugin. 
 
 Exporting through the WordPress Admin Panel is limited and there are plugins available with the most advanced features that the default tool does have. Primarily this export doesn't support CSV, Xls, or JSON files. 
 
@@ -214,11 +223,11 @@ If you prefer, you can also use this plugin to export your content as a CSV, XML
 From here, you can choose what to export, once you've made your selection, click the Export button and save the resulting file to your computer.
 
 
-= 2. How to export the whole WordPress site? how to export it from localhost =
+= 2. How can I export the entire WordPress site? How to export it from localhost? =
 
 If you want to export your entire WordPress site, including your settings and configuration, you will need to use a plugin or manual method. 
 
-For manual export 
+For manual export, 
 
 1. Back up your files as compressed files including wp-content or you can do it separately if the size is too big which you can merge later to the root folder. 
 
@@ -226,19 +235,19 @@ For manual export
 
 3. Finally export your WordPress DB as .sql or zip or gzip format.
 
-= 3. How to export wp-content =
+= 3. How to export wp-content? =
 
 You can simply compress it and move it to the desired location. Note that wp-content is the folder where your theme, plugins, media, and backups are stored. You may end up handling a very huge folder, if that is the case you can split and backup them.  
 
-= 4. How to WordPress export database table to csv using a plugin =
+= 4. How to WordPress export database tables to CSV using a plugin? =
 
 If you want to export your WordPress database table to a CSV file, you can use our export tool.
 
-To do this, go to the Export screen in your plugin UI. From there, you can select which type of content you'd like to export. Choose "Posts" if you want to export your blog posts, "Pages" if you want to export static pages, or any other options available.
+To do this, go to the Export screen in your plugin UI. From there, you can select which type of content you'd like to export. Choose "Posts" if you want to export your blog posts, "Pages" if you want to export static pages, or choose any other options available.
 
 Choose the file type you wish to export, note you can select between CSV, Xls, XML, or JSON format. Click the "Export" button. This will process extracting the information from the WordPress database as the source and convert them into CSV or XLs files to export. Both CSV and Xls formats are openable in any spreadsheet program like Microsoft Excel.
 
-= 5. how to export WP DB =
+= 5. How to export WP DB? =
 
 These steps can only back up the WP core DB export that includes all your posts, pages, and comments. The core files, folders, wp-content, and media such as images, are not backed up. Both have to be managed separately,  you can use a Backup plugin for the whole WordPress site backup. 
 
@@ -262,68 +271,62 @@ To use the command line:
 5. The database will be exported to an XML file in the current directory.
 
 
-To use the hosting control Panels
-
+To use the hosting control Panels:
 You can back up using cPanel or the hosting panel if it is supported. Search or look for ‘Download a MySQL Database Backup’ under backups. Choose the name of the WP database to download it as gzip file. If you are not sure,  get the DB name from the wp-config.php file in the root. 
 
-= 6. Can we export Custom Post created with any third-party plugin? =
+= 6. Can I export Custom Post created with any third-party plugin? =
 Yes, you can export all Custom Posts listed in the drop-down.
 
-= 7. Is there any limitation on the number of exports exported? =
-No, there is no limitation on the records exported. 
+= 7. Is there any limitation on the number of records exported? =
+No, there is no limitation on the number of records you can export. 
 
-= 8. what is export_wp and how to use it? =
+= 8. What is export_wp and how Can I use it? =
 
 export_wp is a function for WordPress that generates the WXR export file for download. By default, this function can export all the content for post types with the can_export argument enabled and skips posts with ‘auto-draft’ status. 
 
-Like any other function, you can developers can use it directly in your theme or plugin files, Attach it to an action hook or filter hook. All plugins categorized under export use WordPress functions to process the request.
+Like any other function, developers can use it directly in themes or plugin files by attaching it to an action hook or filter hook. All plugins categorized under export use WordPress functions to process the request.
 
 = 9. How Passwords are handled in export? =
 
-The attribute and header name is user_pass is your export file. The passwords are exported in original md5 format from WordPress DB which is easy to import back in case of site migrations without any issues.
+The attribute and header name is user_pass in your export file. The passwords are exported in original md5 format from WordPress DB which is easy to import back in case of site migrations without any issues.
 
-You can always skip or delete the old passwords to generate new passwords during import but that involves extra processes like emailing all users about the change and requesting them to change the temporary password etc.
+You can always skip or delete the old passwords to generate new passwords during import but that involves extra processes like emailing all users about the change and requesting them to change the temporary password, etc.,
 
-= 10. To export, how to remove unwanted columns? is there any controlled export? =
+= 10. To export, how to remove unwanted columns? Is there any controlled export? =
 
-For a controlled export you have to use available advanced filters and options for desired results. Note you can also remove unwanted columns even after export by deleting them. Note this can be easy to edit, update or delete if you choose CSV or Excel format as an option.
+For a controlled export, you have to use available advanced filters and options for desired results. You can also remove unwanted columns even after export by deleting them. Note this can be easy to edit, update or delete if you choose CSV or Excel format as an option.
 
-= 11. how to export WooCommerce orders to excel? how to export all orders? to excel format. =
+= 11. How to export WooCommerce orders to Excel? How to export all orders to Excel format? =
 
-Under the export tab, choose the WooCommerce orders as your choice to export. This will export all orders from WooCommerce provided no advanced filters are selected. You can use the date filter to limit the time range of the orders created. Apply other options as desired, and export the data. If you wish to export WooCommerce orders to excel for editing and manipulating, make sure that you have selected XLS in the format options.
+Under the export tab, choose WooCommerce Orders as your choice to export. This will export all orders from WooCommerce provided no advanced filters are selected. You can use the date filter to limit the time range of the orders created. Apply other options as desired, and export the data. If you wish to export WooCommerce orders to Excel for editing and manipulation, make sure that you have selected XLS in the file format options.
 
-= 12. Where are WooCommerce orders exported? =
+= 12. Where are WooCommerce Orders exported? =
 
 When you click to download the exported data, the file is downloaded through your web browser. You can find it in Browser > Download (Ctrl + J) and click show in folder. The default download location should be C:\Downloads on your Windows PC.
 
 = 13. Does this plugin support the export/import of images for WooCommerce products? How the image galleries are exported? =
-Yes, you can export images for WooCommerce products. They are respectively for the default WooCommerce setup as follows 
+Yes, you can export images for WooCommerce products. They are respectively for the default WooCommerce setup as follows.
 
-
-1. featured_image: inputs should be the image URL which is publicly accessible and downloadable 
-
+1. featured_image: Inputs should be the image URL which is publicly accessible and downloadable.
 
 Example: https://ps.w.org/wp-ultimate-csv-importer/assets/banner-772x250.jpg
 
-
-2. product_image_gallery: this a set of multiple image URLs that is publicly accessible and downloadable separated by pipe symbols like image21.jpg|image82.png|topview.png.
-
+2. product_image_gallery: This a set of multiple image URLs that is publicly accessible and downloadable separated by pipe symbols like image21.jpg|image82.png|topview.png.
 
 Example:https://ps.w.org/wp-ultimate-csv-importer/assets/banner-772x250.jpg|https://ps.w.org/wp-ultimate-csv-importer/assets/icon.svg?rev=2795463
 
-= 14. what is WooCommerce product shipping class? how to handle it in import and export files? =
+= 14. What is WooCommerce product shipping class? How to handle it in import and export files? =
 
 Product Shipping Classes in WooCommerce make it easier to configure shipping rates for a set of products & categories. That is to manage additional handling or special packaging, to set up free or flat-rate shipping. The attribute for Product Shipping Classes is exported as product_shipping_class that is assigned to the product. 
 
-
 In the case of import, make sure the shipping classes are already created and input the proper values. You can do a sample export to verify the product_shipping_class values before manipulating your import values.
 
-= 15. What are Columns exported with user metadata? What are the WordPress default profile data exported? =
+= 15. What are Columns exported with user metadata? What WordPress default profile data is exported? =
 
-The plugin will export all the attributes involved even if they are nonmandatory or have no values. The future release will have filtering options to exclude empty fields to trim unnecessary columns that could increase the import performance. 
+The plugin will export all the attributes involved, even if they are non-mandatory or have no values. The future release will have filtering options to exclude empty fields to trim unnecessary columns that could increase the import performance. 
 
 
-Here is the main attributes list
+Here is the main attributes list:
 
 - user_login
 - user_pass
@@ -338,7 +341,7 @@ Here is the main attributes list
 - role
 
 
-Some of the WordPress user default profile data exported are 
+Some of the WordPress user default profile data exported are:
 
 - user_nicename
 - user_registered
@@ -349,7 +352,7 @@ Some of the WordPress user default profile data exported are
 - wp_dashboard_quick_press_last_post_id
 
 
-Added to that WordPress member's user metadata that can be exported are 
+Added to that, WordPress member's user metadata that can be exported are:
 
 - mem_email
 - mem_text
@@ -366,7 +369,7 @@ Added to that WordPress member's user metadata that can be exported are
 - mem_checkbox
 
 
-In the case of WooCommerce customers below listed user meta is exported 
+In the case of WooCommerce customers below listed user meta is exported:
 
 - woocommerce_api_consumer_key
 - woocommerce_api_consumer_secret
@@ -396,6 +399,9 @@ In the case of WooCommerce customers below listed user meta is exported
 - shipping_country
 
 == Changelog ==
+= 2.1.1 = 
+* Fixed: Minor bugs
+
 = 2.1 = 
 * Added: LifterLMS and MasterStudy LMS export support
 * Checked: 6.2 version compatibility
@@ -410,7 +416,7 @@ In the case of WooCommerce customers below listed user meta is exported
 * Added: support for WooCommerce Refund Export
 * Added: Usability and UI Improvements
 * Added: Taxonomies export support
-* Added: XLS, XML, JSON export file formats
+* Added: XLS, XML, and JSON export file formats
 * Fixed: Critical & Activation errors (PHP 8.1 )
 * Checked: 6.1.1 version compatibility
 
@@ -547,6 +553,9 @@ In the case of WooCommerce customers below listed user meta is exported
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 2.1.1 =
+* Upgrade now to get minor bug fixes.
+
 = 2.1 =
 * Upgrade now to get LifterLMS and MasterStudy LMS Support.
 
@@ -554,7 +563,7 @@ In the case of WooCommerce customers below listed user meta is exported
 * Upgrade now to get the latest updates
 
 = 2.0 =
-* Must upgrade now for WooCommerce Orders, Coupons, and Refunds Export. And XLS, XML, JSON export file formats with improved UX and bug fixes
+* Must upgrade now for WooCommerce Orders, Coupons, and Refunds Export. And XLS, XML, and JSON export file formats with improved UX and bug fixes
 
 = 1.7.9 =
 * Upgrade now to get the latest updates

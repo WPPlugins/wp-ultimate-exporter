@@ -166,11 +166,15 @@ class PostExport extends ExportExtension{
 			$get_post_ids .= " and pm.meta_key = '_wpsc_sku'";
 
 		// Check for specific authors
-		if(!empty($conditions['specific_authors']['is_check'] == '1')) {
-			if(isset($conditions['specific_authors']['author'])) {
-				$get_post_ids .= " and post_author = {$conditions['specific_authors']['author']}";
+		if (!empty($conditions['specific_authors']['is_check'] == '1') && !empty($conditions['specific_authors']['author'])) {
+			if (isset($conditions['specific_authors']['author'])) {
+				$author_ids = implode(',', $conditions['specific_authors']['author']);
+				$get_post_ids .= " AND post_author IN ({$author_ids})";
+
 			}
 		}
+
+		
 		//WpeCommercecoupons
 		if($module == 'wpsc-coupon'){
 			$get_post_ids = "select DISTINCT ID from {$wpdb->prefix}wpsc_coupon_codes";

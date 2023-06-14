@@ -10,7 +10,7 @@
  *
  * @wordpress-plugin
  * Plugin Name: WP Ultimate Exporter
- * Version:     2.1
+ * Version:     2.1.1
  * Plugin URI:  https://www.smackcoders.com/ultimate-exporter.html
  * Description: Backup tool to export all your WordPress data as CSV file. eCommerce data of WooCommerce, eCommerce, Custom Post and Custom field information along with default WordPress modules.
  * Author:      Smackcoders
@@ -54,9 +54,9 @@ if (is_plugin_active('wp-ultimate-exporter/wp-ultimate-exporter.php')) {
 	$request_page = isset($_REQUEST['page']) ? $_REQUEST['page'] : '';
 	$request_action = isset($_REQUEST['action']) ? $_REQUEST['action'] : '';
 	if (in_array($request_page, $plugin_pages) || in_array($request_action, $plugin_ajax_hooks)) {
-		require_once('exportExtensions/jetengine.php');
-		require_once('exportExtensions/learnpress.php');
-		require_once('exportExtensions/metabox.php');
+		require_once('exportExtensions/JetEngine.php');
+		require_once('exportExtensions/LearnPress.php');
+		require_once('exportExtensions/MetaBox.php');
 		require_once('exportExtensions/ExportHandler.php');
 		require_once('exportExtensions/CustomerReviewsExport.php');
 		require_once('exportExtensions/PostExport.php');

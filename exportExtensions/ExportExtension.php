@@ -697,7 +697,15 @@ class ExportExtension extends \Smackcoders\FCSV\MappingExtension{
 					ExportExtension::$learnpress_export->getQuestionData($postId);
 				if($this->optionalType == 'lp_order')
 					ExportExtension::$learnpress_export->getOrderData($postId);
+					
+				if($this->optionalType == 'stm-courses')
+				ExportExtension::$woocom_export->getCourseDataMasterLMS($postId);
 
+				if($this->optionalType == 'stm-questions')
+				ExportExtension::$woocom_export->getQuestionDataMasterLMS($postId);
+
+				if($this->optionalType == 'stm-lessons')
+				ExportExtension::$woocom_export->getLessonDataMasterLMS($postId);
 				
 				if($this->optionalType == 'nav_menu_item')
 					ExportExtension::$woocom_export->getMenuData($postId);

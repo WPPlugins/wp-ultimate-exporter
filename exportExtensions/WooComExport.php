@@ -911,6 +911,135 @@ class WooCommerceExport extends ExportExtension{
 		WooCommerceExport::$export_instance->data[$id]['_item_subtotal'] = rtrim($item_subtotal, ', ');	
 	}
 
+	public function getCourseDataMasterLMS($id)
+{
+    global $wpdb;
+
+    $get_item_details = $wpdb->get_results("SELECT  item_id, item_title
+        FROM {$wpdb->prefix}stm_lms_curriculum_log WHERE course_id = $id", ARRAY_A);
+
+
+	$curicullam = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='curriculum' ");
+	$curicullam_array = explode(',', $curicullam);
+	foreach ($curicullam_array as &$value) {
+	  if (ctype_digit($value)) {
+		$value = '';
+	  }
+	}
+	$curicullam = implode(',', $curicullam_array);
+	$curicullam = trim($curicullam, ',');	
+	$curicullam_withoutId = preg_replace('/,{2,}/', ',', $curicullam);
+
+	$faq = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='faq' ");
+$faq_array = json_decode($faq, true);
+	$faq_output = '';
+foreach ($faq_array as $faq_item) {
+    $faq_output .= 'question:' . $faq_item['question'] . ',answer:' . $faq_item['answer'] . ' | ';
+}
+$faq_output = rtrim($faq_output, ' | ');
+
+
+    $course_files_pack = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='course_files_pack' ");
+$course_files_pack_array = json_decode($course_files_pack, true);
+$course_files_pack_output = '';
+foreach ($course_files_pack_array as $course_files_pack_item) {
+    $course_files_pack_output .= 'course_files_label:' . $course_files_pack_item['course_files_label'];
+}
+	$status_dates = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='status_dates' ");
+	$status_dates_start = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='status_dates_start' ");
+	$status_dates_end = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='status_dates_end' ");
+	$status_dates_start = date('Y-m-d', $status_dates_start/1000);
+	$status_dates_end = date('Y-m-d', $status_dates_end/1000);
+	$status_dates_array = explode(',', $status_dates);
+	$status_dates_formatted = array();
+	
+	foreach ($status_dates_array as $date) {
+		$status_dates_formatted[] = date('Y-m-d', $date/1000);
+	}
+	
+	$status_dates_formatted_str = implode(',', $status_dates_formatted);
+
+    $get_lesson_id = '';
+    $get_lesson_name = '';
+    $get_quiz_id = '';
+    $get_quiz_name = '';
+
+        foreach ($get_item_details as $item_details) {
+            $item_id = $item_details['item_id'];
+
+            $lesson_id = '';
+            $lesson_name = '';
+            $quiz_id = '';
+            $quiz_name = '';
+
+            $get_section_item_details = $wpdb->get_results("SELECT distinct item_id, item_type FROM {$wpdb->prefix}stm_lms_curriculum_log WHERE item_id = $item_id ", ARRAY_A);
+
+            foreach ($get_section_item_details as $section_item_details) {
+                if ($section_item_details['item_type'] == 'stm-lessons') {
+                    $lesson_id .= $item_id . ', ';
+                    $lesson_name .= $wpdb->get_var("SELECT distinct post_title FROM {$wpdb->prefix}posts WHERE ID = $item_id ") . ',';
+                } else if ($section_item_details['item_type'] == 'stm-quizzes') {
+                    $quiz_id .= $item_id . ', ';
+                    $quiz_name .= $wpdb->get_var("SELECT  distinct post_title FROM {$wpdb->prefix}posts WHERE ID = $item_id ") . ',';
+                }
+            }
+
+            $get_lesson_id .= rtrim($lesson_id, ', ') . '|';
+            $get_lesson_name .= rtrim($lesson_name, ',') . '|';
+            $get_quiz_id .= rtrim($quiz_id, ', ') . '|';
+            $get_quiz_name .= rtrim($quiz_name, ',') . '|';
+
+			$get_lesson_id = str_replace('||', '|', $get_lesson_id);
+            $get_lesson_name = str_replace('||', '|', $get_lesson_name);
+            $get_quiz_id = str_replace('||', '|', $get_quiz_id);
+            $get_quiz_name = str_replace('||', '|', $get_quiz_name);
+        }
+		
+		WooCommerceExport::$export_instance->data[$id]['lesson_id'] = $get_lesson_id;
+		WooCommerceExport::$export_instance->data[$id]['lesson_name'] = $get_lesson_name;
+		WooCommerceExport::$export_instance->data[$id]['quiz_id'] = $get_quiz_id;
+		WooCommerceExport::$export_instance->data[$id]['quiz_name'] = $get_quiz_name;
+		WooCommerceExport::$export_instance->data[$id]['status_dates'] = $status_dates_formatted_str;
+		WooCommerceExport::$export_instance->data[$id]['status_dates_start'] = $status_dates_start;
+		WooCommerceExport::$export_instance->data[$id]['status_dates_end'] = $status_dates_end;
+		WooCommerceExport::$export_instance->data[$id]['curriculum'] = $curicullam_withoutId;
+		WooCommerceExport::$export_instance->data[$id]['faq'] = $faq_output;
+		WooCommerceExport::$export_instance->data[$id]['course_files_pack'] = $course_files_pack_output;
+
+	}
+
+	public function getQuestionDataMasterLMS($id)
+{
+    global $wpdb;
+	$answers = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='answers' ");
+    $answers = unserialize($answers);
+	$answers_string = '';
+	foreach ($answers as $answer) {
+		$answers_string .= $answer['text'] . ',' . $answer['isTrue'] . '|';
+	}
+
+	 WooCommerceExport::$export_instance->data[$id]['answers'] = rtrim($answers_string);
+		
+	}	
+
+	public function getLessonDataMasterLMS($id)
+	{
+		global $wpdb;
+		$lesson_files_pack = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='lesson_files_pack' ");
+	
+		$lesson_files_pack_array = json_decode($lesson_files_pack, true);
+		$lesson_files_pack_output = '';
+		foreach ($lesson_files_pack_array as $lesson_files_pack_item) {
+			if (!empty($lesson_files_pack_item['closed_tab'])) {
+				$lesson_files_pack_output .= 'closed_tab:' . $lesson_files_pack_item['closed_tab'] . ',';
+			}
+			$lesson_files_pack_output .= 'lesson_files_label:' . $lesson_files_pack_item['lesson_files_label'] . ',';
+			$lesson_files_pack_output = rtrim($lesson_files_pack_output, ',');		}
+	
+		WooCommerceExport::$export_instance->data[$id]['lesson_files_pack'] = $lesson_files_pack_output;
+	}
+	
+
 	public function getMenuData($term_id){
 		global $wpdb;
 		$term_name = get_term( $term_id )->name;
