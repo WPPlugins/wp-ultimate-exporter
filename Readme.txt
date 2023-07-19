@@ -5,8 +5,8 @@ Tags: product export, migration, csv export, order export, users export, woocomm
 Requires at least: 5.0
 Tested up to: 6.2.2
 Requires PHP: 5.2.4
-Stable tag: 2.1.1
-Version: 2.1.1
+Stable tag: 2.1.2
+Version: 2.1.2
 Author: smackcoders
 Plugin URI: https://wordpress.org/plugins/wp-ultimate-exporter
 Author URI: https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html
@@ -399,6 +399,9 @@ In the case of WooCommerce customers below listed user meta is exported:
 - shipping_country
 
 == Changelog ==
+= 2.1.2 = 
+* Fixed: WooCommerce custom attribute export issue 
+
 = 2.1.1 = 
 * Fixed: Minor bugs
 
@@ -553,6 +556,9 @@ In the case of WooCommerce customers below listed user meta is exported:
 * Initial release version. Tested and found to work well without any issues.
 
 == Upgrade Notice ==
+= 2.1.2 =
+* Upgrade now to get minor bug fixes.
+
 = 2.1.1 =
 * Upgrade now to get minor bug fixes.
 

@@ -499,7 +499,8 @@ class WooCommerceExport extends ExportExtension{
 			$cusAttr = "";
 				if(!empty($cus[0])){
 					foreach ($cus as $cus1) {
-						$name = 'attribute_'.$cus1;
+						$cusnew =str_replace(' ','-',$cus1);
+						$name = 'attribute_'.$cusnew;
 						$custname = substr($cus1 , 3);
 						$cust_name = $wpdb->get_var("SELECT attribute_label FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = '$custname' ");
 						$slug = WooCommerceExport::$export_instance->data[$id][$name];
