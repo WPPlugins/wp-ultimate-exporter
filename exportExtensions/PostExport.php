@@ -161,7 +161,7 @@ class PostExport extends ExportExtension{
 		}
 		if($module == 'woocommerce')
 			$get_post_ids .= " and pm.meta_key = '_sku'";
-		
+
 		if($module == 'wpcommerce')
 			$get_post_ids .= " and pm.meta_key = '_wpsc_sku'";
 
@@ -174,7 +174,7 @@ class PostExport extends ExportExtension{
 			}
 		}
 
-		
+
 		//WpeCommercecoupons
 		if($module == 'wpsc-coupon'){
 			$get_post_ids = "select DISTINCT ID from {$wpdb->prefix}wpsc_coupon_codes";
@@ -203,8 +203,6 @@ class PostExport extends ExportExtension{
 		}
 		else{
 			self::$export_instance->totalRowCount = count($get_total_row_count);
-			//$offset = self::$export_instance->offset;
-			//$limit = self::$export_instance->limit;
 			$offset_limit = " order by ID asc limit $offset, $limit";
 			$query_with_offset_limit = $get_post_ids . $offset_limit;
 			$result = $wpdb->get_col($query_with_offset_limit);
@@ -249,7 +247,6 @@ class PostExport extends ExportExtension{
 		if($module == 'Users'){
 			$query = $wpdb->prepare("SELECT user_id,meta_key,meta_value FROM {$wpdb->prefix}users wp JOIN {$wpdb->prefix}usermeta wpm ON wpm.user_id = wp.ID where meta_key NOT IN (%s,%s) AND ID=%d", '_edit_lock', '_edit_last', $id);
 		}else if($module == 'Categories' || $module == 'Taxonomies' || $module == 'Tags'){
-			//$query = $wpdb->prepare("SELECT term_id,meta_key,meta_value FROM {$wpdb->prefix}terms wp JOIN {$wpdb->prefix}termmeta wpm ON wpm.term_id = wp.ID where meta_key NOT IN (%s,%s) AND ID=%d", '_edit_lock', '_edit_last', $id);
 			$query = $wpdb->prepare("SELECT wp.term_id,meta_key,meta_value FROM {$wpdb->prefix}terms wp JOIN {$wpdb->prefix}termmeta wpm ON wpm.term_id = wp.term_id where meta_key NOT IN (%s,%s) AND wp.term_id = %d", '_edit_lock', '_edit_last', $id);
 		}else{
 			$query = $wpdb->prepare("SELECT post_id,meta_key,meta_value FROM {$wpdb->prefix}posts wp JOIN {$wpdb->prefix}postmeta wpm ON wpm.post_id = wp.ID where meta_key NOT IN (%s,%s) AND ID=%d", '_edit_lock', '_edit_last', $id);
@@ -353,7 +350,6 @@ class PostExport extends ExportExtension{
 			//jeteng metabox fields
 
 			global $wpdb;	
-			//$getMetaFields = $wpdb->get_results( $wpdb->prepare("SELECT option_value FROM {$wpdb->prefix}options WHERE option_name='jet_engine_meta_boxes'"),ARRAY_A);
 			$getMetaFields = $wpdb->get_results( $wpdb->prepare("SELECT option_value FROM {$wpdb->prefix}options WHERE option_name=%s",'jet_engine_meta_boxes'),ARRAY_A);			
 			if(!empty($getMetaFields)){
 				$unserializedMeta = maybe_unserialize($getMetaFields[0]['option_value']);
@@ -454,11 +450,9 @@ class PostExport extends ExportExtension{
 				}
 				if((isset($value->meta_key) && is_array($jetFName))){
 					if(in_array($value->meta_key,$jetFName)){
-						//$getMetaFields = $wpdb->get_results( $wpdb->prepare("SELECT option_value FROM {$wpdb->prefix}options WHERE option_name='jet_engine_meta_boxes'"),ARRAY_A);
 						$getMetaFields = $wpdb->get_results( $wpdb->prepare("SELECT option_value FROM {$wpdb->prefix}options WHERE option_name=%s",'jet_engine_meta_boxes'),ARRAY_A);
 						$getMetaFields[0]['option_value'] = isset($getMetaFields[0]) ? $getMetaFields[0]['option_value'] : '';
 						$unserializedMeta = maybe_unserialize($getMetaFields[0]['option_value']);
-						//$count =count($unserializedMeta);
 						if(is_array($unserializedMeta)){
 							$arraykeys = array_keys($unserializedMeta);
 
@@ -492,7 +486,6 @@ class PostExport extends ExportExtension{
 										$jet_metatypes[$jetFNames] = $jetFieldType;
 										$repfields=$jetValue['repeater-fields'];
 										$jet_repfield=array();
-										//$jet_reptype=array();
 										foreach($repfields as $repFieldKey => $repFieldVal){
 											$jetRepFields_label = $repFieldVal['name'];
 											$jetRepFields_type  = $repFieldVal['type'];
@@ -1062,10 +1055,7 @@ class PostExport extends ExportExtension{
 				self::$export_instance->data[$id][ $value->meta_key ] = $value->meta_value;
 			}
 
-			// if(preg_match('/wpcf-/',$value->meta_key)){
-			// 	$value->meta_key = preg_replace('/wpcf-/','', $value->meta_key );
-			// 	self::$export_instance->data[$id][ $value->meta_key ] = $value->meta_value;
-			// }
+
 		}
 	}
 
@@ -1074,7 +1064,6 @@ class PostExport extends ExportExtension{
 		global $wpdb;
 
 		$get_fields = $wpdb->get_results($wpdb->prepare("SELECT * FROM $wpdb->posts where post_parent = %d", $parent), ARRAY_A);
-		//$test = $get_fields[0]->ID ;
 		$i = 0;
 		foreach ($get_fields as $key => $value) {
 			$array[$i] = $value['post_excerpt'];

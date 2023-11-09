@@ -7,7 +7,7 @@
 namespace Smackcoders\SMEXP;
 
 if ( ! defined( 'ABSPATH' ) )
-exit; // Exit if accessed directly
+	exit; // Exit if accessed directly
 
 /**
  * Class LearnPressExport
@@ -31,7 +31,7 @@ class LearnPressExport extends ExportExtension{
 	public function __construct() {
 		$this->plugin = Plugin::getInstance();
 	}
-       
+
 	public function getCourseData($id)
 	{
 		global $wpdb;
@@ -167,7 +167,6 @@ class LearnPressExport extends ExportExtension{
 			$get_question_options = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}learnpress_question_answers WHERE question_id = $question_id ", ARRAY_A);
 			$option_value = '';
 			foreach($get_question_options as $question_option){
-				//$get_answer_data = unserialize($question_options['answer_data']);
 				if(empty($question_option['is_true'])){
 					$question_option['is_true'] = 'no';
 				}
@@ -194,7 +193,6 @@ class LearnPressExport extends ExportExtension{
 		$get_question_options = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}learnpress_question_answers WHERE question_id = $id ", ARRAY_A);
 		$option_value = '';
 		foreach($get_question_options as  $question_options){
-			//$get_answer_data = unserialize($question_options['answer_data']);
 			if(empty($question_options['is_true'])){
 				$question_options['is_true'] = 'no';
 			}
@@ -249,7 +247,7 @@ class LearnPressExport extends ExportExtension{
 		LearnPressExport::$export_instance->data[$id]['_item_subtotal'] = rtrim($item_subtotal, ', ');	
 	}
 
-	}
+}
 
 
 

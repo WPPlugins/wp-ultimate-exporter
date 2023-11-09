@@ -68,7 +68,6 @@ if(class_exists('\Smackcoders\FCSV\MappingExtension')){
 		public function totalRecords(){
 			check_ajax_referer('smack-ultimate-csv-importer', 'securekey');
 			global $wpdb;
-			//$module = 'WooCommerce';
 			$module = sanitize_text_field($_POST['module']);
 
 			$optionalType = isset($_POST['optionalType'])?sanitize_text_field($_POST['optionalType']):'';
@@ -1013,22 +1012,18 @@ if(class_exists('\Smackcoders\FCSV\MappingExtension')){
 													foreach($taxo0 as $taxo_key => $taxo_value){
 														$postterm1 .= $taxo_value->name.',';
 													}
-													//$postterm1 = substr($this->hierarchy_based_term_name($taxo0, $taxanomy_name), 0 , -1);
 													$this->data[$id][$termName] =rtrim($postterm1,',');
 												}
 												elseif($taxanomy_name =='course_tag') {
 													foreach($taxo2 as $taxo_key1 => $taxo_value1){
 														$postterm2 .= $taxo_value1->name.',';
 													}
-													//$postterm2 = substr($this->hierarchy_based_term_name($taxo2, $taxanomy_name), 0 , -1);
 													$this->data[$id][$termName] = rtrim($postterm2,',');
 												}
 												else{
 													$postterm = substr($this->hierarchy_based_term_name($taxo, $taxanomy_name), 0 , -1);
 													$this->data[$id][$termName] = $postterm;
 												}
-												//$this->data[$id][$termName] = $get_exist_data . ',' . $this->hierarchy_based_term_name(get_term($taxonomy), $taxanomy_name);
-												//$this->data[$id][$taxanomy_name] = $get_exist_data . '|' . $this->hierarchy_based_term_name(get_term($taxonomy), $taxanomy_name);
 											}
 
 										}
@@ -1789,7 +1784,6 @@ if(class_exists('\Smackcoders\FCSV\MappingExtension')){
 							if($header == 'name'){
 								$cato[] = get_term($category_id);
 								$single_category[$header] = $this->hierarchy_based_term_cat_name($cato, 'category');
-								//$single_category[$header] = $this->hierarchy_based_term_name(get_term($category_id), 'category');
 								continue;
 							}
 
@@ -1862,15 +1856,12 @@ if(class_exists('\Smackcoders\FCSV\MappingExtension')){
 
 						if(!empty($terms->parent)){
 							$temp1 = $terms->name;
-							//$termo = '';
 							$i++;
 
 							$termexp = explode(',',$termo);
 
 
 							$termo = implode(',',$termexp);
-							//$termo = implode(',',$termunset);
-
 							$temp_hierarchy_terms[] = $terms->name;
 							$hierarchy_terms = $this->call_back_to_get_parent($terms->parent, $taxanomy_type, $tempo, $temp_hierarchy_terms);
 							$parent_name=get_term($terms->parent);
