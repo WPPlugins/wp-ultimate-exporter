@@ -1,12 +1,12 @@
 ﻿=== Export All Posts, Products, Orders, Refunds & Users ===
 Contributors: smackcoders
 Donate link: https://www.paypal.me/smackcoders
-Tags: export, migration, csv, woocommerce, orders, product export, csv export, order export, users export, woocommerce, orders, refunds, customers, export data, export, wordpress export
+Tags: export, migration, csv, elementor export, woocommerce, orders, product export, csv export, order export, users export, woocommerce, orders, refunds, customers, export data, export, wordpress export
 Requires at least: 5.0
 Tested up to: 6.4.1
 Requires PHP: 5.2.4
-Stable tag: 2.3
-Version: 2.3
+Stable tag: 2.4
+Version: 2.4
 Author: smackcoders
 Plugin URI: https://wordpress.org/plugins/wp-ultimate-exporter
 Author URI: https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html
@@ -557,6 +557,10 @@ In the case of WooCommerce customers below listed user meta is exported:
 
 
 == Changelog ==
+
+= 2.4 = 
+* Added : Bulk elementor templates export
+
 = 2.3 = 
 * Tested: WP 6.4.1 version compatibility
 
@@ -764,6 +768,10 @@ In the case of WooCommerce customers below listed user meta is exported:
 
 
 == Upgrade Notice ==
+
+= 2.4 =
+* Upgrade now to get elementor support
+
 = 2.3 =
 * Upgrade now for WordPress 6.4.1 Compatibility 
 

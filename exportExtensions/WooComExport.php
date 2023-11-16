@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) )
  * Class WooCommerceExport
  * @package Smackcoders\WCSV
  */
+require_once ABSPATH . 'wp-content/plugins/wp-ultimate-exporter/exportExtensions/ElementorExport.php';
 class WooCommerceExport extends ExportExtension{
 
 	protected static $instance = null,$mapping_instance,$export_handler,$export_instance,$post_export;
@@ -910,8 +911,27 @@ class WooCommerceExport extends ExportExtension{
 		WooCommerceExport::$export_instance->data[$id]['_item_subtotal'] = rtrim($item_subtotal, ', ');	
 	}
 
-	public function getCourseDataMasterLMS($id)
-	{
+	public function elementor_export($id){
+		$elementorExport = new ElementorExport;
+		$variable= $elementorExport->templateExport();
+		if(!empty($variable)){
+			foreach($variable as $key=>$value){
+				if ($value['ID'] == $id) {
+					WooCommerceExport::$export_instance->data[$id]['ID'] = $id;
+					WooCommerceExport::$export_instance->data[$id]['Template title'] = $value['Template title'];
+					WooCommerceExport::$export_instance->data[$id]['Template content'] = $value['Template content'];
+					WooCommerceExport::$export_instance->data[$id]['Style'] = $value['Style'];
+					WooCommerceExport::$export_instance->data[$id]['Template type'] = $value['Template type'];
+					WooCommerceExport::$export_instance->data[$id]['Created time'] = $value['Created time'];
+					WooCommerceExport::$export_instance->data[$id]['Created by'] = $value['Created by'];
+					WooCommerceExport::$export_instance->data[$id]['Template status'] = $value['Template status'];
+					WooCommerceExport::$export_instance->data[$id]['Category'] = $value['Category'];
+				}
+			}
+		}
+	}
+
+	public function getCourseDataMasterLMS($id) {
 		global $wpdb;
 
 		$get_item_details = $wpdb->get_results("SELECT  item_id, item_title
@@ -946,6 +966,20 @@ class WooCommerceExport extends ExportExtension{
 		}
 		$status_dates = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='status_dates' ");
 		$status_dates_start = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='status_dates_start' ");
+		$views = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='views'");
+		$duration_info = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='duration_info'");
+		$featured = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='featured'");
+		$level = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='level'");
+		$current_students = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='current_students'");
+		$video_duration = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='video_duration'");
+		$price = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='price'");
+		$sale_price = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='sale_price'");
+		$status = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='status'");
+		$expiration_course = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='expiration_course'");		
+		$not_membership = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='not_membership'");
+		$end_time = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='end_time'");
+		$announcement = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='announcement'");
+		$course_files_pack = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='course_files_pack'");
 		$status_dates_end = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='status_dates_end' ");
 		$status_dates_start = date('Y-m-d', $status_dates_start/1000);
 		$status_dates_end = date('Y-m-d', $status_dates_end/1000);
@@ -1002,28 +1036,97 @@ class WooCommerceExport extends ExportExtension{
 		WooCommerceExport::$export_instance->data[$id]['status_dates_start'] = $status_dates_start;
 		WooCommerceExport::$export_instance->data[$id]['status_dates_end'] = $status_dates_end;
 		WooCommerceExport::$export_instance->data[$id]['curriculum'] = $curicullam_withoutId;
+		WooCommerceExport::$export_instance->data[$id]['video_duration'] = $video_duration;
+		WooCommerceExport::$export_instance->data[$id]['views'] = $views;
+		WooCommerceExport::$export_instance->data[$id]['price'] = $price;
+		WooCommerceExport::$export_instance->data[$id]['sale_price'] = $sale_price;
+		WooCommerceExport::$export_instance->data[$id]['status'] = $status;
+		WooCommerceExport::$export_instance->data[$id]['expiration_course'] = $expiration_course;
+		WooCommerceExport::$export_instance->data[$id]['not_membership'] = $not_membership;
+		WooCommerceExport::$export_instance->data[$id]['end_time'] = $end_time;
+		WooCommerceExport::$export_instance->data[$id]['announcement'] = $announcement;
+		WooCommerceExport::$export_instance->data[$id]['course_files_pack'] = $course_files_pack;
+		WooCommerceExport::$export_instance->data[$id]['duration_info'] = $duration_info;
+		WooCommerceExport::$export_instance->data[$id]['featured'] = $featured;
+		WooCommerceExport::$export_instance->data[$id]['level'] = $level;
+		WooCommerceExport::$export_instance->data[$id]['current_students'] = $current_students;
 		WooCommerceExport::$export_instance->data[$id]['faq'] = $faq_output;
-		WooCommerceExport::$export_instance->data[$id]['course_files_pack'] = $course_files_pack_output;
+		WooCommerceExport::$export_instance->data[$id]['course_files_pack'] = $course_files_pack_output;	
 
 	}
 
-	public function getQuestionDataMasterLMS($id)
-	{
+	public function getQuestionDataMasterLMS($id) {
+
 		global $wpdb;
+		$type = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='type' ");
 		$answers = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='answers' ");
+		$question_explanation = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='question_explanation' ");
+		$question = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='question' ");
+		$question_hint = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='question_hint' ");
+		$question_view_type = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='question_view_type' ");
+		$image = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='image' ");
 		$answers = unserialize($answers);
 		$answers_string = '';
 		foreach ($answers as $answer) {
 			$answers_string .= $answer['text'] . ',' . $answer['isTrue'] . '|';
 		}
 
+		WooCommerceExport::$export_instance->data[$id]['type'] = $type;
 		WooCommerceExport::$export_instance->data[$id]['answers'] = rtrim($answers_string);
+		WooCommerceExport::$export_instance->data[$id]['question_explanation'] = $question_explanation;
+		WooCommerceExport::$export_instance->data[$id]['question'] = $question;
+		WooCommerceExport::$export_instance->data[$id]['question_hint'] = $question_hint;
+		WooCommerceExport::$export_instance->data[$id]['question_view_type'] = $question_view_type;
+		WooCommerceExport::$export_instance->data[$id]['image'] = $image;		
+	}	
+	public function orderDataMasterLMS($id) {
+		global $wpdb;
+		$status = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='status' ");
 
+		WooCommerceExport::$export_instance->data[$id]['status'] = $status;
+	}
+	public function quizzDataMasterLMS($id) {
+		global $wpdb;
+		$duration = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='duration' ");
+		$thumbnail_id = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='thumbnail_id' ");
+		$lesson_excerpt = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='lesson_excerpt' ");
+		$quiz_style = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='quiz_style' ");
+		$correct_answer = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='correct_answer' ");
+		$passing_grade = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='passing_grade' ");
+		$re_take_cut = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='re_take_cut' ");
+		$random_questions = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='random_questions' ");
+		$questions = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='questions' ");
+
+		WooCommerceExport::$export_instance->data[$id]['duration'] = $duration;
+		WooCommerceExport::$export_instance->data[$id]['thumbnail_id'] = $thumbnail_id;
+		WooCommerceExport::$export_instance->data[$id]['lesson_excerpt'] = $lesson_excerpt;
+		WooCommerceExport::$export_instance->data[$id]['quiz_style'] = $quiz_style;
+		WooCommerceExport::$export_instance->data[$id]['correct_answer'] = $correct_answer;
+		WooCommerceExport::$export_instance->data[$id]['passing_grade'] = $passing_grade;
+		WooCommerceExport::$export_instance->data[$id]['re_take_cut'] = $re_take_cut;
+		WooCommerceExport::$export_instance->data[$id]['random_questions'] = $random_questions;
+		WooCommerceExport::$export_instance->data[$id]['questions'] = $questions;
 	}	
 
 	public function getLessonDataMasterLMS($id)
 	{
 		global $wpdb;
+		$type = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='type'");
+		$duration = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='duration' ");
+		$preview = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='preview' ");
+		$lesson_excerpt = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='lesson_excerpt' ");
+		$_thumbnail_id = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='_thumbnail_id' ");
+		$video_type = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='video_type' ");
+		$lesson_youtube_url = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='lesson_youtube_url' ");
+		$presto_player_idx = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='presto_player_idx' ");
+		$lesson_video = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='lesson_video' ");
+		$lesson_video_poster = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='lesson_video_poster' ");
+		$lesson_video_width = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='lesson_video_width' ");
+		$lesson_shortcode = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='lesson_shortcode' ");
+		$lesson_embed_ctx = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='lesson_embed_ctx' ");
+		$lesson_stream_url = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='lesson_stream_url' ");
+		$lesson_vimeo_url = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='lesson_vimeo_url' ");
+		$lesson_ext_link_url = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='lesson_ext_link_url' ");
 		$lesson_files_pack = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE post_id = $id and meta_key='lesson_files_pack' ");
 
 		$lesson_files_pack_array = json_decode($lesson_files_pack, true);
@@ -1034,7 +1137,23 @@ class WooCommerceExport extends ExportExtension{
 			}
 			$lesson_files_pack_output .= 'lesson_files_label:' . $lesson_files_pack_item['lesson_files_label'] . ',';
 			$lesson_files_pack_output = rtrim($lesson_files_pack_output, ',');		}
-
+	
+			WooCommerceExport::$export_instance->data[$id]['type'] = $type;
+			WooCommerceExport::$export_instance->data[$id]['duration'] = $duration;
+			WooCommerceExport::$export_instance->data[$id]['preview'] = $preview;
+			WooCommerceExport::$export_instance->data[$id]['lesson_excerpt'] = $lesson_excerpt;
+			WooCommerceExport::$export_instance->data[$id]['_thumbnail_id'] = $_thumbnail_id;
+			WooCommerceExport::$export_instance->data[$id]['video_type'] = $video_type;
+			WooCommerceExport::$export_instance->data[$id]['lesson_youtube_url'] = $lesson_youtube_url;
+			WooCommerceExport::$export_instance->data[$id]['presto_player_idx'] = $presto_player_idx;
+			WooCommerceExport::$export_instance->data[$id]['lesson_video'] = $lesson_video;
+			WooCommerceExport::$export_instance->data[$id]['lesson_video_poster'] = $lesson_video_poster;
+			WooCommerceExport::$export_instance->data[$id]['lesson_video_width'] = $lesson_video_width;
+			WooCommerceExport::$export_instance->data[$id]['lesson_shortcode'] = $lesson_shortcode;
+			WooCommerceExport::$export_instance->data[$id]['lesson_embed_ctx'] = $lesson_embed_ctx;
+			WooCommerceExport::$export_instance->data[$id]['lesson_stream_url'] = $lesson_stream_url;
+			WooCommerceExport::$export_instance->data[$id]['lesson_vimeo_url'] = $lesson_vimeo_url;
+			WooCommerceExport::$export_instance->data[$id]['lesson_ext_link_url'] = $lesson_ext_link_url;
 			WooCommerceExport::$export_instance->data[$id]['lesson_files_pack'] = $lesson_files_pack_output;
 	}
 

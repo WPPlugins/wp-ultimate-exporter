@@ -641,8 +641,12 @@ if(class_exists('\Smackcoders\FCSV\MappingExtension')){
 
 				}
 			}
+		if($optionalType == 'elementor_library'){
+			$headers = [];
+			$headers = ['ID','Template title','Template content','Style','Template type','Created time','Created by','Template status','Category'];
+		}
 			if(isset($this->eventExclusions['is_check']) && $this->eventExclusions['is_check'] == 'true') :
-				$headers_with_exclusion = self::applyEventExclusion($headers);
+				$headers_with_exclusion = self::applyEventExclusion($headers,$optionalType);
 			$this->headers = $headers_with_exclusion;
 			else:
 			$this->headers = $headers;
@@ -705,12 +709,17 @@ if(class_exists('\Smackcoders\FCSV\MappingExtension')){
 
 					if($this->optionalType == 'stm-lessons')
 						ExportExtension::$woocom_export->getLessonDataMasterLMS($postId);
-
+					if($this->optionalType == 'stm-orders')
+						ExportExtension::$woocom_export->orderDataMasterLMS($postId);
+					if($this->optionalType == 'stm-quizzes')
+						ExportExtension::$woocom_export->quizzDataMasterLMS($postId);
+					if($this->optionalType == 'elementor_library')
+						ExportExtension::$woocom_export->elementor_export($postId);	
 					if($this->optionalType == 'nav_menu_item')
 						ExportExtension::$woocom_export->getMenuData($postId);
 
 					if($this->optionalType == 'widgets')
-						self::$instance->getWidgetData($postId,$this->headers);				
+					self::$instance->getWidgetData($postId,$this->headers);				
 				}
 			}
 			/** Added post format for 'standard' property */
@@ -1621,15 +1630,67 @@ if(class_exists('\Smackcoders\FCSV\MappingExtension')){
 	 * @param $headers  - Apply exclusion headers
 	 * @return array    - Available headers after applying the exclusions
 	 */
-				public function applyEventExclusion ($headers) {
-					$header_exclusion = array();
-					foreach ($headers as $hVal) {
-						if(array_key_exists($hVal, $this->eventExclusions['exclusion_headers']['header'])) {
-							$header_exclusion[] = $hVal;
-						}
+			public function applyEventExclusion ($headers, $optionalType) {
+				$header_exclusion = array();
+				$exclusion=$this->eventExclusions['exclusion_headers']['header'];
+				$this->eventExclusions['exclusion_headers']['header'] = $exclusion;
+				$required_header = $this->eventExclusions['exclusion_headers']['header'];
+	
+				if ($optionalType == 'elementor_library') {
+					$required_head = array();
+			
+					if (isset($required_header['ID'])) {
+						$required_head['ID'] = $required_header['ID'];
 					}
-					return $header_exclusion;
+					if (isset($required_header['Template title'])) {
+						$required_head['Template title'] = $required_header['Template title'];
+					}
+					if (isset($required_header['Template content'])) {
+						$required_head['Template content'] = $required_header['Template content'];
+					}
+					if (isset($required_header['Style'])) {
+						$required_head['Style'] = $required_header['Style'];
+					}
+					if (isset($required_header['Template type'])) {
+						$required_head['Template type'] = $required_header['Template type'];
+					}
+					if (isset($required_header['Created time'])) {
+						$required_head['Created time'] = $required_header['Created time'];
+					}
+					if (isset($required_header['Template status'])) {
+						$required_head['Template status'] = $required_header['Template status'];
+					}
+					if (isset($required_header['Category'])) {
+						$required_head['Category'] = $required_header['Category'];
+					}
+					if (isset($required_header['Created by'])) {
+						$required_head['Created by'] = $required_header['Created by'];
+					}		
+					if (!empty($required_head)) {
+						foreach ($headers as $hVal) {
+							if (array_key_exists($hVal, $required_head)) {
+								$header_exclusion[] = $hVal;
+							}
+						}
+						return $header_exclusion;
+					} else {
+						return $headers;
+					}
+				} 
+				else {
+					if (!empty($required_header)) {
+						foreach ($headers as $hVal) {
+							if (array_key_exists($hVal, $required_header)) {
+								$header_exclusion[] = $hVal;
+							}
+						}
+						return $header_exclusion;
+					}
+					else {
+						return $headers;
+					}
 				}
+			}
 
 				public function replace_prefix_aioseop_from_fieldname($fieldname){
 					if(preg_match('/_aioseop_/', $fieldname)){
