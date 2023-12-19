@@ -5,8 +5,8 @@ Tags: export, migration, csv, elementor export, woocommerce, orders, product exp
 Requires at least: 5.0
 Tested up to: 6.4.1
 Requires PHP: 5.2.4
-Stable tag: 2.4
-Version: 2.4
+Stable tag: 2.4.1
+Version: 2.4.1
 Author: smackcoders
 Plugin URI: https://wordpress.org/plugins/wp-ultimate-exporter
 Author URI: https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html
@@ -115,7 +115,7 @@ You can explore the functionality of the plugin through our demo sites:
 
 
 * [Free plugin demo site](https://demo.smackcoders.com/ultimatecsvimporter/wp-admin/admin.php?page=com.smackcoders.csvimporternew.menu&utm_source=WpOrg&utm_medium=Readme&utm_campaign=free_exporter).
-* [Pro plugin demo site](https://demo.smackcoders.com/wordpress/wp-admin/admin.php?page=sm-uci-dashboard&utm_source=WpOrg&utm_medium=Readme&utm_campaign=free_exporter).
+* [Pro plugin demo site](https://demo.smackcoders.com/wordpress/wp-admin).
 
 
 We appreciate your support! If you find the plugin useful, please consider giving it a [rating](https://wordpress.org/support/view/plugin-reviews/wp-ultimate-exporter?rate=5#postform) :)
@@ -558,6 +558,9 @@ In the case of WooCommerce customers below listed user meta is exported:
 
 == Changelog ==
 
+= 2.4.1 = 
+* Fixed : Unauthenticated Information Disclosure - Vulnerability reported by Wordfence
+
 = 2.4 = 
 * Added : Bulk elementor templates export
 
@@ -768,6 +771,9 @@ In the case of WooCommerce customers below listed user meta is exported:
 
 
 == Upgrade Notice ==
+
+= 2.4.1 =
+* Upgrade now to get security patch.
 
 = 2.4 =
 * Upgrade now to get elementor support
