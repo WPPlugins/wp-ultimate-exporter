@@ -10,7 +10,7 @@
  *
  * @wordpress-plugin
  * Plugin Name: WP Ultimate Exporter
- * Version:     2.4.1
+ * Version:     2.4.2
  * Plugin URI:  https://www.smackcoders.com/ultimate-exporter.html
  * Description: Backup tool to export all your WordPress data as CSV file. eCommerce data of WooCommerce, eCommerce, Custom Post and Custom field information along with default WordPress modules.
  * Author:      Smackcoders
@@ -37,6 +37,9 @@ namespace Smackcoders\SMEXP;
 
 if ( ! defined( 'ABSPATH' ) )
 	exit; // Exit if accessed directly
+
+define('IMPORTER_VERSION', '7.10.8');
+define('EXPORTER_VERSION', '2.4.2');
 
 require_once('Plugin.php');
 require_once('SmackExporterInstall.php');
@@ -73,10 +76,10 @@ else {
 class ExpCSVHandler extends ExportExtension{
 
 	protected static $instance = null,$install,$exp_instance;
-	public $version = '1.7.7';
 
 	public function __construct(){ 
 		$this->plugin = Plugin::getInstance();
+		add_action('admin_notices', array($this,'check_parent_plugin_version'));
 	}
 
 	public static function getInstance() {
@@ -99,6 +102,25 @@ class ExpCSVHandler extends ExportExtension{
 			do_action('uci_init');
 		}
 	}
+	function check_parent_plugin_version() {
+
+		$parent_plugin_dir = WP_PLUGIN_DIR . '/wp-ultimate-csv-importer/wp-ultimate-csv-importer.php';
+		$parent_plugin_data = get_plugin_data($parent_plugin_dir);
+		$parent_version=$parent_plugin_data['Version'];
+
+		$child_plugin_dir = WP_PLUGIN_DIR . '/wp-ultimate-exporter/wp-ultimate-exporter';
+		$child_plugin_data = get_plugin_data($child_plugin_dir);
+		$child_version=$child_plugin_data['Version'];
+
+		if($parent_version!= IMPORTER_VERSION ||$child_version != EXPORTER_VERSION ){
+		?>
+		<div class="notice notice-info is-dismissible">
+			<p><?php _e('Important note: Please upgrade your WP Ultimate CSV Importer to latest versions for security updates.', 'wp-ultimate-exporter'); ?></p>
+			<p><a href="<?php echo admin_url('plugins.php'); ?>" class="button"><?php _e('Upgrade Now', 'wp-ultimate-exporter'); ?></a></p>
+		</div>
+		<?php
+		}
+	}
 }
 }
 
@@ -115,6 +137,19 @@ function onpluginsload(){
 	if (in_array($request_page, $plugin_pages) || in_array($request_action, $plugin_ajax_hooks)) {
 		$plugin = ExpCSVHandler::getInstance();						
 	}
+	$upload = wp_upload_dir();
+	$upload_dir = $upload['basedir'];
+	if(!is_dir($upload_dir)){
+		return false;
+	}
+	else{
+		$exports_dir = $upload['basedir'] . '/smack_uci_uploads/exports/';
+		$htaccess_content = "deny from all\n";
+		$htaccess_file = $exports_dir . '.htaccess';
+		if (!file_exists($htaccess_file)) {
+			file_put_contents($htaccess_file, $htaccess_content);
+		}
+	}	
 }
 
 function Notice_msg_exporter_free() {

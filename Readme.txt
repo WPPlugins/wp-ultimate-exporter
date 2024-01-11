@@ -3,10 +3,10 @@ Contributors: smackcoders
 Donate link: https://www.paypal.me/smackcoders
 Tags: export, migration, csv, elementor export, woocommerce, orders, product export, csv export, order export, users export, woocommerce, orders, refunds, customers, export data, export, wordpress export
 Requires at least: 5.0
-Tested up to: 6.4.1
+Tested up to: 6.4.2
 Requires PHP: 5.2.4
-Stable tag: 2.4.1
-Version: 2.4.1
+Stable tag: 2.4.2
+Version: 2.4.2
 Author: smackcoders
 Plugin URI: https://wordpress.org/plugins/wp-ultimate-exporter
 Author URI: https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html
@@ -558,6 +558,14 @@ In the case of WooCommerce customers below listed user meta is exported:
 
 == Changelog ==
 
+= 2.4.2 = 
+* Vulnerability issue fix - Unauthenticated Information Disclosure - https://www.wordfence.com/threat-intel/vulnerabilities/wordpress-plugins/wp-ultimate-exporter/wp-ultimate-exporter-22-unauthenticated-information-disclosure
+* Fixed : All in one SEO Export 
+* Fixed : Yoast SEO Export 
+* Fixed : RankMath SEO Export 
+* Checked: Compatibility for WordPress 6.4.2
+* Added: Latest WooCommerce Database Support
+
 = 2.4.1 = 
 * Fixed : Unauthenticated Information Disclosure - Vulnerability reported by Wordfence
 
@@ -771,6 +779,9 @@ In the case of WooCommerce customers below listed user meta is exported:
 
 
 == Upgrade Notice ==
+
+= 2.4.2 =
+* Upgrade now to get security patch.
 
 = 2.4.1 =
 * Upgrade now to get security patch.

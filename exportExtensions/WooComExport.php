@@ -45,123 +45,208 @@ class WooCommerceExport extends ExportExtension{
 	 * @return bool
 	 */
 	public function getWooComOrderData($id, $type, $optional)
-	{
-		//	return true;
-		global $wpdb;
+	{ 
+		$order = wc_get_order($id);
+		$order_data = $order->get_data();
 		$orderid = self::$export_instance->data[$id]['ID'];
-		$table1 = $wpdb->prefix."woocommerce_order_items";
-		$table2 = $wpdb->prefix."woocommerce_order_itemmeta";
-		$query = $wpdb->prepare("SELECT * FROM $table1 where order_id = %d", $orderid);
-		$result = $wpdb->get_results($query);
-		$order_itemname = $order_itemtype = $product_id = $var_id = $line_subtotal = $line_subtotal_tax = $line_total_tax = $line_total = $line_tax_data = $qty = $tx_cls = "";
-		$feename = $feetype = $fee_subtotal = $fee_subtotal_tax = $fee_total_tax = $fee_total = $fee_tax_data = $fee_tx_cls = "";
-		$shipname = $method_id = $cost = $taxes = "";
-		if(!empty($result)){
-			foreach ($result as $key => $value) {
-				$orderitem = $value->order_item_id;
-				if($value->order_item_type != 'fee' && $value->order_item_type != 'shipping' && $value->order_item_type != ' fee'){
-					$order_itemname .= $value->order_item_name.',';
-					$order_itemtype .= $value->order_item_type.',';
-				}
-				if($value->order_item_type == 'fee'){
-					$feename .= $value->order_item_name.',';
-					$feetype .= $value->order_item_type.',';
-				}
-				if($value->order_item_type == 'shipping'){
-					$shipname .= $value->order_item_name.',';
-				}
-				$query2 = $wpdb->prepare("SELECT * FROM $table2 where order_item_id = %d", $orderitem);
-				$result2 = $wpdb->get_results($query2);
-				foreach ($result2 as $key2 => $value2) {
-					if($value->order_item_type != 'fee' && $value->order_item_type != 'shipping' && $value->order_item_type != ' fee' ){
-						if($value2->meta_key == '_product_id'){
-							$product_id .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == '_variation_id'){
-							$var_id .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == '_line_subtotal'){
-							$line_subtotal .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == '_line_subtotal_tax'){
-							$line_subtotal_tax .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == '_line_total'){
-							$line_total .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == '_line_tax'){
-							$line_total_tax .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == '_line_tax_data'){
-							$line_tax_data .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == '_qty'){
-							$qty .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == '_tax_class'){
-							$tx_cls .= $value2->meta_value.',';
-						}
-					}
-					if($value->order_item_type == 'fee'){
-						if($value2->meta_key == '_line_subtotal'){
-							$fee_subtotal .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == '_line_subtotal_tax'){
-							$fee_subtotal_tax .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == '_line_total'){
-							$fee_total .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == '_line_tax'){
-							$fee_total_tax .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == '_line_tax_data'){
-							$fee_tax_data .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == '_tax_class'){
-							$fee_tx_cls .= $value2->meta_value.',';
-						}
-					}
-					if($value->order_item_type == 'shipping'){
-						if($value2->meta_key == 'method_id'){
-							$method_id .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == 'cost'){
-							$cost .= $value2->meta_value.',';
-						}
-						if($value2->meta_key == 'taxes'){
-							$taxes .= $value2->meta_value.',';
-						}
-					}
-				}
-			}
+		WooCommerceExport::$export_instance->data[$id]['ORDERID'] = $orderid;
+		//fetch the order data
+        $date_created_object = $order_data['date_created'];
+		$formatted_date_time = $date_created_object->date('m/d/Y H:i:s');
+		WooCommerceExport::$export_instance->data[$id]['order_date'] = $formatted_date_time;
+		$customer_note = $order_data['customer_note'];
+		WooCommerceExport::$export_instance->data[$id]['customer_note'] = $customer_note;
+		$billing_details = $order_data['billing'];
+		$order_status = $order_data['status'];
+		WooCommerceExport::$export_instance->data[$id]['order_status'] = 'wc-'.$order_status;
+		$_billing_first_name  = $billing_details['first_name'];
+        WooCommerceExport::$export_instance->data[$id]['_billing_first_name'] = $_billing_first_name;
+        $_billing_last_name   = $billing_details['last_name'];
+        WooCommerceExport::$export_instance->data[$id]['_billing_last_name'] = $_billing_last_name;
+        $_billing_company     = $billing_details['company'];
+        WooCommerceExport::$export_instance->data[$id]['_billing_company'] = $_billing_company;
+        $_billing_address_1   = $billing_details['address_1'];
+        WooCommerceExport::$export_instance->data[$id]['_billing_address_1'] = $_billing_address_1;
+        $_billing_address_2   = $billing_details['address_2'];
+        WooCommerceExport::$export_instance->data[$id]['_billing_address_2'] = $_billing_address_2;
+        $_billing_city        = $billing_details['city'];
+        WooCommerceExport::$export_instance->data[$id]['_billing_city'] = $_billing_city;
+        $_billing_state       = $billing_details['state'];
+        WooCommerceExport::$export_instance->data[$id]['_billing_state'] = $_billing_state;
+        $_billing_postcode    = $billing_details['postcode'];
+        WooCommerceExport::$export_instance->data[$id]['_billing_postcode'] = $_billing_postcode;
+        $_billing_country     = $billing_details['country'];
+        WooCommerceExport::$export_instance->data[$id]['_billing_country'] = $_billing_country;
+		$_order_currency = $order_data['currency'];
+		WooCommerceExport::$export_instance->data[$id]['_order_currency'] = $_order_currency;
+		$_order_shipping_tax = $order_data['shipping_tax'];
+		WooCommerceExport::$export_instance->data[$id]['_order_shipping_tax'] = $_order_shipping_tax;
+		$_order_shipping = $order->get_shipping_total();
+		WooCommerceExport::$export_instance->data[$id]['_order_shipping'] = $_order_shipping;
+		$_order_tax = $order_data['cart_tax'];
+		WooCommerceExport::$export_instance->data[$id]['_order_tax'] = $_order_tax;	
+		$_customer_user = $order_data['customer_id'];
+		if($_customer_user != 0){
+		 $user_data = get_userdata($_customer_user);
+		 $user_email = $user_data->user_email;
+		 WooCommerceExport::$export_instance->data[$id]['_customer_user'] = $user_email ;
+		}	
+		$_billing_email = $billing_details['email'];
+		WooCommerceExport::$export_instance->data[$id]['_billing_email'] = $_billing_email;
+
+		$_billing_phone = $billing_details['phone'];
+		WooCommerceExport::$export_instance->data[$id]['_billing_phone'] = $_billing_phone;
+		
+		$_shipping_first_name = $order_data['shipping']['first_name'];
+		WooCommerceExport::$export_instance->data[$id]['_shipping_first_name'] = $_shipping_first_name;
+		
+		$_shipping_last_name = $order_data['shipping']['last_name'];
+		WooCommerceExport::$export_instance->data[$id]['_shipping_last_name'] = $_shipping_last_name;
+
+		$_shipping_company = $order_data['shipping']['company'];
+		WooCommerceExport::$export_instance->data[$id]['_shipping_company'] = $_shipping_company;
+
+		$_shipping_address_1 = $order_data['shipping']['address_1'];
+		WooCommerceExport::$export_instance->data[$id]['_shipping_address_1'] = $_shipping_address_1;
+
+		$_shipping_address_2 = $order_data['shipping']['address_2'];
+		WooCommerceExport::$export_instance->data[$id]['_shipping_address_2'] = $_shipping_address_2;
+
+		$_shipping_city = $order_data['shipping']['city'];
+		WooCommerceExport::$export_instance->data[$id]['_shipping_city'] = $_shipping_city;
+		
+		$_shipping_state = $order_data['shipping']['state'];
+		WooCommerceExport::$export_instance->data[$id]['_shipping_state'] = $_shipping_state;
+
+		$_shipping_postcode = $order_data['shipping']['postcode'];
+		WooCommerceExport::$export_instance->data[$id]['_shipping_postcode'] = $_shipping_postcode;
+
+		$_shipping_country = $order_data['shipping']['country'];
+		WooCommerceExport::$export_instance->data[$id]['_shipping_country'] = $_shipping_country;
+
+		$_shipping_phone = $order_data['shipping']['phone'];
+		WooCommerceExport::$export_instance->data[$id]['_shipping_phone'] = $_shipping_phone;
+
+		$_order_total = $order_data['total'];
+	    WooCommerceExport::$export_instance->data[$id]['_order_total'] = $_order_total;
+		
+		$_cart_discount = $order_data['discount_total'];
+		WooCommerceExport::$export_instance->data[$id]['_cart_discount'] = $_cart_discount;
+
+		$_cart_discount_tax = $order_data['discount_tax'];
+		WooCommerceExport::$export_instance->data[$id]['_cart_discount_tax'] = $_cart_discount_tax;
+		
+		$_payment_method = $order_data['payment_method'];
+		WooCommerceExport::$export_instance->data[$id]['_payment_method'] = $_payment_method;
+
+		$_recorded_sales= $order_data['recorded_sales'];
+		if($_recorded_sales > 0){
+			$_recorded_sales = 'yes';
+		}else{
+			$_recorded_sales = 'no';
 		}
-		//itemdata
-		self::$export_instance->data[$id]['item_name'] = substr($order_itemname, 0, -1);
-		self::$export_instance->data[$id]['item_type'] = substr($order_itemtype, 0, -1);
-		self::$export_instance->data[$id]['item_product_id'] = substr($product_id, 0, -1);
-		self::$export_instance->data[$id]['item_variation_id'] = substr($var_id, 0, -1);
-		self::$export_instance->data[$id]['item_line_subtotal'] = substr($line_subtotal, 0, -1);
-		self::$export_instance->data[$id]['item_line_subtotal_tax'] = substr($line_subtotal_tax, 0, -1);
-		self::$export_instance->data[$id]['item_line_total'] = substr($line_total, 0, -1);
-		self::$export_instance->data[$id]['item_line_tax'] = substr($line_total_tax, 0, -1);
-		self::$export_instance->data[$id]['item_line_tax_data'] = substr($line_tax_data, 0, -1);	
-		self::$export_instance->data[$id]['item_qty'] = substr($qty, 0, -1);	
-		self::$export_instance->data[$id]['item_tax_class'] = substr($tx_cls, 0, -1);
-		//fee data
-		self::$export_instance->data[$id]['fee_name'] = substr($feename, 0, -1);
-		self::$export_instance->data[$id]['fee_type'] = substr($feetype, 0, -1);
-		self::$export_instance->data[$id]['fee_line_subtotal'] = substr($fee_subtotal, 0, -1);
-		self::$export_instance->data[$id]['fee_line_subtotal_tax'] = substr($fee_subtotal_tax, 0, -1);
-		self::$export_instance->data[$id]['fee_line_total'] = substr($fee_total, 0, -1);
-		self::$export_instance->data[$id]['fee_line_tax'] = substr($fee_total_tax, 0, -1);
-		self::$export_instance->data[$id]['fee_line_tax_data'] = substr($fee_tax_data, 0, -1);	
-		self::$export_instance->data[$id]['fee_tax_class'] = substr($fee_tx_cls, 0, -1);
+		WooCommerceExport::$export_instance->data[$id]['recorded_sales'] = $_recorded_sales;
+
+		$_payment_method_title = $order_data['payment_method_title'];
+		WooCommerceExport::$export_instance->data[$id]['_payment_method_title'] = $_payment_method_title;
+
+		$_transaction_id = $order_data['transaction_id'];
+		WooCommerceExport::$export_instance->data[$id]['_transaction_id'] = $_transaction_id;
+	    $line_items = $order->get_items();
+        $mycoupon = $order->get_coupons();
+   
+        if (!empty($mycoupon)) {
+            foreach ($mycoupon as $coupon) {
+             $coupon_code = $coupon->get_code();
+        }
+        }
+	if(!empty($line_items)){
+		foreach ($line_items as $item_id => $item) {
+			$item_names[] = $item->get_name();
+			$product_type[] = $item->get_type();
+			$variation_id[] = $item->get_variation_id();
+			$product_id[] = $item->get_product_id();
+			$subtotal[] = $item->get_subtotal();
+			$subtotal_tax[] = $item->get_subtotal_tax();
+			$total[] = $item->get_total();
+			$total_tax[] = $item->get_total_tax();
+			$item_tax_data[] = $item->get_taxes();
+			if (!empty($item_tax_data) && is_array($item_tax_data)) {
+				if(!empty($item_tax_data[0]['total']) || !empty($item_tax_data[0]['subtotal'])){
+					$line_tax[] = implode(',', $item_tax_data[0]['total']);
+					$line_tax[] = implode(',', $item_tax_data[0]['subtotal']);
+				}else{
+					$line_tax = array();
+				}
+			}	
+			$tax_class[] = $item->get_tax_class();
+			$quantity[] = $item->get_quantity();
+		}
+		if (!empty($coupon_code)) {
+		$item_names[] = $coupon_code;
+		$product_type[] = 'coupon';
+		}
+	//itemdata
+	self::$export_instance->data[$id]['item_name'] = implode(',', $item_names);
+	self::$export_instance->data[$id]['item_type'] = implode(',', $product_type);
+	self::$export_instance->data[$id]['item_variation_id'] = implode(',', $variation_id);
+	self::$export_instance->data[$id]['item_product_id']  = implode(',', $product_id);
+	self::$export_instance->data[$id]['item_line_subtotal'] = implode(',', $subtotal);
+	self::$export_instance->data[$id]['item_line_subtotal_tax'] = implode(',', $subtotal_tax);
+	self::$export_instance->data[$id]['item_line_total'] = implode(',', $total);
+	self::$export_instance->data[$id]['item_line_tax'] = implode(',', $total_tax);
+	self::$export_instance->data[$id]['item_line_tax_data'] = implode(',', $line_tax);
+	self::$export_instance->data[$id]['item_tax_class'] = implode(',', $tax_class);
+	self::$export_instance->data[$id]['item_qty'] = implode(',', $quantity);
+	}
+	//fee data
+	$fees = $order->get_fees();
+    if(!empty($fees)){
+		foreach ($fees as $fee) {
+			$fee_name[] = $fee->get_name();
+			$fee_type[] = $fee->get_type(); // Assuming there's a get_type() method; check the documentation
+            $fee_tax_class[] = $fee->get_tax_class();
+            $fee_line_total[] = $fee->get_total();
+            $fee_line_tax[] = $fee->get_total_tax();
+			// $fee_line_subtotal[] = $fee->get_subtotal();
+            // $fee_line_subtotal_tax[] = $fee->get_subtotal_tax();
+            $tax_data = $fee->get_taxes();
+				if(!empty($tax_data['total'])){
+					$fee_line_tax_data[] = $tax_data['total'];
+				}else{
+					$fee_line_tax_data = array();
+				}	
+		}
+	//fee data
+	self::$export_instance->data[$id]['fee_name'] = implode(',', $fee_name);
+	self::$export_instance->data[$id]['fee_type'] = implode(',', $fee_type);
+	//self::$export_instance->data[$id]['fee_line_subtotal'] = implode(',', $fee_line_subtotal);
+	//self::$export_instance->data[$id]['fee_line_subtotal_tax'] = implode(',', $fee_line_subtotal_tax);
+	self::$export_instance->data[$id]['fee_line_total'] = implode(',', $fee_line_total);
+	self::$export_instance->data[$id]['fee_line_tax'] = implode(',', $fee_line_tax);
+	self::$export_instance->data[$id]['fee_line_tax_data'] = implode(',',$fee_line_tax_data );	
+	self::$export_instance->data[$id]['fee_tax_class'] = implode(',', $fee_tax_class);
+	}
+	//shipment data fetch
+	$shipping_methods = $order->get_shipping_methods();
+	if(!empty($shipping_methods)){
+		foreach ($shipping_methods as $shipping_method) {
+			$shipment_name[] = $shipping_method->get_method_title(); 
+			$shipment_method_id[] = $shipping_method->get_method_id(); 
+			$shipment_cost[] = $shipping_method->get_total(); 
+			$shipment_taxe_data = $shipping_method->get_taxes(); 
+				if(!empty($shipment_taxe_data['total'])){
+					$shipment_taxes[] = $shipment_taxe_data['total'];
+				}else{
+					$shipment_taxes = array();
+				}	
+		}
 		// shipment data
-		self::$export_instance->data[$id]['shipment_name'] = substr($shipname, 0, -1);
-		self::$export_instance->data[$id]['shipment_method_id'] = substr($method_id, 0, -1);
-		self::$export_instance->data[$id]['shipment_cost'] = substr($cost, 0, -1);	
-		self::$export_instance->data[$id]['shipment_taxes'] = substr($taxes, 0, -1);
+	self::$export_instance->data[$id]['shipment_name'] = implode(',', $shipment_name);
+	self::$export_instance->data[$id]['shipment_method_id'] = implode(',', $shipment_method_id);
+	self::$export_instance->data[$id]['shipment_cost'] = implode(',', $shipment_cost);	
+	self::$export_instance->data[$id]['shipment_taxes'] = implode(',', $shipment_taxes);
+	}
 	}
 
 	/**
@@ -192,161 +277,356 @@ class WooCommerceExport extends ExportExtension{
 	 * @param $type
 	 * @param $optionalType
 	 */
+	public function getVariationData($id, $type, $optionalType)
+	{
+		$variations_data = wc_get_product($id);
+		$variation_datas = $variations_data->get_data();
+		$variations[] = wc_get_product($id);
+		foreach ($variations as $attr_key => $variation) {
+			$parent_id = $variation->get_parent_id();
+			$parent_product = wc_get_product($parent_id);
+			$parent_sku = $parent_product->get_sku();
+			$variation_sku = $variation->get_sku();
+			$variation_id = $variation->get_id();
+			$featured_image_id = $variation->get_image_id();
+			$featured_image_url = wp_get_attachment_image_url($featured_image_id, 'full');
+			$product_attributes = $parent_product->get_attributes();
+			$attribute_name = $att_values = $is_visible = $is_variation = $position = $is_taxonomy = [];
+		
+			foreach ($product_attributes as $attribute_key => $attribute) {
+				$attribute_name[] = str_replace('pa_', '', $attribute['name']);
+				$taxonomy_name = $attribute['taxonomy'];
+				$attribute_options = $attribute['options'];
+				$term_names = [];
+				foreach ($attribute_options as $term_key => $term_id) {
+					$term = get_term_by('id', $term_id, $taxonomy_name);
+					if (!empty($term->name)) {
+						$term_names[] = $term->name;
+					}
+				}
+				if (!empty($term_names)) {
+					$att_values[] = implode('|', $term_names); // Combine term names with |
+				}
+				$is_visible[] = $attribute['is_visible'];
+				$is_variation[] = $attribute['is_variation'];
+				$position[] = $attribute['position'];
+			}
+			$attachment_meta = wp_get_attachment_metadata($featured_image_id);
+			$product_caption = isset($attachment_meta['image_meta']['caption']) ? $attachment_meta['image_meta']['caption'] : '';
+			$product_alt_text = get_post_meta($featured_image_id, '_wp_attachment_image_alt', true);
+			$product_description = get_post_field('post_content', $featured_image_id);
+		
+			$product_title = $parent_product->get_title();
+   			$is_featured = get_post_meta($parent_product->get_id(), 'featured', true) ? '1' : '0';
+			$downloadable = $variation->is_downloadable() ? 'yes' : 'no';
+			if ($variation->is_downloadable()) {
+				$download_limit = $variation->get_download_limit();
+				$download_expiry = $variation->get_download_expiry();
+				$downloadable_files = [];
+				$download_type = [];
+					$downloads = $variation->get_downloads(); 
+					foreach ($downloads as $download) {
+						$file_string = $download['name'].','.$download['file'];
+						$downloadable_files[] = $file_string;
+					}
+				$download_file_str = implode('|', $downloadable_files);
+				WooCommerceExport::$export_instance->data[$id]['downloadable_files'] = $download_file_str ?? '';	
+				WooCommerceExport::$export_instance->data[$id]['download_limit'] = $download_limit ?? '';
+				WooCommerceExport::$export_instance->data[$id]['download_expiry'] = $download_expiry ?? '';		
+			}
+				$price  = $variation->get_price();
+				$sale_price_dates_from = $variation->get_date_on_sale_from();
+				$sale_price_dates_to = $variation->get_date_on_sale_to();
+				$regular_price = $variation->get_regular_price();
+				$sale_price = $variation->get_sale_price();
+				$purchase_note = $variation->get_purchase_note();
+				$default_attributes = $variation->get_default_attributes();
+				$attribute_default = [];
+				foreach ($default_attributes as $def_attribute_key => $def_attribute_value) {
+					$attribute_default[] = str_replace('pa_', '', $def_attribute_key) . '|' . $def_attribute_value;
+				}
+				$custom_attributes = $variation->get_attributes();
+				$attribute_names = [];
+				foreach ($custom_attributes as $cus_attribute_key => $cus_attribute_value) {
+					$attribute_names[] = str_replace('pa_', '', $cus_attribute_key) . '|' . $cus_attribute_value;
+				}
+				$tax_status = $variation->get_tax_status();
+				$tax_status_mapping = array('taxable' => 1 , 'shipping' => 2, 'none' => 3);
+				$is_virtual = $variation->is_virtual() ? 'yes' : 'no';
+				if(!$variation->is_virtual()){
+				$weight = $variation->get_weight();
+				$length = $variation->get_length();
+				$width = $variation->get_width();
+				$height = $variation->get_height();	
+				}
+				$manages_stock = $variation->managing_stock() ? 'yes' : 'no';
+				$stock_status = $variation->get_stock_status();	
+				$sold_individually = $variation->get_sold_individually();
+				if($variation->managing_stock()){
+					$stock_qty = $variation->get_stock_quantity();
+					$low_stock_amount = $variation->get_low_stock_amount();
+					$backorders = $variation->get_backorders();
+					switch ($backorders) {
+						case 'no':
+							$backorders_no= '1';
+							break;
+					
+						case 'notify':
+							$backorders_no= '2';
+							break;
+					
+						case 'yes':
+							$backorders_no = '3';
+							break;
+					
+						default:
+							$backorders_no = '';
+							break;
+					}					
+				}
+				$var_description = $variation->get_description();
+				$var_class_id = $variation->get_shipping_class_id();
+				$shipping_class_term = get_term($var_class_id, 'product_shipping_class');
+		}
+		WooCommerceExport::$export_instance->data[$id]['PARENTSKU'] = $parent_sku ; 
+		WooCommerceExport::$export_instance->data[$id]['VARIATIONSKU'] = $variation_sku; 
+		WooCommerceExport::$export_instance->data[$id]['VARIATIONID'] = $variation_id; 
+		WooCommerceExport::$export_instance->data[$id]['product_attribute_name'] = implode('|',$attribute_name); 
+		WooCommerceExport::$export_instance->data[$id]['product_attribute_value'] = implode(',', $att_values);
+		WooCommerceExport::$export_instance->data[$id]['product_attribute_visible'] = implode('|', $is_visible);
+		WooCommerceExport::$export_instance->data[$id]['product_attribute_variation'] = implode('|', $is_variation);
+		WooCommerceExport::$export_instance->data[$id]['product_attribute_position'] = implode('|', $position);
+
+		WooCommerceExport::$export_instance->data[$id]['product_caption'] = $product_caption ?? '';
+		WooCommerceExport::$export_instance->data[$id]['product_alt_text'] = $product_alt_text ?? '';
+		WooCommerceExport::$export_instance->data[$id]['product_description'] = $product_description ?? '';	
+
+		WooCommerceExport::$export_instance->data[$id]['product_title'] = $product_title ?? '';
+		WooCommerceExport::$export_instance->data[$id]['featured'] = $is_featured ?? '';
+
+		WooCommerceExport::$export_instance->data[$id]['price'] = $price ?? '';
+		WooCommerceExport::$export_instance->data[$id]['sale_price_dates_from'] = $sale_price_dates_from ?? '';
+		WooCommerceExport::$export_instance->data[$id]['sale_price_dates_to'] = $sale_price_dates_to ?? '';
+		WooCommerceExport::$export_instance->data[$id]['regular_price'] = $regular_price ?? '';
+		WooCommerceExport::$export_instance->data[$id]['sale_price'] = $sale_price ?? '';
+		WooCommerceExport::$export_instance->data[$id]['purchase_note'] = $purchase_note ?? '';
+
+		WooCommerceExport::$export_instance->data[$id]['default_attributes'] = implode(',',$attribute_default) ?? '';
+		WooCommerceExport::$export_instance->data[$id]['custom_attributes'] = implode(',',$attribute_names) ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_downloadable'] = $downloadable ?? '';
+
+		WooCommerceExport::$export_instance->data[$id]['tax_class'] = $variation_datas['tax_class'] ?? '';
+		WooCommerceExport::$export_instance->data[$id]['tax_status'] = array_key_exists($tax_status,$tax_status_mapping) ? $tax_status_mapping[$tax_status] : '' ;
+
+		WooCommerceExport::$export_instance->data[$id]['weight'] = $weight ?? '';
+		WooCommerceExport::$export_instance->data[$id]['length'] = $length ?? '';
+		WooCommerceExport::$export_instance->data[$id]['width'] = $width ?? '';
+		WooCommerceExport::$export_instance->data[$id]['height'] = $height ?? '';
+
+		WooCommerceExport::$export_instance->data[$id]['virtual'] = $is_virtual ?? '';
+
+		WooCommerceExport::$export_instance->data[$id]['manage_stock'] = $manages_stock ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_stock'] = $stock_qty ?? ''; 
+		WooCommerceExport::$export_instance->data[$id]['_stock_status'] = $stock_status ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_low_stock_threshold'] = $low_stock_amount ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_stock_qty'] = $stock_qty ?? ''; 
+		WooCommerceExport::$export_instance->data[$id]['backorders'] = $backorders_no;
+		WooCommerceExport::$export_instance->data[$id]['sold_individually'] = ($sold_individually > 0) ? 'yes' : 'no';
+		WooCommerceExport::$export_instance->data[$id]['_thumbnail_id'] = $featured_image_url ?? ''; 
+
+		WooCommerceExport::$export_instance->data[$id]['variation_description'] = $var_description ?? ''; 
+		WooCommerceExport::$export_instance->data[$id]['variation_shipping_class'] = $shipping_class_term ? $shipping_class_term->name : '';		
+	}	
 	public function getProductData($id, $type, $optionalType)
 	{
-		global $wpdb;
-
-		$query = $wpdb->prepare("SELECT post_id,meta_key,meta_value FROM {$wpdb->prefix}postmeta where post_id = %d", $id);
-		$result = $wpdb->get_results($query);
-
-		$term_relationship_arr = [];
-		$term_relationship = $wpdb->get_results("SELECT term_taxonomy_id FROM {$wpdb->prefix}term_relationships WHERE object_id = $id");
-		foreach($term_relationship as $relationship_value){
-			$term_relationship_arr[] = $relationship_value->term_taxonomy_id;
-		}
-
-		$attname = $attvalue = $attvisible = $attvar = $atttype = $attpos = "";
-		$attlabel = $atttaxo = "";
-
-		if(!empty($result)){
-			foreach ($result as $key => $value) {
-
-				if($value->meta_key == '_product_attributes'){
-					$attArray = unserialize($value->meta_value);
-
-					foreach ($attArray as $key1 => $value1) {
-
-						$pa_value = get_term( $value1['name'] );   
-						$result = $wpdb->get_results("SELECT term_id FROM {$wpdb->prefix}term_taxonomy where taxonomy = '{$value1['name']}'",ARRAY_A);
-						$attvalues = $attrmeta = '';
-						foreach ($result as $key => $value) {
-							$value = $value['term_id'];
-
-							if(in_array($value , $term_relationship_arr)){
-								$querys = $wpdb->get_results("SELECT name FROM {$wpdb->prefix}terms where  term_id =$value ",ARRAY_A);
-								if(!empty($querys['0']['name'])){
-									$attvalues .= $querys['0']['name'].'|';
-									if (is_plugin_active('variation-swatches-for-woocommerce/variation-swatches-for-woocommerce.php')) {
-										$term_meta_id = $wpdb->get_col($wpdb->prepare("select term_id from {$wpdb->prefix}terms where name = %s",$querys['0']['name']));
-
-										$attr_con = $wpdb->get_col($wpdb->prepare("select meta_value from {$wpdb->prefix}termmeta where term_id = %s GROUP BY meta_key HAVING meta_key NOT LIKE 'order_pa%' ",$term_meta_id[0]));
-										$meta_value = $attr_con[0];
-										if(is_numeric($meta_value)){
-											$get_guid =$wpdb->get_results("select guid from {$wpdb->prefix}posts where ID= '$attr_con[0]'" ,ARRAY_A);
-											$link =$get_guid[0]['guid'];
-											if(!empty($link)){
-												$attrmeta .= $link.'|';
-											}
-											else{
-												$attrmeta .= $attr_con[0].'|';
-
-											}
-										}
-										else{
-											$attrmeta .= $attr_con[0].'|';
-										}
-									}
-								}
-							}
-						}
-
-						if(!empty($attvalues)){
-							if (is_plugin_active('variation-swatches-for-woocommerce/variation-swatches-for-woocommerce.php')) {									
-								$attvalue .= rtrim($attvalues , '|') . '>'. rtrim($attrmeta , '|'). ',';
-							}
-							else{
-								$attvalue .= rtrim($attvalues , '|') . ',';	
-							}
-						}
-
-						$get_all_taxonomies =  $wpdb->get_results($query);
-
-						$attriname = substr($value1['name'] , 3);
-						$attr_name = $wpdb->get_var("SELECT attribute_label FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = '$attriname' ");
-
-						$attname .= $attr_name.'|';
-						$attr_type = $wpdb->get_var("SELECT attribute_type FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = '$attriname' ");	
-						$atttype .= $attr_type.'|';
-						$attvisible .= $value1['is_visible'].'|';
-						$attvar .= $value1['is_variation'].'|';
-						$attpos .= $value1['position'].'|';
-						$atttaxo .= $value1['is_taxonomy'].'|';
-
-						$attlabel .= $value1['name'].'|';
+		$product = wc_get_product($id);
+		$product_datas = $product->get_data();
+		$product_sku = $product->get_sku();
+		WooCommerceExport::$export_instance->data[$id]['PRODUCTSKU'] = $product_sku; 
+		$product_attributes = $product->get_attributes();
+		if (!empty($product_attributes)) {
+			foreach ($product_attributes as $attribute_key => $attribute) {
+				$attribute_name[] = str_replace('pa_', '', $attribute['name']);
+				$taxonomy_name = $attribute['taxonomy'];
+				$attribute_options = $attribute['options'];
+				$term_names = $att_values = [];
+				foreach ($attribute_options as $term_key => $term_id) {
+					$term = get_term_by('id', $term_id, $taxonomy_name);
+					if (!empty($term->name)) {
+						$term_names[] = $term->name;
 					}
 				}
-				if($value->meta_key == '_low_stock_amount'){
-					WooCommerceExport::$export_instance->data[$id]['low_stock_threshold'] = $value->meta_value; 
+				if (!empty($term_names)) {
+					$att_values[] = implode('|', $term_names); 
 				}
-				if($value->meta_key == '_sku'){
-					WooCommerceExport::$export_instance->data[$id]['PARENTSKU'] = $value->meta_value; 
-				}
-				if($value->meta_key == '_sku'){
-					WooCommerceExport::$export_instance->data[$id]['PARENTSKU'] = $value->meta_value; 
-				}
-				if($value->meta_key == '_thumbnail_id'){
-					$get_attachment = $wpdb->prepare("select guid from {$wpdb->prefix}posts where ID = %d AND post_type = %s", $value->meta_value, 'attachment');
-					$attachment = $wpdb->get_results($get_attachment);
-					$value->meta_value = $attachment[0]->guid;
-					WooCommerceExport::$export_instance->data[$id]['thumbnail_id'] = $value->meta_value; 
-				}
-				if($value->meta_key == '_stock'){
-					WooCommerceExport::$export_instance->data[$id]['stock_qty'] = $value->meta_value; 
-				}
-				if($value->meta_key == '_regular_price'){
-					WooCommerceExport::$export_instance->data[$id]['regular_price'] = $value->meta_value; 
-				}
-				if($value->meta_key == '_price'){
-					WooCommerceExport::$export_instance->data[$id]['price'] = $value->meta_value; 
-				}
-				if($value->meta_key == '_sale_price'){
-					WooCommerceExport::$export_instance->data[$id]['sale_price'] = $value->meta_value; 
-				}
-				if($value->meta_key == '_wc_pb_base_regular_price'){
-					WooCommerceExport::$export_instance->data[$id]['pb_regular_price'] = $value->meta_value; 
-				}
-				if($value->meta_key == '_wc_pb_base_sale_price'){
-					WooCommerceExport::$export_instance->data[$id]['pb_sale_price'] = $value->meta_value; 
-				}
-				if($value->meta_key == '_wc_pb_layout_style'){
-					$layout = $value->meta_value;
-					if($layout == 'default'){
-						WooCommerceExport::$export_instance->data[$id]['layout'] = 'Standard';
-					}elseif($layout == 'tabular'){
-						WooCommerceExport::$export_instance->data[$id]['layout'] = 'Tabular';
-					}elseif($layout == 'grid'){
-						WooCommerceExport::$export_instance->data[$id]['layout'] = 'Grid';
-					}
-				}
-				if($value->meta_key == '_wc_pb_add_to_cart_form_location'){
-					$form_location = $value->meta_value;
-					if($form_location == 'default'){
-						WooCommerceExport::$export_instance->data[$id]['form_location'] = 'Default';
-					}elseif($form_location == 'after_summary'){
-						WooCommerceExport::$export_instance->data[$id]['form_location'] = 'Before Tabs';
-					}
-				}
-				if($value->meta_key == '_wc_pb_group_mode'){
-					$group_mode = $value->meta_value;
-					if($group_mode == 'parent'){
-						WooCommerceExport::$export_instance->data[$id]['item_grouping'] = 'Grouped';
-					}elseif($group_mode == 'noindent'){
-						WooCommerceExport::$export_instance->data[$id]['item_grouping'] = 'Flat';
-					}elseif($group_mode == 'none'){
-						WooCommerceExport::$export_instance->data[$id]['item_grouping'] = 'None';
-					}
-				}
-				if($value->meta_key == '_wc_pb_edit_in_cart'){
-					$edit_cart = $value->meta_value;
-					if($edit_cart == 'yes'){
-						WooCommerceExport::$export_instance->data[$id]['edit_in_cart'] = 'Yes';
-					}elseif($edit_cart == 'no'){
-						WooCommerceExport::$export_instance->data[$id]['edit_in_cart'] = 'No';
-					}
-				}
-
+				$is_visible[] = $attribute['is_visible'];
+				$is_variation[] = $attribute['is_variation'];
+				$position[] = $attribute['position'];
+				$is_taxonomy[] = $attribute['is_taxonomy'];
 			}
+			WooCommerceExport::$export_instance->data[$id]['product_attribute_name'] = implode('|', $attribute_name);
+			WooCommerceExport::$export_instance->data[$id]['product_attribute_value'] = implode(',', $att_values);
+			WooCommerceExport::$export_instance->data[$id]['product_attribute_visible'] = implode('|', $is_visible);
+			WooCommerceExport::$export_instance->data[$id]['product_attribute_variation'] = implode('|', $is_variation);
+			WooCommerceExport::$export_instance->data[$id]['product_attribute_position'] = implode('|', $position);
+			WooCommerceExport::$export_instance->data[$id]['product_attribute_taxonomy'] = implode('|', $is_taxonomy);
+		 }
+
+
+		$get_catalog_visibility = $product->get_catalog_visibility();
+		$visibility_mapping = array('visible' => '1','catalog' => '2','search'  => '3','hidden'  => '4');
+		WooCommerceExport::$export_instance->data[$id]['visibility'] = array_key_exists($get_catalog_visibility,$visibility_mapping) ? $visibility_mapping[$get_catalog_visibility] : '';
+		
+		$tax_status = $product->get_tax_status();
+		$tax_status_mapping = array('taxable' => 1 , 'shipping' => 2, 'none' => 3);
+		WooCommerceExport::$export_instance->data[$id]['tax_status'] = array_key_exists($tax_status,$tax_status_mapping) ? $tax_status_mapping[$tax_status] : '' ;
+
+		$product_type = $product->get_type();
+		$product_type_mapping = array('simple' => 1 , 'grouped' => 2, 'external' => 3, 'variable' => 4);
+		WooCommerceExport::$export_instance->data[$id]['product_type'] = array_key_exists($product_type,$product_type_mapping) ? $product_type_mapping[$product_type] : '' ;
+
+		if (has_term('featured', 'product_visibility', $id)) {
+			WooCommerceExport::$export_instance->data[$product_id]['featured_product'] = '1';
 		}
+		WooCommerceExport::$export_instance->data[$id]['tax_class'] = $product_datas['tax_class'] ?? '';
+		if (method_exists($product, 'get_file_paths')) {
+			$file_paths = $product->get_file_paths();
+			WooCommerceExport::$export_instance->data[$id]['_file_paths'] = isset($file_paths) ? $file_paths : '';
+		} else {
+			WooCommerceExport::$export_instance->data[$id]['_file_paths'] = '';
+		}
+		$edit_last = get_post_meta($id, '_edit_last', true);
+		WooCommerceExport::$export_instance->data[$id]['_edit_last'] = $edit_last ?? '';
+		$edit_lock = get_post_meta($id, '_edit_lock', true);
+		WooCommerceExport::$export_instance->data[$id]['_edit_lock'] = $edit_lock ?? '';
+		$thumbnail_id = get_post_thumbnail_id($product->get_id());
+		$attachment_url = wp_get_attachment_url($thumbnail_id);
+		WooCommerceExport::$export_instance->data[$id]['_thumbnail_id'] = $attachment_url ?? ''; 
+		WooCommerceExport::$export_instance->data[$id]['manage_stock'] = $product->get_manage_stock() ? '1' : '';
+		$stock_quantity = $product->get_stock_quantity();
+		$stock_status = $product->get_stock_status();
+		$low_stock_threshold = $product->get_low_stock_amount();
+		$total_sales = $product->get_total_sales();
+		WooCommerceExport::$export_instance->data[$id]['_stock'] = $stock_quantity ?? ''; 
+		WooCommerceExport::$export_instance->data[$id]['_stock_status'] = $stock_status ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_low_stock_threshold'] = $low_stock_threshold ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_stock_qty'] = $stock_quantity ?? ''; 
+		WooCommerceExport::$export_instance->data[$id]['_total_sales'] = $total_sales ?? '';
+		$downloadable = $product->is_downloadable() ? 'yes' : 'no';
+		$virtual = $product->is_virtual() ? 'yes' : 'no';
+		$regular_price = $product->get_regular_price();
+		$sale_price = $product->get_sale_price();
+		$purchase_note = $product->get_purchase_note();	
+
+		WooCommerceExport::$export_instance->data[$id]['_downloadable'] = $downloadable ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_virtual'] = $virtual ?? ''; 
+		WooCommerceExport::$export_instance->data[$id]['_regular_price'] = $regular_price ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_sale_price'] = $sale_price ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_purchase_note'] = $purchase_note ?? '';
+
+		$weight = $product->get_weight();
+		$length = $product->get_length();
+		$width = $product->get_width();
+		$height = $product->get_height();
+		$upsell_ids = $product->get_upsell_ids();
+		$upsell_product_names = [];
+		foreach ($upsell_ids as $up_id) {
+			$upsell_product = wc_get_product($up_id);
+			$upsell_product_names[] = $upsell_product ? $upsell_product->get_name() : '';
+		}
+		$cross_sell_ids = $product->get_cross_sell_ids();
+		$cross_sell_product_names = [];
+		foreach ($cross_sell_ids as $cross_id) {
+			$cross_sell_product = wc_get_product($cross_id);
+			$cross_sell_product_names[] = $cross_sell_product ? $cross_sell_product->get_name() : '';
+		}
+		WooCommerceExport::$export_instance->data[$id]['weight'] = $weight ?? '';
+		WooCommerceExport::$export_instance->data[$id]['length'] = $length ?? '';
+		WooCommerceExport::$export_instance->data[$id]['width'] = $width ?? '';
+		WooCommerceExport::$export_instance->data[$id]['height'] = $height ?? '';
+		WooCommerceExport::$export_instance->data[$id]['upsell_ids'] = implode(',', $upsell_product_names) ?? '';
+		WooCommerceExport::$export_instance->data[$id]['crosssell_ids'] = implode(',', $cross_sell_product_names) ?? '';	
+
+		$grouping_products = [];
+		if($product->is_type('grouped')){
+			$children = $product->get_children();
+			foreach($children as $child_id){
+				$child = wc_get_product($child_id);
+				if ($child->is_type('variable')) {
+					$grouping_products[$child_id] = $child->get_grouping();
+				}
+			}					
+		}	
+		$sale_price_dates_from = $product->get_date_on_sale_from();
+		$sale_price_dates_to = $product->get_date_on_sale_to();
+		$sold_individually = $product->get_sold_individually();
+		$backorders = $product->get_backorders();
+		switch ($backorders) {
+			case 'no':
+				$backorders_no= '1';
+				break;
+		
+			case 'notify':
+				$backorders_no= '2';
+				break;
+		
+			case 'yes':
+				$backorders_no = '3';
+				break;
+		
+			default:
+				$backorders_no = '';
+				break;
+		}	
+		WooCommerceExport::$export_instance->data[$id]['grouping_product'] = implode(',',$grouping_products);
+		WooCommerceExport::$export_instance->data[$id]['sale_price_dates_from'] = $sale_price_dates_from ?? '';
+		WooCommerceExport::$export_instance->data[$id]['sale_price_dates_to'] = $sale_price_dates_to ?? '';
+		WooCommerceExport::$export_instance->data[$id]['sold_individually'] = ($sold_individually > 0) ? 'yes' : 'no';
+		WooCommerceExport::$export_instance->data[$id]['backorders'] = $backorders_no;
+		$product_url = get_permalink($product->get_id());
+		$button_text = ($product->is_type('external')) ? $product->single_add_to_cart_text() : '';
+		$featured =get_post_meta($product->get_id(), 'featured', true) ? '1' : '0';
+		WooCommerceExport::$export_instance->data[$id]['product_url'] = $product_url;
+		WooCommerceExport::$export_instance->data[$id]['button_text'] = $button_text;
+		WooCommerceExport::$export_instance->data[$id]['featured'] = $featured;	
+		$downloadable_files = [];
+		$download_type = [];
+			$downloads = $product->get_downloads(); 
+			foreach ($downloads as $download) {
+				$file_string = $download['name'].','.$download['file'];
+				$downloadable_files[] = $file_string;
+				$download_types = isset($download['type']) ? $download['type'] : '';
+				if(!empty($download_types)){
+					$download_type[] = $download_types;
+				}
+			}
+		$download_type_str = implode('|', $download_type);
+		$download_file_str = implode('|', $downloadable_files);
+		$download_limit = $product->get_download_limit();
+		$download_expiry = $product->get_download_expiry();
+
+		WooCommerceExport::$export_instance->data[$id]['downloadable_files'] = $download_file_str;
+		WooCommerceExport::$export_instance->data[$id]['download_limit'] = ($download_limit > -1) ? $download_limit : '';
+		WooCommerceExport::$export_instance->data[$id]['download_expiry'] = ($download_expiry > -1) ? $download_expiry : '';
+		WooCommerceExport::$export_instance->data[$id]['download_type'] = $download_type_str;
+
+		$subscription_period = get_post_meta($id, '_subscription_period', true);
+		$subscription_period_interval = get_post_meta($id, '_subscription_period_interval', true);
+		$subscription_length = get_post_meta($id, '_subscription_length', true);
+		$subscription_trial_period = get_post_meta($id, '_subscription_trial_period', true);
+		$subscription_trial_length = get_post_meta($id, '_subscription_trial_length', true);
+		$subscription_price = get_post_meta($id, '_subscription_price', true);
+		$subscription_sign_up_fee = get_post_meta($id, '_subscription_sign_up_fee', true);
+
+		WooCommerceExport::$export_instance->data[$id]['_subscription_period'] = $subscription_period ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_subscription_period_interval'] = $subscription_period_interval ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_subscription_length'] = $subscription_length ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_subscription_trial_period'] = $subscription_trial_period ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_subscription_trial_length'] = $subscription_trial_length ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_subscription_price'] = $subscription_price ?? '';
+		WooCommerceExport::$export_instance->data[$id]['_subscription_sign_up_fee'] = $subscription_sign_up_fee ?? '';	
+
+		//woocommerce-product-bundles plugin
 		if(is_plugin_active('woocommerce-product-bundles/woocommerce-product-bundles.php')){
 			$bundle_query = $wpdb->prepare("SELECT product_id FROM {$wpdb->prefix}woocommerce_bundled_items where bundle_id = %d", $id);
 			$bundle_results = $wpdb->get_results($bundle_query);
@@ -487,104 +767,8 @@ class WooCommerceExport extends ExportExtension{
 				WooCommerceExport::$export_instance->data[$id]['override_description_value'] = $override_descriptions;
 
 			}
-		}
-		WooCommerceExport::$export_instance->data[$id]['product_attribute_name'] = substr($attname, 0, -1);
-		WooCommerceExport::$export_instance->data[$id]['product_attribute_type'] = substr($atttype, 0, -1);
-		WooCommerceExport::$export_instance->data[$id]['product_attribute_value'] = substr($attvalue, 0, -1);
-		WooCommerceExport::$export_instance->data[$id]['product_attribute_visible'] = substr($attvisible, 0, -1);
-		WooCommerceExport::$export_instance->data[$id]['product_attribute_variation'] = substr($attvar, 0, -1);
-		WooCommerceExport::$export_instance->data[$id]['product_attribute_position'] = substr($attpos, 0, -1);
-		WooCommerceExport::$export_instance->data[$id]['product_attribute_taxonomy'] = substr($atttaxo, 0, -1);
-		if(!empty($attlabel)){
-			$cus = explode('|', substr($attlabel, 0, -1));		
-			$cusAttr = "";
-			if(!empty($cus[0])){
-				foreach ($cus as $cus1) {
-					$cusnew =str_replace(' ','-',$cus1);
-					$name = 'attribute_'.$cusnew;
-					$custname = substr($cus1 , 3);
-					$cust_name = $wpdb->get_var("SELECT attribute_label FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = '$custname' ");
-					$slug = WooCommerceExport::$export_instance->data[$id][$name];
-					$cust_val = $wpdb->get_var("SELECT name FROM {$wpdb->prefix}terms WHERE slug = '$slug' ");
-					$cusAttr .= $cust_name.'|'.$cust_val.','; 
-				}
-			}
-			WooCommerceExport::$export_instance->data[$id]['custom_attributes'] = substr($cusAttr, 0, -1);
-		}
-		$query = $wpdb->prepare("SELECT post_id,meta_key,meta_value FROM {$wpdb->prefix}postmeta where post_id = %d", $id);
-		$result = $wpdb->get_results($query);
-		if(!empty($result)){
-			foreach ($result as $key => $value) {
-				if($value->meta_key == '_sale_price_dates_from'){
-					$woo_sales_price_dates_value = '';
-					if(!empty($value->meta_value)){
-						$woo_sales_price_dates_value = date('Y-m-d', $value->meta_value);
-					}
-					WooCommerceExport::$export_instance->data[$id]['sale_price_dates_from'] =  $woo_sales_price_dates_value;
-				}
-				if($value->meta_key == '_sale_price_dates_to'){
-					$woo_sales_price_datesto_value = '';
-					if(!empty($value->meta_value)){
-						$woo_sales_price_datesto_value = date('Y-m-d', $value->meta_value);
-					}
-					WooCommerceExport::$export_instance->data[$id]['sale_price_dates_to'] = $woo_sales_price_datesto_value;
-				}
-				if($value->meta_key == '_downloadable_files'){
-					$downfiles = unserialize($value->meta_value);
-					$down_file = '';
-					if(!empty($downfiles)){
-						foreach($downfiles as $dk => $dv){
-							$down_file .= $dv['name'].','.$dv['file'].'|';
-						}
-					}
-					WooCommerceExport::$export_instance->data[$id]['downloadable_files'] = rtrim($down_file,"|");
-				}
-				if($value->meta_key == '_variation_description'){
-					WooCommerceExport::$export_instance->data[$id]['description'] = $value->meta_value;
-				}
-				if($value->meta_key == '_sku'){
-					WooCommerceExport::$export_instance->data[$id]['sku'] = $value->meta_value;
-				}
-			}
-		}
-		if($type == 'WooCommerce'){
-			$product = new \WC_Product($id);
-			$get_catalog_visibility = $product->get_catalog_visibility();
-			if($get_catalog_visibility == 'visible'){
-				WooCommerceExport::$export_instance->data[$id]['visibility'] = '1';
-			}
-			elseif($get_catalog_visibility == 'catalog'){
-				WooCommerceExport::$export_instance->data[$id]['visibility'] = '2';
-			}
-			elseif($get_catalog_visibility == 'search'){
-				WooCommerceExport::$export_instance->data[$id]['visibility'] = '3';
-			}
-			elseif($get_catalog_visibility == 'hidden'){
-				WooCommerceExport::$export_instance->data[$id]['visibility'] = '4';
-			}
-			$result = $wpdb->get_results("SELECT *
-				FROM {$wpdb->prefix}terms as t
-				JOIN {$wpdb->prefix}term_taxonomy AS tt ON t.term_id = tt.term_id
-				JOIN {$wpdb->prefix}term_relationships AS tr ON tt.term_taxonomy_id = tr.term_taxonomy_id
-				WHERE t.name = 'featured'
-				AND tr.object_id = $id");
-			if(!empty($result)){
-				WooCommerceExport::$export_instance->data[$id]['featured_product'] = '1';
-			}
-		}
-
-		$product_type = WooCommerceExport::$export_instance->data[$id]['product_type'];
-		if($product_type == 'simple'){
-			WooCommerceExport::$export_instance->data[$id]['product_type'] = '1';
-		}elseif($product_type == 'grouped'){
-			WooCommerceExport::$export_instance->data[$id]['product_type'] = '2';
-		}elseif($product_type == 'external'){
-			WooCommerceExport::$export_instance->data[$id]['product_type'] = '3';
-		}elseif($product_type == 'variable'){
-			WooCommerceExport::$export_instance->data[$id]['product_type'] = '4';
-		}elseif($product_type == 'bundle'){
-			WooCommerceExport::$export_instance->data[$id]['product_type'] = '7';
-		}
+		}	
+		
 	}
 
 	/**

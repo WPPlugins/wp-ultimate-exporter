@@ -18,5 +18,6 @@ $plugin_ajax_hooks = [
     'total_records',
     'get_post_types',
     'get_taxonomies',
-    'get_authors'
+    'get_authors',
+    'get_download'
 ];

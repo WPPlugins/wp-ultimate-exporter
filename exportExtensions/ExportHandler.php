@@ -67,11 +67,10 @@ class ExportHandler extends ExportExtension{
 
 	public function getTaxonomies(){
 		check_ajax_referer('smack-ultimate-csv-importer', 'securekey');
-		$get_taxonomies = array('product_cat','product_tag','post_tag');
 		$i = 0;
-		foreach ($get_taxonomies as $key => $value) {
-			$response['taxonomies'][$i] = $value;
-			$i++;
+		foreach (get_taxonomies() as $key => $value) {
+				$response['taxonomies'][$i] = $value;
+				$i++;
 		}
 		echo wp_json_encode($response);
 		wp_die();

@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) )
 /**
  * Class PostExport
  * @package Smackcoders\WCSV
- */
+ */	
 class PostExport extends ExportExtension{
 
 	protected static $instance = null,$mapping_instance,$export_handler,$export_instance;
@@ -67,7 +67,20 @@ class PostExport extends ExportExtension{
 			$module = 'shop_order_refund';
 		}
 		elseif ($module == 'WooCommerceVariations') {
-			$module = 'product_variation';
+			$product_statuses = array('publish', 'draft', 'future', 'private', 'pending');
+			$products = wc_get_products(array('status' => $product_statuses));
+			$variable_product_ids = [];
+			foreach($products as $product){
+				if ($product->is_type('variable')) {
+					$variable_product_ids[] = $product->get_id();
+				}
+			}$variation_ids = [];
+			foreach($variable_product_ids as $variable_product_id){
+				$variable_product = wc_get_product($variable_product_id);
+				$variation_ids  = $variable_product->get_children();
+			}
+			self::$export_instance->totalRowCount = count($variation_ids);          
+			return array_reverse($variation_ids);		
 		}
 		elseif($module == 'WPeCommerceCoupons'){
 			$module = 'wpsc-coupon';
@@ -82,6 +95,17 @@ class PostExport extends ExportExtension{
 		/**
 		 * Check for specific status
 		 */
+		if($module == 'product'){
+		
+			$product_statuses = array('publish', 'draft', 'future', 'private', 'pending');
+			$products = wc_get_products(array('status' => $product_statuses, 'numberposts' => -1));
+			$ids = array();
+			foreach ($products as $my_product) {
+				$ids[] = $my_product->get_id();
+			}
+			self::$export_instance->totalRowCount = count($ids);
+			return array_reverse($ids);		
+		}
 		if($module == 'shop_order'){
 			if(!empty($conditions['specific_status']['status'])) {
 				if($conditions['specific_status']['status'] == 'All') {
@@ -98,7 +122,12 @@ class PostExport extends ExportExtension{
 					$get_post_ids .= " and post_status in ('wc-pending')";
 				} 
 			} else {
-				$get_post_ids .= " and post_status in ('wc-completed','wc-cancelled','wc-on-hold','wc-processing','wc-pending')";
+				$order_statuses = array('wc-completed', 'wc-cancelled', 'wc-on-hold', 'wc-processing', 'wc-pending');
+				$orders = wc_get_orders(array('status' => $order_statuses, 'numberposts' => -1));
+				$order_ids = wp_list_pluck($orders, 'ID');
+				$get_post_ids = array_reverse($order_ids);  
+				self::$export_instance->totalRowCount = count($get_post_ids);          
+				return $get_post_ids;				
 			}
 		}elseif ($module == 'shop_coupon') {
 			if(!empty($conditions['specific_status']['status'])) {
@@ -410,6 +439,23 @@ class PostExport extends ExportExtension{
 		if(is_plugin_active('meta-box/meta-box.php')){
 			$metabox_import_type = self::import_post_types($module, $optionalType);
 			$metabox_fields = \rwmb_get_object_fields( $metabox_import_type ); 
+
+		$taxonomies = get_taxonomies();
+				
+		if ($metabox_import_type == 'user')
+		{
+			$metabox_fields = \rwmb_get_object_fields($metabox_import_type, 'user');
+		}
+		else if (array_key_exists($metabox_import_type, $taxonomies))
+		{
+			$metabox_fields = \rwmb_get_object_fields($metabox_import_type, 'term');
+		}
+		else
+		{
+			$metabox_fields = \rwmb_get_object_fields($metabox_import_type);
+		}
+		$this->getCustomFieldValue($id, $value, $checkRep, $allacf, $typeOftypesField, $alltype, $jet_fields=null, $jet_types=null, $jet_rep_fields =null, $jet_rep_types=null,  $parent, $typesf, $group_unset , $optionalType , self::$export_instance->allpodsfields, $metabox_fields, $module, $metabox_relation_fields =null);			
+
 		}
 		else{
 			$metabox_fields = [];
@@ -563,6 +609,79 @@ class PostExport extends ExportExtension{
 					$jetTypes=isset($jetTypes)?$jetTypes:''; 
 					$this->getCustomFieldValue($id, $value, $checkRep, $allacf, $typeOftypesField, $alltype, $jet_fields , $jetTypes, $jetRepFields, $jet_rep_types, $parent, $typesf, $group_unset , $optionalType , self::$export_instance->allpodsfields ,$metabox_fields, $module);
 				}
+			}
+		}
+
+		if(is_plugin_active('wordpress-seo/wp-seo.php') || is_plugin_active('wordpress-seo-premium/wp-seo-premium.php')){
+			self::$export_instance->data[$id]['title'] = self::$export_instance->data[$id]['post_title'];
+			if($value->meta_key == '_yoast_wpseo_focuskw'){
+				self::$export_instance->data[$id]['focus_keyword'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_linkdex'){
+				self::$export_instance->data[$id]['linkdex'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_meta-robots-noindex'){
+				self::$export_instance->data[$id]['meta-robots-noindex'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_metadesc'){
+				self::$export_instance->data[$id]['meta_desc'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_opengraph-description'){
+				self::$export_instance->data[$id]['opengraph-description'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_opengraph-title'){
+				self::$export_instance->data[$id]['opengraph-title'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_twitter-title'){
+				self::$export_instance->data[$id]['twitter-title'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_google-plus-title'){
+				self::$export_instance->data[$id]['google-plus-title'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_google-plus-description'){
+				self::$export_instance->data[$id]['google-plus-description'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_google-plus-image'){
+				self::$export_instance->data[$id]['google-plus-image'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_twitter-description'){
+				self::$export_instance->data[$id]['twitter-description'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_twitter-image'){
+				self::$export_instance->data[$id]['twitter-image'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_bctitle'){
+				self::$export_instance->data[$id]['bctitle'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_canonical'){
+				self::$export_instance->data[$id]['canonical'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_redirect'){
+				self::$export_instance->data[$id]['redirect'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_opengraph-image'){
+				self::$export_instance->data[$id]['opengraph-image'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_meta-robots-nofollow'){
+				self::$export_instance->data[$id]['meta-robots-nofollow'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_meta-robots-adv'){
+				self::$export_instance->data[$id]['meta-robots-adv'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_cornerstone-content'){
+				self::$export_instance->data[$id]['cornerstone-content'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_focuskeywords'){
+				self::$export_instance->data[$id]['focuskeywords'] = $value->meta_value;
+			}					
+			if($value->meta_key == '_yoast_wpseo_keywordsynonyms'){
+				self::$export_instance->data[$id]['keywordsynonyms'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_schema_page_type'){
+				self::$export_instance->data[$id]['schema_page_type'] = $value->meta_value;
+			}
+			if($value->meta_key == '_yoast_wpseo_schema_article_type'){
+				self::$export_instance->data[$id]['schema_article_type'] = $value->meta_value;
 			}
 		}
 

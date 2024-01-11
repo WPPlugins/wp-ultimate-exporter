@@ -71,7 +71,29 @@ if (class_exists('\Smackcoders\FCSV\MappingExtension'))
                     $this,
                     'totalRecords'
                 ));
+                add_action('wp_ajax_get_download', array(
+                    $this,
+                    'downloadFunction'
+                ));
             }
+        }
+
+        public function downloadFunction(){
+            check_ajax_referer('smack-ultimate-csv-importer', 'securekey');            
+            $file_name = $_POST['fileName'];
+            $file_path = $_POST['filePath'];
+            header('Content-Description: File Transfer');
+            header('Content-Type: application/octet-stream');
+            header('Content-Disposition: attachment; filename="' . $file_name . '"');
+            header('Content-Transfer-Encoding: binary');
+            header('Expires: 0');
+            header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
+            header('Pragma: public');
+            header('Content-Length: ' . filesize($file_path));
+            ob_clean();
+            flush();
+            readfile($file_path);
+            wp_die();           
         }
 
         public function totalRecords()
@@ -139,17 +161,42 @@ if (class_exists('\Smackcoders\FCSV\MappingExtension'))
                 }
                 $module = ExportExtension::$post_export->import_post_types($module, $optional_type);
             }
-
             $get_post_ids = "select DISTINCT ID from $wpdb->posts";
             $get_post_ids .= " where post_type = '$module'";
 
             /**
              * Check for specific status
              */
-            if ($module == 'shop_order')
-            {
-                $get_post_ids .= " and post_status in ('wc-completed','wc-cancelled','wc-on-hold','wc-processing','wc-pending')";
-
+            if($module == 'product'){
+                $product_statuses = array('publish', 'draft', 'future', 'private', 'pending');
+                $products = wc_get_products(array('status' => $product_statuses));
+                $total = count($products);
+                return $total;
+                
+            }
+            elseif($module == 'shop_order'){
+                $order_statuses = array('wc-completed', 'wc-cancelled', 'wc-on-hold', 'wc-processing', 'wc-pending');
+                $orders = wc_get_orders(array('status' => $order_statuses));
+                $total = count($orders);
+                return $total;
+    
+            }
+            elseif($module  == 'product_variation'){
+                $product_statuses = array('publish', 'draft', 'future', 'private', 'pending');
+                $products = wc_get_products(array('status' => $product_statuses));
+                $variable_product_ids = [];
+                foreach($products as $product){
+                    if ($product->is_type('variable')) {
+                        $variable_product_ids[] = $product->get_id();
+                    }
+                }	
+                $variation_count = 0;
+                foreach($variable_product_ids as $variable_product_id){
+                    $variations = wc_get_products(array('parent_id' => $variable_product_id,'type' => 'variation','limit'=> -1));
+                    $variation_count += count($variations);
+                }	
+                $total = $variation_count;
+                return $total;			
             }
             elseif ($module == 'shop_coupon')
             {
@@ -814,7 +861,7 @@ if (class_exists('\Smackcoders\FCSV\MappingExtension'))
                     if ($this->module == 'WooCommerce') ExportExtension::$woocom_export->getProductData($postId, $this->module, $this->optionalType);
                     if ($this->module == 'WooCommerceRefunds') ExportExtension::$woocom_export->getWooComCustomerUser($postId, $this->module, $this->optionalType);
                     if ($this->module == 'WooCommerceOrders') ExportExtension::$woocom_export->getWooComOrderData($postId, $this->module, $this->optionalType);
-                    if ($this->module == 'WooCommerceVariations') ExportExtension::$woocom_export->getProductData($postId, $this->module, $this->optionalType);
+                    if ($this->module == 'WooCommerceVariations') ExportExtension::$woocom_export->getVariationData($postId, $this->module, $this->optionalType);
                     if ($this->module == 'WPeCommerce') ExportExtension::$ecom_export->getEcomData($postId, $this->module, $this->optionalType);
                     if ($this->module == 'WPeCommerceCoupons') ExportExtension::$ecom_export->getEcomCouponData($postId, $this->module, $this->optionalType);
 
@@ -1521,6 +1568,8 @@ if (class_exists('\Smackcoders\FCSV\MappingExtension'))
                 );
             }
 
+            // $responseTojQuery["file_path"]=WP_PLUGIN_DIR . '/wp-ultimate-exporter/download.php';
+
             if ($this->export_mode == 'normal')
             {
                 echo wp_json_encode($responseTojQuery);
@@ -1788,6 +1837,7 @@ if (class_exists('\Smackcoders\FCSV\MappingExtension'))
                                 $rowValue['og_description'] = $aioseo_field_value[0]->og_description;
                                 $rowValue['custom_link'] = $aioseo_field_value[0]->canonical_url;
                                 $rowValue['og_image_type'] = $aioseo_field_value[0]->og_image_type;
+                                $rowValue['og_image_custom_url'] = $aioseo_field_value[0]->og_image_custom_url;
                                 $rowValue['og_image_custom_fields'] = $aioseo_field_value[0]->og_image_custom_fields;
                                 $rowValue['og_video'] = $aioseo_field_value[0]->og_video;
                                 $rowValue['og_object_type'] = $aioseo_field_value[0]->og_object_type;
@@ -1799,6 +1849,7 @@ if (class_exists('\Smackcoders\FCSV\MappingExtension'))
                                 $rowValue['twitter_use_og'] = $aioseo_field_value[0]->twitter_use_og;
                                 $rowValue['twitter_card'] = $aioseo_field_value[0]->twitter_card;
                                 $rowValue['twitter_image_type'] = $aioseo_field_value[0]->twitter_image_type;
+                                $rowValue['twitter_image_custom_url'] = $aioseo_field_value[0]->twitter_image_custom_url;
                                 $rowValue['twitter_image_custom_fields'] = $aioseo_field_value[0]->twitter_image_custom_fields;
                                 $rowValue['twitter_title'] = $aioseo_field_value[0]->twitter_title;
                                 $rowValue['twitter_description'] = $aioseo_field_value[0]->twitter_description;
