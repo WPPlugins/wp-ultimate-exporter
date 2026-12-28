@@ -12,13 +12,13 @@ exit; // Exit if accessed directly
 
 class ExpInstall {
 
-	protected static $instance = null,$smack_instance,$tables_instance;
+	protected static $instance = null,$smack_instance,$tables_instance,$plugin_instance;
 	private static $db_updates = array();
 	/**
 	 * SmackCSVInstall Constructor
 	 */
 	public function __construct() {
-		$this->plugin = Plugin::getInstance();
+		$plugin_instance = Plugin::getInstance();
 	}
 
 	/**
@@ -49,7 +49,10 @@ class ExpInstall {
 	public static function plugin_row_meta( $links, $file ) {		
 		
 		$active_plugins = get_option('active_plugins');
-		if(in_array('wp-ultimate-csv-importer/wp-ultimate-csv-importer.php', $active_plugins)){
+		if (
+			in_array('wp-ultimate-csv-importer/wp-ultimate-csv-importer.php', $active_plugins, true) ||
+			in_array('wp-ultimate-csv-importer-pro/wp-ultimate-csv-importer-pro.php', $active_plugins, true)
+		) {
 			return $links;
 		}
 		else{

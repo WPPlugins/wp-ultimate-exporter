@@ -19,5 +19,9 @@ $plugin_ajax_hooks = [
     'get_post_types',
     'get_taxonomies',
     'get_authors',
-    'get_download'
+    'get_download',
+    'upgrade_notices_csv_bro',
+    'get_plugin_notice',
+    'dismiss_notice',
+    'wpquery_data'
 ];
